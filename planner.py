@@ -39,6 +39,10 @@ from converters import skills_to_nodes, validate_and_repair_ai_roadmap
 
 load_dotenv()
 
+# Model: configurable via GROQ_MODEL env var; defaults to llama-3.1-8b-instant
+# (Render's full Groq access uses the default; override locally if your key lacks it)
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
+
 
 # ─────────────────────────────────────────────
 #  HELPERS
@@ -262,7 +266,7 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
     for attempt in range(2):
         try:
             response = client.chat.completions.create(
-                model="llama-3.1-8b-instant",
+                model=GROQ_MODEL,
                 messages=[
                     {"role": "system", "content": _SYSTEM_PROMPT},
                     {"role": "user",   "content": user_msg},
