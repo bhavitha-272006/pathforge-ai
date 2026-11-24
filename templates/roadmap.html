@@ -1,210 +1,995 @@
 {% extends "base.html" %}
-{% block title %}{{ roadmap.goal }} Roadmap — PathForge AI{% endblock %}
+{% block title %}{{ roadmap.career or roadmap.goal }} Roadmap — PathForge AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ═══════════════════════════════════════════════════════════════
+     Interactive Roadmap Layout & Styling
+     ═══════════════════════════════════════════════════════════════ */
+  .roadmap-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  /* ── Header ── */
+  .rm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .rm-title-group h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    margin: 0.25rem 0 0.5rem;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .rm-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--surface2, #f3f4f6);
+    color: var(--text-muted, #4b5563);
+    border: 1px solid var(--border, #e5e7eb);
+  }
+  .rm-chip-badge {
+    text-transform: capitalize;
+    font-weight: 700;
+  }
+  .badge-curated {
+    background: #e1f5ee;
+    color: #085041;
+    border-color: #a3e6cd;
+  }
+  .badge-ai {
+    background: #eeedfe;
+    color: #3c3489;
+    border-color: #cecbfa;
+  }
+
+  .rm-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Progress Card & Legend ── */
+  .rm-progress-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .rm-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+  .rm-progress-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .rm-progress-stats {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #2e9e6b;
+  }
+  .rm-progress-bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface2, #e5e7eb);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .rm-progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2e9e6b, #38bdf8);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* Legend */
+  .rm-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border, #f3f4f6);
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+  }
+  .rm-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .leg-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .leg-gold { background: #fdf0c8; border: 1.5px solid #e0a400; }
+  .leg-neutral { background: var(--surface, #fff); border: 1.5px solid #9ca3af; }
+  .leg-amber { background: #e89a0c; border: 1.5px solid #c78308; }
+  .leg-green { background: #2e9e6b; border: 1.5px solid #278459; }
+  .leg-skipped { background: transparent; border: 1.5px dashed #9ca3af; }
+
+  /* ── Interactive Viewport & Canvas ── */
+  .roadmap-viewport {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--bg-subtle, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    padding: 2.5rem 1rem;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-theme="dark"] .roadmap-viewport {
+    background: #0f131a;
+    border-color: #262b36;
+  }
+
+  .roadmap-canvas {
+    position: relative;
+    width: 920px;
+    margin: 0 auto;
+    min-height: 400px;
+  }
+
+  .roadmap-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .roadmap-nodes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+
+  /* ── Node Buttons ── */
+  .rm-node-btn {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s, border-color 0.2s, color 0.2s;
+    outline: none;
+    user-select: none;
+    border-radius: 10px;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .rm-node-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  }
+  .rm-node-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(127,119,221,0.5);
+  }
+
+  /* Main node style */
+  .rm-node-main {
+    width: 220px;
+    height: 50px;
+    font-family: "Georgia", "Cambria", "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2px solid #e0a400;
+    background: #fdf0c8;
+    color: #5c4300;
+    box-shadow: 0 2px 6px rgba(224,164,0,0.15);
+  }
+  [data-theme="dark"] .rm-node-main {
+    background: #2e260f;
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+
+  /* Sub node style */
+  .rm-node-sub {
+    width: 210px;
+    height: 40px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1.5px solid var(--border, #d1d5db);
+    background: var(--surface, #ffffff);
+    color: var(--text, #1f2937);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .rm-node-sub {
+    background: #1b2028;
+    border-color: #374151;
+    color: #e5e7eb;
+  }
+
+  /* Status modifiers (apply to both main & sub) */
+  .rm-node-btn.status-done {
+    background: #2e9e6b !important;
+    border-color: #278459 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(46,158,107,0.25) !important;
+  }
+  .rm-node-btn.status-in_progress {
+    background: #e89a0c !important;
+    border-color: #c78308 !important;
+    color: #111827 !important;
+    box-shadow: 0 2px 8px rgba(232,154,12,0.25) !important;
+  }
+  .rm-node-btn.status-skipped {
+    background: transparent !important;
+    border: 2px dashed #9ca3af !important;
+    color: #9ca3af !important;
+    text-decoration: line-through;
+    opacity: 0.85;
+    box-shadow: none !important;
+  }
+
+  /* ── Drawer Side Panel ── */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1050;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .roadmap-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 380px;
+    height: 100%;
+    background: var(--surface, #ffffff);
+    border-left: 1px solid var(--border, #e5e7eb);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.12);
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+  }
+  .roadmap-drawer.open {
+    right: 0;
+  }
+  [data-theme="dark"] .roadmap-drawer {
+    background: #151922;
+    border-left-color: #2a313d;
+  }
+
+  .drawer-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface2, #f9fafb);
+  }
+  [data-theme="dark"] .drawer-header {
+    background: #1b202a;
+    border-bottom-color: #2a313d;
+  }
+  .drawer-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawer-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted, #6b7280);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .drawer-close-btn:hover {
+    background: var(--border, #e5e7eb);
+    color: var(--text);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .drawer-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .drawer-meta-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .drawer-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-main-topic {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .badge-sub-topic {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+
+  /* Status Controls in Drawer */
+  .drawer-status-section {
+    background: var(--surface2, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  [data-theme="dark"] .drawer-status-section {
+    background: #1b202a;
+    border-color: #2a313d;
+  }
+  .drawer-section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #6b7280);
+    margin-bottom: 0.5rem;
+  }
+  .drawer-status-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .status-btn {
+    padding: 7px 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid var(--border, #d1d5db);
+    background: var(--surface, #ffffff);
+    color: var(--text, #374151);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .status-btn:hover {
+    border-color: #7f77dd;
+  }
+  .status-btn.active.btn-status-inprogress {
+    background: #e89a0c;
+    border-color: #c78308;
+    color: #111827;
+  }
+  .status-btn.active.btn-status-done {
+    background: #2e9e6b;
+    border-color: #278459;
+    color: #ffffff;
+  }
+  .status-btn.active.btn-status-skip {
+    background: #9ca3af;
+    border-color: #6b7280;
+    color: #ffffff;
+  }
+
+  /* Description & Resources */
+  .drawer-desc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--surface, #ffffff);
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e5e7eb);
+    white-space: pre-wrap;
+  }
+  [data-theme="dark"] .drawer-desc {
+    background: #12161f;
+    border-color: #2a313d;
+  }
+
+  .drawer-resource-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .drawer-resource-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: #7f77dd;
+    text-decoration: none;
+    transition: all 0.15s;
+    word-break: break-all;
+  }
+  [data-theme="dark"] .drawer-resource-link {
+    background: #12161f;
+    border-color: #2a313d;
+    color: #a5b4fc;
+  }
+  .drawer-resource-link:hover {
+    background: #eeedfe;
+    border-color: #7f77dd;
+    color: #3c3489;
+  }
+
+  /* Ask AI Button in Drawer */
+  .btn-ask-ai-topic {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7f77dd, #3c3489);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(127,119,221,0.3);
+    transition: transform 0.15s, opacity 0.15s;
+    font-family: inherit;
+    margin-top: 0.5rem;
+  }
+  .btn-ask-ai-topic:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+  }
+
+  /* Bottom sheet for mobile under 760px */
+  @media (max-width: 760px) {
+    .roadmap-drawer {
+      top: auto;
+      bottom: -65%;
+      right: 0;
+      width: 100%;
+      height: 62%;
+      max-height: 62%;
+      border-left: none;
+      border-top: 1px solid var(--border, #e5e7eb);
+      border-radius: 18px 18px 0 0;
+      transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .roadmap-drawer.open {
+      right: 0;
+      bottom: 0;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-wrap">
+<div class="roadmap-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
+  <div class="rm-header">
+    <div class="rm-title-group">
       <div class="breadcrumb">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <i class="ti ti-chevron-right"></i>
-        <span>{{ roadmap.goal }}</span>
+        <span>{{ roadmap.career or roadmap.goal }}</span>
       </div>
-      <h1 class="page-title">{{ roadmap.goal }}</h1>
-      <div class="roadmap-meta-row">
-        <span class="badge badge-{{ roadmap.level | lower }}">{{ roadmap.level }}</span>
-        <span class="meta-chip"><i class="ti ti-clock"></i> {{ roadmap.duration }}</span>
-        <span class="meta-chip"><i class="ti ti-sun"></i> {{ roadmap.hours_per_day }} hrs/day</span>
+      <h1 id="roadmap-heading">{{ roadmap.career or roadmap.goal }}</h1>
+      <div class="rm-meta-row">
+        <span class="rm-chip rm-chip-badge badge-{{ roadmap.level | lower }}">{{ roadmap.level }}</span>
+        <span class="rm-chip"><i class="ti ti-clock"></i> {{ roadmap.duration }}</span>
+        <span class="rm-chip"><i class="ti ti-sun"></i> {{ roadmap.hours_per_day }} hrs/day</span>
         {% if roadmap.source in ['ai', 'ai_cached'] %}
-          <span class="badge badge-ai">✦ AI Generated</span>
+          <span class="rm-chip badge-ai">✦ AI Generated</span>
         {% else %}
-          <span class="badge badge-manual">✓ Curated</span>
+          <span class="rm-chip badge-curated">✓ Curated Track</span>
         {% endif %}
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+
+    <!-- Action buttons -->
+    <div class="rm-actions">
       <a href="{{ url_for('send_email', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
         <i class="ti ti-mail"></i> Email PDF
       </a>
       <a href="{{ url_for('download_pdf', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
         <i class="ti ti-file-download"></i> Export PDF
       </a>
-      <a href="{{ url_for('generate') }}" class="btn-primary-action">
+      <a href="{{ url_for('generate') }}" class="btn-ghost-sm">
         <i class="ti ti-sparkles"></i> New Roadmap
       </a>
+      <button type="button" class="btn-primary-action" onclick="askAiOverview()">
+        <i class="ti ti-robot"></i> Ask AI
+      </button>
     </div>
   </div>
 
-  <!-- Overall progress bar -->
-  <div class="overall-progress-card">
-    <div class="op-left">
-      <div class="op-title">Overall Progress</div>
-      <div class="op-stats">{{ completed }} of {{ total }} skills completed</div>
+  <!-- Overall Progress Card with Legend -->
+  <div class="rm-progress-card">
+    <div class="rm-progress-header">
+      <div class="rm-progress-title">Track Completion</div>
+      <div class="rm-progress-stats" id="progress-stats-text">{{ pct }}% complete ({{ done }} of {{ total }})</div>
     </div>
-    <div class="op-right">
-      <div class="op-pct" id="overall-pct">{{ pct }}%</div>
+    <div class="rm-progress-bar-track">
+      <div class="rm-progress-bar-fill" id="progress-bar-fill" style="width: {{ pct }}%"></div>
     </div>
-    <div class="op-bar-wrap">
-      <div class="op-bar-track">
-        <div class="op-bar-fill" id="overall-bar" style="width:{{ pct }}%"></div>
-      </div>
-    </div>
-    <div class="op-counts">
-      <span id="done-count">{{ completed }}</span> / <span id="total-count">{{ total }}</span> skills
+
+    <!-- Map Legend -->
+    <div class="rm-legend">
+      <span style="font-weight:700; color:var(--text);">Legend:</span>
+      <div class="rm-legend-item"><span class="leg-dot leg-gold"></span> Main Topic</div>
+      <div class="rm-legend-item"><span class="leg-dot leg-neutral"></span> Sub-topic</div>
+      <div class="rm-legend-item"><span class="leg-dot leg-amber"></span> In Progress</div>
+      <div class="rm-legend-item"><span class="leg-dot leg-green"></span> Done</div>
+      <div class="rm-legend-item"><span class="leg-dot leg-skipped"></span> Skipped</div>
     </div>
   </div>
 
-  <!-- Skills grid -->
-  <div class="skills-section">
-    <div class="section-head">
-      <h2 class="section-title">Skills & Topics</h2>
-      <span class="section-link" style="font-size:0.8rem;cursor:default">Click a skill card to expand</span>
-    </div>
-
-    <div class="skills-grid">
-      {% for skill in roadmap.skills %}
-      {% set is_done = progress_map.get(skill.name, False) %}
-      <div class="skill-card {% if is_done %}skill-done{% endif %}" id="skill-{{ loop.index }}">
-
-        <!-- Card header -->
-        <div class="sc-header" onclick="toggleSkill({{ loop.index }})">
-          <div class="sc-left">
-            <div class="sc-checkbox">
-              <input
-                type="checkbox"
-                id="cb-{{ loop.index }}"
-                {% if is_done %}checked{% endif %}
-                onclick="event.stopPropagation(); saveProgress('{{ skill.name }}', {{ roadmap_id }}, this)"
-              />
-              <label for="cb-{{ loop.index }}" class="cb-label"></label>
-            </div>
-            <div class="sc-info">
-              <div class="sc-name">{{ skill.name }}</div>
-              <div class="sc-meta">{{ skill.duration }} · {{ skill.topics | length }} topics</div>
-            </div>
-          </div>
-          <div class="sc-right">
-            {% if is_done %}
-              <span class="sc-done-badge"><i class="ti ti-check"></i> Done</span>
-            {% endif %}
-            <i class="ti ti-chevron-down sc-chevron" id="chev-{{ loop.index }}"></i>
-          </div>
-        </div>
-
-        <!-- Expandable body -->
-        <div class="sc-body" id="body-{{ loop.index }}" style="display:none">
-
-          <!-- Topics -->
-          <div class="sc-section-label">📚 Topics</div>
-          <div class="sc-topics">
-            {% for topic in skill.topics %}
-            <span class="topic-chip">{{ topic }}</span>
-            {% endfor %}
-          </div>
-
-          <!-- Tasks -->
-          {% if skill.tasks %}
-          <div class="sc-section-label" style="margin-top:10px">✅ Hands-on Tasks</div>
-          <ul class="sc-tasks">
-            {% for task in skill.tasks %}
-            <li><i class="ti ti-arrow-right"></i> {{ task }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %}
-
-          <!-- Resources -->
-          {% if skill.resources %}
-          <div class="sc-section-label" style="margin-top:10px">🔗 Free Resources</div>
-          <div class="sc-resources">
-            {% for res in skill.resources %}
-            <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="resource-link">
-              <i class="ti ti-external-link"></i> {{ res.title }}
-            </a>
-            {% endfor %}
-          </div>
-          {% endif %}
-
-        </div>
-      </div>
-      {% endfor %}
+  <!-- Interactive Roadmap Map Viewport -->
+  <div class="roadmap-viewport" id="roadmap-viewport">
+    <div class="roadmap-canvas" id="roadmap-canvas">
+      <svg id="roadmap-svg" class="roadmap-svg"></svg>
+      <div id="roadmap-nodes" class="roadmap-nodes"></div>
     </div>
   </div>
 
 </div>
 
-<!-- Confetti (fires when 100%) -->
-<div id="complete-banner" class="complete-banner" style="display:none">
-  🎉 Roadmap Complete! You crushed it!
-</div>
+<!-- Drawer Backdrop & Side Panel Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside class="roadmap-drawer" id="roadmap-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-header">
+    <div class="drawer-header-left">
+      <span id="drawer-type-badge" class="drawer-badge badge-main-topic">Topic</span>
+      <span id="drawer-time-chip" class="rm-chip" style="display:none;"></span>
+    </div>
+    <button type="button" class="drawer-close-btn" onclick="closeDrawer()" title="Close (Esc)">×</button>
+  </div>
+
+  <div class="drawer-body">
+    <h3 id="drawer-title" class="drawer-title">Topic Title</h3>
+
+    <!-- Status Selector -->
+    <div class="drawer-status-section">
+      <div class="drawer-section-label">Your Status (click active to clear)</div>
+      <div class="drawer-status-btns">
+        <button type="button" id="btn-status-inprogress" class="status-btn btn-status-inprogress" onclick="toggleStatus('in_progress')">
+          ⏳ In Progress
+        </button>
+        <button type="button" id="btn-status-done" class="status-btn btn-status-done" onclick="toggleStatus('done')">
+          ✓ Done
+        </button>
+        <button type="button" id="btn-status-skip" class="status-btn btn-status-skip" onclick="toggleStatus('skipped')">
+          ⟶ Skip
+        </button>
+      </div>
+    </div>
+
+    <!-- Description & Tasks -->
+    <div>
+      <div class="drawer-section-label">Details & Tasks</div>
+      <div id="drawer-desc" class="drawer-desc">No specific notes provided.</div>
+    </div>
+
+    <!-- Resources -->
+    <div id="drawer-res-section">
+      <div class="drawer-section-label">Free Resources</div>
+      <div id="drawer-res-container">
+        <p class="muted-text" style="font-size:0.82rem; margin:0;">No external links for this node.</p>
+      </div>
+    </div>
+
+    <!-- Ask AI Context Button -->
+    <button type="button" class="btn-ask-ai-topic" id="btn-ask-ai" onclick="askAiCurrentNode()">
+      <i class="ti ti-robot"></i> Ask AI about this topic
+    </button>
+  </div>
+</aside>
 
 {% block extra_scripts %}
 <script>
-  const ROADMAP_ID = {{ roadmap_id }};
+  // ── Inject data from backend securely ──
+  const ROADMAP_DATA     = {{ roadmap | tojson }};
+  const INITIAL_PROGRESS = {{ progress_map | tojson }};
+  const ROADMAP_ID       = {{ roadmap_id }};
 
-  // ── Toggle skill card open/close ──
-  function toggleSkill(idx) {
-    const body  = document.getElementById('body-' + idx);
-    const chev  = document.getElementById('chev-' + idx);
-    const open  = body.style.display === 'block';
-    body.style.display = open ? 'none' : 'block';
-    chev.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+  // State
+  let progressState = Object.assign({}, INITIAL_PROGRESS);
+  let activeNodeId  = null;
+  const nodeLookup  = {}; // nodeId -> {node, isMain, parentNode}
+
+  // Index all nodes
+  (ROADMAP_DATA.nodes || []).forEach(mainNode => {
+    nodeLookup[mainNode.id] = { node: mainNode, isMain: true, parentNode: null };
+    (mainNode.subs || []).forEach(subNode => {
+      nodeLookup[subNode.id] = { node: subNode, isMain: false, parentNode: mainNode };
+    });
+  });
+
+  // ── Render Map Layout ──
+  function renderRoadmap() {
+    const canvas = document.getElementById('roadmap-canvas');
+    const svg    = document.getElementById('roadmap-svg');
+    const nodesContainer = document.getElementById('roadmap-nodes');
+
+    // Clear previous
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    while (nodesContainer.firstChild) nodesContainer.removeChild(nodesContainer.firstChild);
+
+    const mainNodes = ROADMAP_DATA.nodes || [];
+    let currentY = 24;
+    const spinePositions = []; // {x, yBottom}
+
+    mainNodes.forEach((mainNode, mainIdx) => {
+      const subs = mainNode.subs || [];
+      const leftSubs  = [];
+      const rightSubs = [];
+
+      subs.forEach((sub, idx) => {
+        if (idx % 2 === 0) leftSubs.push(sub);
+        else rightSubs.push(sub);
+      });
+
+      const maxSideRows = Math.max(leftSubs.length, rightSubs.length, 1);
+      const rowPitch = 56; // 40px node height + 16px gap
+      const subsHeight = maxSideRows > 0 ? (maxSideRows * rowPitch - 16) : 0;
+      const blockHeight = Math.max(50, subsHeight);
+      const centerY = currentY + (blockHeight / 2);
+
+      // Main Node: 220x50, center spine X=460 -> left X = 350
+      const mainX = 350;
+      const mainY = centerY - 25;
+      const mainW = 220;
+      const mainH = 50;
+
+      spinePositions.push({
+        x: 460,
+        yTop: mainY,
+        yBottom: mainY + mainH,
+      });
+
+      // Render Main Node Button
+      renderNodeButton(mainNode, mainX, mainY, mainW, mainH, true, nodesContainer);
+
+      // Render Left Sub-topics (X: 70, right edge = 280, 70px from main node left edge 350)
+      const leftTotalSpan = leftSubs.length > 0 ? (leftSubs.length * rowPitch - 16) : 0;
+      const leftStartY = centerY - (leftTotalSpan / 2);
+
+      leftSubs.forEach((sub, k) => {
+        const subX = 70;
+        const subY = leftStartY + (k * rowPitch);
+        const subW = 210;
+        const subH = 40;
+
+        renderNodeButton(sub, subX, subY, subW, subH, false, nodesContainer);
+
+        // Connector: from main left (350, centerY) to sub right (280, subY + 20)
+        drawBezierCurve(svg, 350, centerY, 280, subY + (subH / 2));
+      });
+
+      // Render Right Sub-topics (X: 640, 70px from main node right edge 570)
+      const rightTotalSpan = rightSubs.length > 0 ? (rightSubs.length * rowPitch - 16) : 0;
+      const rightStartY = centerY - (rightTotalSpan / 2);
+
+      rightSubs.forEach((sub, k) => {
+        const subX = 640;
+        const subY = rightStartY + (k * rowPitch);
+        const subW = 210;
+        const subH = 40;
+
+        renderNodeButton(sub, subX, subY, subW, subH, false, nodesContainer);
+
+        // Connector: from main right (570, centerY) to sub left (640, subY + 20)
+        drawBezierCurve(svg, 570, centerY, 640, subY + (subH / 2));
+      });
+
+      // Spacing between main blocks: 34px
+      currentY += blockHeight + 34;
+    });
+
+    // Draw Spine Dashed Lines between consecutive main nodes
+    for (let i = 0; i < spinePositions.length - 1; i++) {
+      const fromP = spinePositions[i];
+      const toP   = spinePositions[i + 1];
+      const line  = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', fromP.x);
+      line.setAttribute('y1', fromP.yBottom);
+      line.setAttribute('x2', toP.x);
+      line.setAttribute('y2', toP.yTop);
+      line.setAttribute('stroke', '#e0a400');
+      line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-dasharray', '6 4');
+      svg.appendChild(line);
+    }
+
+    // Update canvas total height
+    const finalHeight = Math.max(currentY + 20, 420);
+    canvas.style.height = finalHeight + 'px';
+    svg.setAttribute('height', finalHeight);
   }
 
-  // ── Save progress via AJAX ──
-  function saveProgress(skillName, roadmapId, checkbox) {
-    const card = checkbox.closest('.skill-card');
-    fetch('/save_progress', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        skill_name: skillName,
-        roadmap_id: roadmapId,
-        completed: checkbox.checked
-      })
-    })
-    .then(r => r.json())
-    .then(data => {
-      if (!data.success) return;
+  // Render safe node button using textContent
+  function renderNodeButton(node, x, y, w, h, isMain, container) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'node-btn-' + node.id;
+    btn.className = 'rm-node-btn ' + (isMain ? 'rm-node-main' : 'rm-node-sub');
 
-      // Update card appearance
-      if (checkbox.checked) {
-        card.classList.add('skill-done');
-        let badge = card.querySelector('.sc-done-badge');
-        if (!badge) {
-          badge = document.createElement('span');
-          badge.className = 'sc-done-badge';
-          badge.innerHTML = '<i class="ti ti-check"></i> Done';
-          card.querySelector('.sc-right').prepend(badge);
+    // Status class
+    const status = progressState[node.id] || 'not_started';
+    btn.classList.add('status-' + status);
+
+    btn.style.left   = x + 'px';
+    btn.style.top    = y + 'px';
+    btn.style.width  = w + 'px';
+    btn.style.height = h + 'px';
+
+    btn.textContent = node.t || 'Untitled';
+    btn.title = (node.t || '') + (node.time ? ' (' + node.time + ')' : '');
+
+    btn.onclick = () => openDrawer(node.id);
+    container.appendChild(btn);
+  }
+
+  // Draw smooth cubic Bezier curve in SVG
+  function drawBezierCurve(svg, x1, y1, x2, y2) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const midX = (x1 + x2) / 2;
+    // Cubic bezier path: M x1 y1 C midX y1, midX y2, x2 y2
+    const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#9ca3af');
+    path.setAttribute('stroke-width', '2');
+    svg.appendChild(path);
+  }
+
+  // ── Drawer Panel ──
+  function openDrawer(nodeId) {
+    const meta = nodeLookup[nodeId];
+    if (!meta) return;
+    activeNodeId = nodeId;
+    const node = meta.node;
+
+    // Type badge
+    const typeBadge = document.getElementById('drawer-type-badge');
+    typeBadge.textContent = meta.isMain ? 'Main Topic' : 'Sub-topic';
+    typeBadge.className = 'drawer-badge ' + (meta.isMain ? 'badge-main-topic' : 'badge-sub-topic');
+
+    // Time chip
+    const timeChip = document.getElementById('drawer-time-chip');
+    if (node.time) {
+      timeChip.textContent = '⏱ ' + node.time;
+      timeChip.style.display = 'inline-flex';
+    } else {
+      timeChip.style.display = 'none';
+    }
+
+    // Title
+    document.getElementById('drawer-title').textContent = node.t || 'Untitled';
+
+    // Description & tasks
+    const descEl = document.getElementById('drawer-desc');
+    descEl.textContent = node.d || (meta.isMain ? 'Core module in this career track.' : 'Study concept in ' + (meta.parentNode ? meta.parentNode.t : 'this module') + '.');
+
+    // Resources
+    const resContainer = document.getElementById('drawer-res-container');
+    while (resContainer.firstChild) resContainer.removeChild(resContainer.firstChild);
+
+    const resources = node.res || [];
+    if (resources.length > 0) {
+      const ul = document.createElement('ul');
+      ul.className = 'drawer-resource-list';
+      resources.forEach(r => {
+        let title = '';
+        let url = '';
+        if (Array.isArray(r) && r.length >= 2) {
+          title = String(r[0]);
+          url = String(r[1]);
+        } else if (typeof r === 'object' && r) {
+          title = r.title || 'Resource';
+          url = r.url || '';
         }
-      } else {
-        card.classList.remove('skill-done');
-        const badge = card.querySelector('.sc-done-badge');
-        if (badge) badge.remove();
+        if (url && url.startsWith('https://')) {
+          const li = document.createElement('li');
+          const a  = document.createElement('a');
+          a.href   = url;
+          a.target = '_blank';
+          a.rel    = 'noopener noreferrer';
+          a.className = 'drawer-resource-link';
+          a.textContent = '↗ ' + title;
+          li.appendChild(a);
+          ul.appendChild(li);
+        }
+      });
+      resContainer.appendChild(ul);
+    } else {
+      const p = document.createElement('p');
+      p.className = 'muted-text';
+      p.style.fontSize = '0.82rem';
+      p.style.margin = '0';
+      p.textContent = 'Official docs and free tutorials recommended for this topic.';
+      resContainer.appendChild(p);
+    }
+
+    // Update status buttons state
+    updateDrawerStatusButtons();
+
+    // Show drawer
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.getElementById('roadmap-drawer').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.getElementById('roadmap-drawer').classList.remove('open');
+    activeNodeId = null;
+  }
+
+  function updateDrawerStatusButtons() {
+    if (!activeNodeId) return;
+    const currentStatus = progressState[activeNodeId] || 'not_started';
+
+    const btnProg = document.getElementById('btn-status-inprogress');
+    const btnDone = document.getElementById('btn-status-done');
+    const btnSkip = document.getElementById('btn-status-skip');
+
+    btnProg.classList.toggle('active', currentStatus === 'in_progress');
+    btnDone.classList.toggle('active', currentStatus === 'done');
+    btnSkip.classList.toggle('active', currentStatus === 'skipped');
+  }
+
+  // ── Set Node Status via Backend API ──
+  async function toggleStatus(targetStatus) {
+    if (!activeNodeId) return;
+    const currentStatus = progressState[activeNodeId] || 'not_started';
+    // Clicking active one again clears to not_started
+    const newStatus = (currentStatus === targetStatus) ? 'not_started' : targetStatus;
+
+    try {
+      const res = await fetch(`/api/roadmap/${ROADMAP_ID}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          node_id: activeNodeId,
+          status: newStatus
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Failed to update progress.');
+        return;
       }
 
-      // Update overall progress UI
-      document.getElementById('overall-pct').textContent   = data.pct + '%';
-      document.getElementById('overall-bar').style.width   = data.pct + '%';
-      document.getElementById('done-count').textContent    = data.done;
-      document.getElementById('total-count').textContent   = data.total;
+      // Update local state
+      progressState[activeNodeId] = newStatus;
+
+      // Update Node element on canvas
+      const nodeBtn = document.getElementById('node-btn-' + activeNodeId);
+      if (nodeBtn) {
+        nodeBtn.classList.remove('status-not_started', 'status-in_progress', 'status-done', 'status-skipped');
+        nodeBtn.classList.add('status-' + newStatus);
+      }
+
+      // Update drawer buttons
+      updateDrawerStatusButtons();
+
+      // Update progress bar & stats
+      const statsText = document.getElementById('progress-stats-text');
+      const barFill   = document.getElementById('progress-bar-fill');
+      if (statsText) statsText.textContent = `${data.pct}% complete (${data.done} of ${data.total})`;
+      if (barFill) barFill.style.width = data.pct + '%';
 
       // Confetti at 100%
-      if (data.pct === 100) {
-        document.getElementById('complete-banner').style.display = 'block';
-        confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
-        setTimeout(() => confetti({ particleCount: 100, spread: 60, origin: { y: 0.5 } }), 600);
+      if (data.pct === 100 && typeof confetti === 'function') {
+        confetti({ particleCount: 160, spread: 80, origin: { y: 0.6 } });
+        setTimeout(() => confetti({ particleCount: 100, spread: 60, origin: { y: 0.5 } }), 400);
       }
-    });
+
+    } catch (err) {
+      console.error('Progress update error:', err);
+    }
   }
 
-  // ── Auto-open first incomplete skill ──
-  document.addEventListener('DOMContentLoaded', () => {
-    const cards = document.querySelectorAll('.skill-card:not(.skill-done)');
-    if (cards.length) {
-      const idx = cards[0].id.split('-')[1];
-      toggleSkill(idx);
+  // ── AI Chat Context Integration ──
+  function askAiCurrentNode() {
+    if (!activeNodeId) return;
+    const meta = nodeLookup[activeNodeId];
+    if (!meta) return;
+    const nodeTitle = meta.node.t || '';
+    const career = ROADMAP_DATA.career || ROADMAP_DATA.goal || 'my career track';
+    const prompt = `I am studying "${nodeTitle}" as part of my ${career} roadmap. Can you explain key concepts, what to focus on, and recommend beginner-friendly project ideas?`;
+    closeDrawer();
+    if (typeof window.openChatWithContext === 'function') {
+      window.openChatWithContext(prompt);
+    } else if (typeof toggleChat === 'function') {
+      if (!fcwOpen) toggleChat();
+      const input = document.getElementById('fcw-input');
+      if (input) {
+        input.value = prompt;
+        input.focus();
+      }
     }
+  }
+
+  function askAiOverview() {
+    const career = ROADMAP_DATA.career || ROADMAP_DATA.goal || 'my track';
+    const prompt = `Can you provide a high-level study plan and best practices for completing my ${career} roadmap efficiently?`;
+    if (typeof toggleChat === 'function') {
+      if (!fcwOpen) toggleChat();
+      const input = document.getElementById('fcw-input');
+      if (input) {
+        input.value = prompt;
+        input.focus();
+      }
+    }
+  }
+
+  // Esc key closes drawer
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  // Render on load
+  document.addEventListener('DOMContentLoaded', () => {
+    renderRoadmap();
   });
 </script>
 {% endblock %}
