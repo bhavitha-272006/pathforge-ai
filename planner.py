@@ -115,7 +115,7 @@ def _load_manual(key: str, level: str, duration: int, hours: int) -> dict:
     roadmap = dict(ROADMAP_REGISTRY[key][level_key])
     roadmap["duration"]      = f"{duration} months"
     roadmap["hours_per_day"] = hours
-    roadmap["source"]        = "manual"
+    roadmap["source"]        = "curated"
     # Convert to new format
     return skills_to_nodes(roadmap)
 
