@@ -440,6 +440,12 @@
     fcwSendMessage();
   }
 
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
   function fcwFormatText(text) {
     return text
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -452,13 +458,19 @@
     const div = document.createElement('div');
     const isUser = role === 'user';
     div.className = `fcw-msg ${isUser ? 'fcw-user' : 'fcw-ai'}`;
-    div.innerHTML = `
-      <div class="msg-avatar"><i class="ti ti-${isUser ? 'user' : 'robot'}"></i></div>
-      <div class="fcw-bubble">${isUser ? text : fcwFormatText(text)}</div>`;
+    const avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.innerHTML = `<i class="ti ti-${isUser ? 'user' : 'robot'}"></i>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'fcw-bubble';
     if (isUser) {
-      // swap order for user
+      bubble.textContent = text;
       div.style.flexDirection = 'row-reverse';
+    } else {
+      bubble.innerHTML = fcwFormatText(escapeHtml(text));
     }
+    div.appendChild(avatar);
+    div.appendChild(bubble);
     container.appendChild(div);
     fcwScrollBottom();
   }

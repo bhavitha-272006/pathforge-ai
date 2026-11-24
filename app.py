@@ -1,26 +1,45 @@
 # app.py
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
-from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+import json
+import os
+import logging
+
+from flask import (Flask, render_template, request, redirect,
+                   url_for, session, flash, jsonify)
+from flask_login import (LoginManager, login_user, logout_user,
+                         login_required, current_user)
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Progress, RoadmapHistory
-from planner import get_roadmap
-import json, os
-
-# ── Load .env file automatically ──
 from dotenv import load_dotenv
-load_dotenv()   # reads SECRET_KEY and GROQ_API_KEY from your .env file
 
+from models import db, User, Progress, RoadmapHistory, NodeProgress, VALID_NODE_STATUSES
+from planner import get_roadmap
+from converters import skills_to_nodes, old_progress_to_node_statuses
+
+load_dotenv()
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
+
+# ── App ───────────────────────────────────────────────────────────────────────
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
 
-# ── Database — PostgreSQL on Render, SQLite locally ──
+_SECRET = os.environ.get("SECRET_KEY", "")
+if not _SECRET or _SECRET == "change-me-to-a-long-random-string":
+    log.warning(
+        "⚠️  SECRET_KEY is missing or uses the default placeholder. "
+        "Sessions are insecure. Set a strong SECRET_KEY in your .env file."
+    )
+    _SECRET = "dev-secret-key-change-in-production"
+app.secret_key = _SECRET
+
+# ── Database ──────────────────────────────────────────────────────────────────
 DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///database.db")
 # Render gives postgres:// but SQLAlchemy needs postgresql://
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SESSION_PERMANENT"] = False  # session expires when browser closes
+app.config["SESSION_PERMANENT"] = False
 
 db.init_app(app)
 
@@ -28,17 +47,18 @@ login_manager = LoginManager(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Please log in to access this page."
 
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 
-# ── DB init ─────────────────────────────────
+# ── DB init (additive — never drops tables) ───────────────────────────────────
 with app.app_context():
     db.create_all()
 
 
-# ── HOME ────────────────────────────────────
+# ── HOME ──────────────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
     if current_user.is_authenticated:
@@ -46,7 +66,7 @@ def index():
     return render_template("index.html")
 
 
-# ── SIGNUP ──────────────────────────────────
+# ── SIGNUP ────────────────────────────────────────────────────────────────────
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if current_user.is_authenticated:
@@ -60,8 +80,17 @@ def signup():
         if not username or not email or not password:
             flash("All fields are required.", "error")
             return render_template("signup.html")
+        if len(username) < 2 or len(username) > 80:
+            flash("Username must be 2–80 characters.", "error")
+            return render_template("signup.html")
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.", "error")
+            return render_template("signup.html")
         if password != confirm:
             flash("Passwords do not match.", "error")
+            return render_template("signup.html")
+        if "@" not in email or "." not in email.split("@")[-1]:
+            flash("Please enter a valid email address.", "error")
             return render_template("signup.html")
         if User.query.filter_by(email=email).first():
             flash("Email already registered.", "error")
@@ -73,7 +102,7 @@ def signup():
         user = User(
             username=username,
             email=email,
-            password=generate_password_hash(password)
+            password=generate_password_hash(password)   # werkzeug pbkdf2:sha256
         )
         db.session.add(user)
         db.session.commit()
@@ -84,7 +113,7 @@ def signup():
     return render_template("signup.html")
 
 
-# ── LOGIN ───────────────────────────────────
+# ── LOGIN ─────────────────────────────────────────────────────────────────────
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -92,16 +121,23 @@ def login():
     if request.method == "POST":
         email    = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        if not email or not password:
+            flash("Email and password are required.", "error")
+            return render_template("login.html")
         user = User.query.filter_by(email=email).first()
         if user and check_password_hash(user.password, password):
             login_user(user)
             flash(f"Welcome back, {user.username}!", "success")
+            # Safe redirect: only allow relative paths
+            next_page = request.args.get("next", "")
+            if next_page and next_page.startswith("/") and not next_page.startswith("//"):
+                return redirect(next_page)
             return redirect(url_for("dashboard"))
         flash("Invalid email or password.", "error")
     return render_template("login.html")
 
 
-# ── LOGOUT ──────────────────────────────────
+# ── LOGOUT ────────────────────────────────────────────────────────────────────
 @app.route("/logout")
 @login_required
 def logout():
@@ -110,35 +146,43 @@ def logout():
     return redirect(url_for("index"))
 
 
-# ── DASHBOARD ───────────────────────────────
+# ── DASHBOARD ─────────────────────────────────────────────────────────────────
 @app.route("/dashboard")
 @login_required
 def dashboard():
     history = RoadmapHistory.query.filter_by(user_id=current_user.id)\
                 .order_by(RoadmapHistory.created_at.desc()).all()
 
-    # Stats
     total_roadmaps = len(history)
     active_roadmap = next((h for h in history if h.status == "active"), None)
 
-    # Overall skill stats across all roadmaps
-    all_progress = Progress.query.filter_by(user_id=current_user.id).all()
+    # Overall skill stats across all roadmaps (legacy Progress table)
+    all_progress     = Progress.query.filter_by(user_id=current_user.id).all()
     total_skills     = len(all_progress)
     completed_skills = sum(1 for p in all_progress if p.completed)
     overall_pct      = round((completed_skills / total_skills * 100) if total_skills else 0)
 
-    # Active roadmap progress
+    # Active roadmap progress (from NodeProgress for new roadmaps)
     active_done  = 0
     active_total = 0
     active_pct   = 0
     if active_roadmap:
-        active_progress = Progress.query.filter_by(
+        np_rows = NodeProgress.query.filter_by(
             user_id=current_user.id,
             roadmap_id=active_roadmap.id
         ).all()
-        active_total = len(active_progress)
-        active_done  = sum(1 for p in active_progress if p.completed)
-        active_pct   = round((active_done / active_total * 100) if active_total else 0)
+        if np_rows:
+            active_total = len([r for r in np_rows if r.status != "skipped"])
+            active_done  = len([r for r in np_rows if r.status == "done"])
+            active_pct   = round((active_done / active_total * 100) if active_total else 0)
+        else:
+            # Fallback to legacy Progress
+            prog = Progress.query.filter_by(
+                user_id=current_user.id, roadmap_id=active_roadmap.id
+            ).all()
+            active_total = len(prog)
+            active_done  = sum(1 for p in prog if p.completed)
+            active_pct   = round((active_done / active_total * 100) if active_total else 0)
 
     return render_template(
         "dashboard.html",
@@ -154,76 +198,91 @@ def dashboard():
     )
 
 
-# ── GENERATE FORM ───────────────────────────
+# ── GENERATE FORM ─────────────────────────────────────────────────────────────
 @app.route("/generate", methods=["GET"])
 @login_required
 def generate():
-    return render_template("generate.html")
+    # Restore form values saved when AI generation failed (B13 fix)
+    prefill = session.pop("generate_prefill", {})
+    return render_template("generate.html", prefill=prefill)
 
 
-# ── GENERATE POST ───────────────────────────
+# ── GENERATE POST ─────────────────────────────────────────────────────────────
 @app.route("/generate", methods=["POST"])
 @login_required
 def generate_post():
-    goal         = request.form.get("goal", "").strip()
-    level        = request.form.get("level", "beginner")
-    duration     = int(request.form.get("duration", 3))
-    hours_per_day = int(request.form.get("hours_per_day", 2))
+    goal  = request.form.get("goal", "").strip()
+    level = request.form.get("level", "beginner")
+
+    try:
+        duration      = int(request.form.get("duration", 3))
+        hours_per_day = int(request.form.get("hours_per_day", 2))
+    except (ValueError, TypeError):
+        flash("Invalid duration or hours value. Please use the sliders.", "error")
+        return redirect(url_for("generate"))
+
+    duration      = max(1, min(12, duration))
+    hours_per_day = max(1, min(8,  hours_per_day))
 
     if not goal:
         flash("Please enter a career goal.", "error")
+        return redirect(url_for("generate"))
+
+    if len(goal) > 200:
+        flash("Career goal is too long (max 200 characters).", "error")
         return redirect(url_for("generate"))
 
     roadmap = get_roadmap(goal, level, duration, hours_per_day)
 
     if roadmap.get("source") == "ai_error":
         error_msg = roadmap.get("error", "Unknown error")
-        # Common helpful hints
+        # Save form values so user doesn't have to retype (B13)
+        session["generate_prefill"] = {
+            "goal": goal, "level": level,
+            "duration": duration, "hours_per_day": hours_per_day,
+        }
         if "GROQ_API_KEY" in error_msg:
-            flash("Groq API key missing. Add GROQ_API_KEY=gsk_xxx to your .env file and restart the app.", "error")
-        elif "invalid JSON" in error_msg:
+            flash("Groq API key missing. Add GROQ_API_KEY=gsk_xxx to your .env and restart.", "error")
+        elif "invalid JSON" in error_msg.lower() or "Invalid JSON" in error_msg:
             flash("AI returned an invalid response. Please try again — it usually works on retry.", "error")
+        elif "timeout" in error_msg.lower():
+            flash("AI generation timed out. Please try again in a moment.", "error")
         else:
             flash(f"AI generation failed: {error_msg}", "error")
         return redirect(url_for("generate"))
 
     # Save roadmap to history
+    career_name = roadmap.get("career", roadmap.get("goal", goal))
     history_entry = RoadmapHistory(
-        user_id=current_user.id,
-        goal=roadmap["goal"],
-        level=roadmap["level"],
-        duration=roadmap["duration"],
-        hours_per_day=roadmap["hours_per_day"],
-        source=roadmap["source"],
-        roadmap_json=json.dumps(roadmap),
-        status="active"
+        user_id       = current_user.id,
+        goal          = career_name,
+        level         = roadmap.get("level", level),
+        duration      = roadmap.get("duration", f"{duration} months"),
+        hours_per_day = roadmap.get("hours_per_day", hours_per_day),
+        source        = roadmap.get("source", "curated"),
+        roadmap_json  = json.dumps(roadmap),
+        status        = "active",
     )
-    # Set any previous active roadmaps to paused
-    RoadmapHistory.query.filter_by(user_id=current_user.id, status="active")\
-        .update({"status": "paused"})
+
+    # Set any previous active roadmaps to paused (explicit loop — B9 fix)
+    prev_active = RoadmapHistory.query.filter_by(
+        user_id=current_user.id, status="active"
+    ).all()
+    for prev in prev_active:
+        prev.status = "paused"
 
     db.session.add(history_entry)
     db.session.commit()
 
-    # Pre-populate progress rows (unchecked)
-    for skill in roadmap.get("skills", []):
-        existing = Progress.query.filter_by(
-            user_id=current_user.id,
-            roadmap_id=history_entry.id,
-            skill_name=skill["name"]
-        ).first()
-        if not existing:
-            db.session.add(Progress(
-                user_id=current_user.id,
-                roadmap_id=history_entry.id,
-                skill_name=skill["name"],
-                completed=False
-            ))
-    db.session.commit()
+    # Pre-populate NodeProgress rows as not_started
+    for node in roadmap.get("nodes", []):
+        for n in [node] + node.get("subs", []):
+            _upsert_node_progress(current_user.id, history_entry.id, n["id"], "not_started")
 
+    db.session.commit()
     session["current_roadmap_id"] = history_entry.id
 
-    # ── Send email with PDF in background ──
+    # Send email with PDF (optional — never blocks user)
     try:
         from mailer import send_roadmap_email
         from ai_generator import generate_pdf_bytes
@@ -237,48 +296,67 @@ def generate_post():
         if result["success"]:
             flash(f"✅ Roadmap emailed to {current_user.email} with PDF attached!", "success")
         else:
-            print(f"[Email warning]: {result['error']}")
-            # Don't block the user — email is optional
+            log.warning("[Email]: %s", result.get("error"))
     except Exception as e:
-        print(f"[Email error]: {e}")
+        log.warning("[Email error]: %s", e)
 
     return redirect(url_for("roadmap", roadmap_id=history_entry.id))
 
 
-# ── ROADMAP VIEW ────────────────────────────
+# ── ROADMAP VIEW ──────────────────────────────────────────────────────────────
 @app.route("/roadmap/<int:roadmap_id>")
 @login_required
 def roadmap(roadmap_id):
     entry = RoadmapHistory.query.filter_by(
-        id=roadmap_id, user_id=current_user.id
+        id=roadmap_id, user_id=current_user.id      # ownership check
     ).first_or_404()
 
     roadmap_data = json.loads(entry.roadmap_json)
 
-    # Load progress for this roadmap
-    progress_rows = Progress.query.filter_by(
-        user_id=current_user.id,
-        roadmap_id=roadmap_id
-    ).all()
-    progress_map = {p.skill_name: p.completed for p in progress_rows}
+    # Lazy migration: convert legacy skills[] to nodes[]
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
 
-    total     = len(progress_map)
-    completed = sum(1 for v in progress_map.values() if v)
-    pct       = round((completed / total * 100) if total else 0)
+    # Load NodeProgress (new) or fall back to legacy Progress
+    np_rows = NodeProgress.query.filter_by(
+        user_id=current_user.id, roadmap_id=roadmap_id
+    ).all()
+
+    if np_rows:
+        progress_map = {r.node_id: r.status for r in np_rows}
+    else:
+        # Legacy roadmap — build a progress_map from old Progress table
+        old_prog = Progress.query.filter_by(
+            user_id=current_user.id, roadmap_id=roadmap_id
+        ).all()
+        old_map = {p.skill_name: p.completed for p in old_prog}
+        progress_map = old_progress_to_node_statuses(old_map, roadmap_data)
+
+    # Progress stats (skipped nodes excluded from denominator)
+    all_node_ids = [
+        n["id"] for n in roadmap_data.get("nodes", [])
+        for n in [n] + n.get("subs", [])
+    ]
+    not_skipped  = [nid for nid in all_node_ids
+                    if progress_map.get(nid, "not_started") != "skipped"]
+    done_count   = sum(1 for nid in not_skipped
+                       if progress_map.get(nid) == "done")
+    total        = len(not_skipped)
+    pct          = round((done_count / total * 100) if total else 0)
 
     return render_template(
         "roadmap.html",
-        roadmap=roadmap_data,
-        progress_map=progress_map,
-        completed=completed,
-        total=total,
-        pct=pct,
-        roadmap_id=roadmap_id,
-        entry=entry,
+        roadmap      = roadmap_data,
+        progress_map = progress_map,
+        done         = done_count,
+        total        = total,
+        pct          = pct,
+        roadmap_id   = roadmap_id,
+        entry        = entry,
     )
 
 
-# ── HISTORY ─────────────────────────────────
+# ── HISTORY ───────────────────────────────────────────────────────────────────
 @app.route("/history")
 @login_required
 def history():
@@ -286,71 +364,191 @@ def history():
                 .order_by(RoadmapHistory.created_at.desc()).all()
     enriched = []
     for e in entries:
-        prog = Progress.query.filter_by(user_id=current_user.id, roadmap_id=e.id).all()
-        total = len(prog)
-        done  = sum(1 for p in prog if p.completed)
-        pct   = round((done / total * 100) if total else 0)
+        np = NodeProgress.query.filter_by(user_id=current_user.id, roadmap_id=e.id).all()
+        if np:
+            total = len([r for r in np if r.status != "skipped"])
+            done  = len([r for r in np if r.status == "done"])
+        else:
+            prog  = Progress.query.filter_by(user_id=current_user.id, roadmap_id=e.id).all()
+            total = len(prog)
+            done  = sum(1 for p in prog if p.completed)
+        pct = round((done / total * 100) if total else 0)
         enriched.append({"entry": e, "pct": pct, "done": done, "total": total})
     return render_template("history.html", entries=enriched)
 
 
-# ── SAVE PROGRESS (AJAX) ────────────────────
+# ── SAVE PROGRESS (legacy AJAX — kept for old roadmaps) ───────────────────────
 @app.route("/save_progress", methods=["POST"])
 @login_required
 def save_progress():
-    data       = request.get_json()
+    data       = request.get_json(silent=True) or {}
     skill_name = data.get("skill_name")
     roadmap_id = data.get("roadmap_id")
-    completed  = data.get("completed", False)
+    completed  = bool(data.get("completed", False))
+
+    if not skill_name or roadmap_id is None:
+        return jsonify({"success": False, "error": "Missing skill_name or roadmap_id"}), 400
+
+    # Ownership check
+    rm_entry = db.session.get(RoadmapHistory, roadmap_id)
+    if not rm_entry or rm_entry.user_id != current_user.id:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
 
     row = Progress.query.filter_by(
-        user_id=current_user.id,
-        roadmap_id=roadmap_id,
-        skill_name=skill_name
+        user_id=current_user.id, roadmap_id=roadmap_id, skill_name=skill_name
     ).first()
-
     if row:
         row.completed = completed
     else:
         db.session.add(Progress(
-            user_id=current_user.id,
-            roadmap_id=roadmap_id,
-            skill_name=skill_name,
-            completed=completed
+            user_id=current_user.id, roadmap_id=roadmap_id,
+            skill_name=skill_name, completed=completed
         ))
     db.session.commit()
 
-    # Recalculate overall %
-    all_prog  = Progress.query.filter_by(user_id=current_user.id, roadmap_id=roadmap_id).all()
-    total     = len(all_prog)
-    done      = sum(1 for p in all_prog if p.completed)
-    pct       = round((done / total * 100) if total else 0)
+    all_prog = Progress.query.filter_by(
+        user_id=current_user.id, roadmap_id=roadmap_id
+    ).all()
+    total = len(all_prog)
+    done  = sum(1 for p in all_prog if p.completed)
+    pct   = round((done / total * 100) if total else 0)
 
-    # Mark roadmap complete in history
     if pct == 100:
-        entry = db.session.get(RoadmapHistory, roadmap_id)
-        if entry:
-            entry.status = "completed"
-            db.session.commit()
+        rm_entry.status = "completed"
+        db.session.commit()
 
     return jsonify({"success": True, "pct": pct, "done": done, "total": total})
 
 
-# ── DELETE ROADMAP ───────────────────────────
+# ── DELETE ROADMAP ─────────────────────────────────────────────────────────────
 @app.route("/delete_roadmap/<int:roadmap_id>", methods=["POST"])
 @login_required
 def delete_roadmap(roadmap_id):
     entry = RoadmapHistory.query.filter_by(
-        id=roadmap_id, user_id=current_user.id
+        id=roadmap_id, user_id=current_user.id      # ownership check (B5 fix)
     ).first_or_404()
-    Progress.query.filter_by(roadmap_id=roadmap_id).delete()
+    # Delete owned progress rows (user_id filter — B5 fix)
+    Progress.query.filter_by(
+        roadmap_id=roadmap_id, user_id=current_user.id
+    ).delete()
+    NodeProgress.query.filter_by(
+        roadmap_id=roadmap_id, user_id=current_user.id
+    ).delete()
     db.session.delete(entry)
     db.session.commit()
     flash("Roadmap deleted.", "info")
     return redirect(url_for("history"))
 
 
-# ── AI CHAT — GENERAL ───────────────────────
+# ── API: GET ROADMAP DATA ─────────────────────────────────────────────────────
+@app.route("/api/roadmap/<int:roadmap_id>")
+@login_required
+def api_get_roadmap(roadmap_id):
+    """Return the roadmap JSON (new nodes format). Owner only."""
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    roadmap_data = json.loads(entry.roadmap_json)
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
+
+    return jsonify({"success": True, "roadmap": roadmap_data})
+
+
+# ── API: NODE PROGRESS ────────────────────────────────────────────────────────
+@app.route("/api/roadmap/<int:roadmap_id>/progress", methods=["GET", "POST"])
+@login_required
+def api_node_progress(roadmap_id):
+    """
+    GET  → {node_id: status} map for this user+roadmap.
+    POST → {node_id, status}; status must be one of VALID_NODE_STATUSES.
+           Returns updated {node_id: status, pct, done, total}.
+    """
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    roadmap_data = json.loads(entry.roadmap_json)
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
+
+    if request.method == "GET":
+        rows = NodeProgress.query.filter_by(
+            user_id=current_user.id, roadmap_id=roadmap_id
+        ).all()
+        progress_map = {r.node_id: r.status for r in rows}
+        return jsonify({"success": True, "progress": progress_map})
+
+    # POST
+    data    = request.get_json(silent=True) or {}
+    node_id = data.get("node_id", "").strip()
+    status  = data.get("status", "").strip()
+
+    if not node_id:
+        return jsonify({"success": False, "error": "node_id is required"}), 400
+    if status not in VALID_NODE_STATUSES:
+        return jsonify({
+            "success": False,
+            "error": f"status must be one of: {sorted(VALID_NODE_STATUSES)}"
+        }), 400
+
+    # Verify node_id exists in this roadmap
+    all_node_ids = {
+        n["id"]
+        for node in roadmap_data.get("nodes", [])
+        for n in [node] + node.get("subs", [])
+    }
+    if node_id not in all_node_ids:
+        return jsonify({"success": False, "error": "node_id not found in this roadmap"}), 400
+
+    _upsert_node_progress(current_user.id, roadmap_id, node_id, status)
+    db.session.commit()
+
+    # Recalculate progress (skipped excluded from denominator)
+    rows = NodeProgress.query.filter_by(
+        user_id=current_user.id, roadmap_id=roadmap_id
+    ).all()
+    progress_map = {r.node_id: r.status for r in rows}
+
+    not_skipped = [nid for nid in all_node_ids
+                   if progress_map.get(nid, "not_started") != "skipped"]
+    done_count  = sum(1 for nid in not_skipped if progress_map.get(nid) == "done")
+    total       = len(not_skipped)
+    pct         = round((done_count / total * 100) if total else 0)
+
+    if pct == 100 and entry.status != "completed":
+        entry.status = "completed"
+        db.session.commit()
+
+    return jsonify({
+        "success":  True,
+        "node_id":  node_id,
+        "status":   status,
+        "pct":      pct,
+        "done":     done_count,
+        "total":    total,
+    })
+
+
+def _upsert_node_progress(user_id: int, roadmap_id: int, node_id: str, status: str):
+    """Insert or update a NodeProgress row."""
+    row = NodeProgress.query.filter_by(
+        user_id=user_id, roadmap_id=roadmap_id, node_id=node_id
+    ).first()
+    if row:
+        row.status = status
+    else:
+        db.session.add(NodeProgress(
+            user_id=user_id, roadmap_id=roadmap_id, node_id=node_id, status=status
+        ))
+
+
+# ── AI CHAT — GENERAL ─────────────────────────────────────────────────────────
 @app.route("/chat")
 @login_required
 def chat_page():
@@ -361,50 +559,60 @@ def chat_page():
 @login_required
 def chat_general():
     from chat import general_chat
-    data    = request.get_json()
+    data    = request.get_json(silent=True) or {}
     message = data.get("message", "").strip()
     history = data.get("history", [])
     if not message:
         return jsonify({"success": False, "error": "Empty message"})
+    if len(message) > 2000:
+        return jsonify({"success": False, "error": "Message too long (max 2000 chars)"}), 400
     try:
         response = general_chat(message, history)
         return jsonify({"success": True, "response": response})
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)})
+        log.error("[chat_general]: %s", e)
+        return jsonify({"success": False, "error": "AI assistant is unavailable. Please try again."}), 503
 
 
 @app.route("/chat/roadmap", methods=["POST"])
 @login_required
 def chat_roadmap():
     from chat import roadmap_chat
-    data       = request.get_json()
+    data       = request.get_json(silent=True) or {}
     message    = data.get("message", "").strip()
     roadmap_id = data.get("roadmap_id")
     history    = data.get("history", [])
 
     if not message:
         return jsonify({"success": False, "error": "Empty message"})
+    if len(message) > 2000:
+        return jsonify({"success": False, "error": "Message too long"}), 400
 
     entry = RoadmapHistory.query.filter_by(
         id=roadmap_id, user_id=current_user.id
     ).first()
     if not entry:
-        return jsonify({"success": False, "error": "Roadmap not found"})
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
 
     roadmap_data = json.loads(entry.roadmap_json)
-    progress_rows = Progress.query.filter_by(
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
+
+    # Build progress_map for chat context
+    np_rows = NodeProgress.query.filter_by(
         user_id=current_user.id, roadmap_id=roadmap_id
     ).all()
-    progress_map = {p.skill_name: p.completed for p in progress_rows}
+    progress_map = {r.node_id: r.status for r in np_rows}
 
     try:
         response = roadmap_chat(message, roadmap_data, progress_map, history)
         return jsonify({"success": True, "response": response})
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)})
+        log.error("[chat_roadmap]: %s", e)
+        return jsonify({"success": False, "error": "AI assistant is unavailable. Please try again."}), 503
 
 
-# ── RESEND EMAIL ────────────────────────────
+# ── RESEND EMAIL ──────────────────────────────────────────────────────────────
 @app.route("/send_email/<int:roadmap_id>")
 @login_required
 def send_email(roadmap_id):
@@ -412,10 +620,17 @@ def send_email(roadmap_id):
         id=roadmap_id, user_id=current_user.id
     ).first_or_404()
     roadmap_data = json.loads(entry.roadmap_json)
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
     try:
         from mailer import send_roadmap_email
         from ai_generator import generate_pdf_bytes
-        pdf_bytes = generate_pdf_bytes(roadmap_data)
+        # Load progress for the PDF
+        np_rows = NodeProgress.query.filter_by(
+            user_id=current_user.id, roadmap_id=roadmap_id
+        ).all()
+        progress_map = {r.node_id: r.status for r in np_rows}
+        pdf_bytes = generate_pdf_bytes(roadmap_data, progress_map)
         result = send_roadmap_email(
             to_email  = current_user.email,
             username  = current_user.username,
@@ -427,11 +642,12 @@ def send_email(roadmap_id):
         else:
             flash(f"Email failed: {result['error']}", "error")
     except Exception as e:
+        log.error("[send_email]: %s", e)
         flash(f"Email error: {e}", "error")
     return redirect(url_for("roadmap", roadmap_id=roadmap_id))
 
 
-# ── PDF EXPORT ──────────────────────────────
+# ── PDF EXPORT ────────────────────────────────────────────────────────────────
 @app.route("/download_pdf/<int:roadmap_id>")
 @login_required
 def download_pdf(roadmap_id):
@@ -440,8 +656,17 @@ def download_pdf(roadmap_id):
         id=roadmap_id, user_id=current_user.id
     ).first_or_404()
     roadmap_data = json.loads(entry.roadmap_json)
-    return generate_pdf(roadmap_data)
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
+    # Load progress
+    np_rows = NodeProgress.query.filter_by(
+        user_id=current_user.id, roadmap_id=roadmap_id
+    ).all()
+    progress_map = {r.node_id: r.status for r in np_rows}
+    return generate_pdf(roadmap_data, progress_map)
 
 
+# ── ENTRY POINT ───────────────────────────────────────────────────────────────
 if __name__ == "__main__":
-    app.run(debug=True)
+    debug = os.environ.get("DEBUG", "false").lower() == "true"
+    app.run(debug=debug)

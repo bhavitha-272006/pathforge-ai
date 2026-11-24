@@ -280,10 +280,11 @@
           name="goal"
           class="form-control"
           placeholder="e.g. Frontend Developer, AR/VR Developer..."
+          value="{{ prefill.get('goal', '') }}"
           required
           autocomplete="off"
         />
-        <!-- Quick-select chips for the 10 manual careers -->
+        <!-- Quick-select chips for the 16 curated careers -->
         <div class="career-chips" id="chips">
           <span class="chip" data-val="Frontend Developer">Frontend</span>
           <span class="chip" data-val="Backend Developer">Backend</span>
@@ -291,11 +292,17 @@
           <span class="chip" data-val="AI Engineer">AI Engineer</span>
           <span class="chip" data-val="Machine Learning Engineer">ML Engineer</span>
           <span class="chip" data-val="Data Scientist">Data Scientist</span>
+          <span class="chip" data-val="Data Analyst">Data Analyst</span>
           <span class="chip" data-val="Cyber Security Engineer">Cyber Security</span>
           <span class="chip" data-val="DevOps Engineer">DevOps</span>
+          <span class="chip" data-val="Cloud Engineer">Cloud Engineer</span>
           <span class="chip" data-val="Mobile Developer">Mobile Dev</span>
           <span class="chip" data-val="Blockchain Developer">Blockchain</span>
           <span class="chip" data-val="Game Developer">Game Dev</span>
+          <span class="chip" data-val="AR/VR Developer">AR/VR</span>
+          <span class="chip" data-val="UI/UX Designer">UI/UX</span>
+          <span class="chip" data-val="Embedded Systems Engineer">Embedded</span>
+          <span class="chip" data-val="QA/Testing Engineer">QA Testing</span>
         </div>
       </div>
 
@@ -304,24 +311,25 @@
         <label>Your current level</label>
         <div class="level-cards">
 
-          <label class="level-card selected" id="card-beginner">
-            <input type="radio" name="level" value="beginner" checked onchange="selectLevel('beginner')"/>
+          {% set p_lvl = prefill.get('level', 'beginner') %}
+          <label class="level-card {% if p_lvl == 'beginner' %}selected{% endif %}" id="card-beginner">
+            <input type="radio" name="level" value="beginner" {% if p_lvl == 'beginner' %}checked{% endif %} onchange="selectLevel('beginner')"/>
             <div class="level-icon">🌱</div>
             <div class="level-name">Beginner</div>
             <div class="level-desc">No prior experience. Start from zero with step-by-step guidance.</div>
             <span class="level-tag tag-green">Recommended to start</span>
           </label>
 
-          <label class="level-card" id="card-intermediate">
-            <input type="radio" name="level" value="intermediate" onchange="selectLevel('intermediate')"/>
+          <label class="level-card {% if p_lvl == 'intermediate' %}selected{% endif %}" id="card-intermediate">
+            <input type="radio" name="level" value="intermediate" {% if p_lvl == 'intermediate' %}checked{% endif %} onchange="selectLevel('intermediate')"/>
             <div class="level-icon">🚀</div>
             <div class="level-name">Intermediate</div>
             <div class="level-desc">You know the basics. Ready to build real projects and go deeper.</div>
             <span class="level-tag tag-purple">Build real projects</span>
           </label>
 
-          <label class="level-card" id="card-advanced">
-            <input type="radio" name="level" value="advanced" onchange="selectLevel('advanced')"/>
+          <label class="level-card {% if p_lvl == 'advanced' %}selected{% endif %}" id="card-advanced">
+            <input type="radio" name="level" value="advanced" {% if p_lvl == 'advanced' %}checked{% endif %} onchange="selectLevel('advanced')"/>
             <div class="level-icon">⚡</div>
             <div class="level-name">Advanced</div>
             <div class="level-desc">Strong foundation. Time for architecture, systems, and expertise.</div>
@@ -339,10 +347,10 @@
             type="range"
             name="duration"
             id="duration-slider"
-            min="1" max="12" step="1" value="3"
+            min="1" max="12" step="1" value="{{ prefill.get('duration', 3) }}"
             oninput="document.getElementById('dur-val').textContent = this.value + ' month' + (this.value > 1 ? 's' : '')"
           />
-          <span class="slider-val" id="dur-val">3 months</span>
+          <span class="slider-val" id="dur-val">{{ prefill.get('duration', 3) }} months</span>
         </div>
       </div>
 
@@ -354,10 +362,10 @@
             type="range"
             name="hours_per_day"
             id="hours-slider"
-            min="1" max="8" step="1" value="2"
+            min="1" max="8" step="1" value="{{ prefill.get('hours_per_day', 2) }}"
             oninput="document.getElementById('hours-val').textContent = this.value + ' hr' + (this.value > 1 ? 's' : '') + ' / day'"
           />
-          <span class="slider-val" id="hours-val">2 hrs / day</span>
+          <span class="slider-val" id="hours-val">{{ prefill.get('hours_per_day', 2) }} hrs / day</span>
         </div>
       </div>
 
@@ -367,7 +375,7 @@
 
       <div class="ai-notice">
         💡 <span>
-          <strong>10 careers</strong> use curated expert roadmaps (instant).
+          <strong>16 careers</strong> use curated expert roadmaps (instant).
           Any other career — like <em>AR/VR Developer</em> or <em>Quantum Computing</em> — is
           generated by AI using Groq (Llama 3). Both use the same format.
         </span>

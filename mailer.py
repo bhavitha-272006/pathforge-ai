@@ -132,7 +132,7 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
         }
 
     # ── Build email ──
-    msg = MIMEMultipart("alternative")
+    msg = MIMEMultipart("mixed")          # "mixed" required for text + attachment (F2 fix)
     msg["From"]    = f"PathForge AI <{sender_email}>"
     msg["To"]      = to_email
     msg["Subject"] = f"✦ Your {roadmap.get('goal', 'Career')} Roadmap — PathForge AI"

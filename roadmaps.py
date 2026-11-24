@@ -1,5 +1,5 @@
 # roadmaps.py
-# 10 careers x 3 levels (beginner / intermediate / advanced)
+# 16 careers x 3 levels (beginner / intermediate / advanced) = 48 roadmaps
 # All roadmaps share the same dict structure so roadmap.html works for all.
 #
 # Structure of every roadmap:
@@ -20,28 +20,6 @@
 #       ...
 #   ]
 # }
-
-# ─────────────────────────────────────────────
-#  CAREER KEYS  (used for fuzzy matching)
-# ─────────────────────────────────────────────
-MANUAL_CAREERS = [
-    "frontend",
-    "backend",
-    "fullstack",
-    "full stack",
-    "ai engineer",
-    "machine learning",
-    "data scientist",
-    "cyber security",
-    "devops",
-    "mobile",
-    "android",
-    "ios",
-    "blockchain",
-    "game developer",
-    "game development",
-]
-
 
 # ─────────────────────────────────────────────
 #  1. FRONTEND DEVELOPER
