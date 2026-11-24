@@ -169,7 +169,7 @@ def _save_to_cache(goal: str, level: str, roadmap: dict):
         )
         db.session.add(entry)
         db.session.commit()
-        print(f"[Cache SAVED] '{goal}' level='{level}' → stored in DB")
+        print(f"[Cache SAVED] '{goal}' level='{level}' stored in DB")
     except Exception as e:
         print(f"[Cache save error]: {e}")
 
