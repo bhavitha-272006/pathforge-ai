@@ -1,6 +1,6 @@
 # Project Progress: PathForge AI Upgrade
 
-**Current Branch:** `upgrade-roadmap`  
+**Current Branch:** `roadmap-upgrade`  
 **Date:** 2026-11-24  
 
 ## Phase Status Summary
@@ -9,18 +9,17 @@
 - **Phase 2 (Data Format & Migration):** DONE (Converted all 48 curated roadmaps in roadmaps.py to `{career, level, duration, hours_per_day, source: 'curated', nodes: [{id, t, time, d, res, subs}]}` with stable unique IDs; converters.py provides bidirectional conversion and lazy migration on read for legacy skills[] roadmaps; old progress mapped to done on new nodes).
 - **Phase 3 (Interactive Roadmap UI):** DONE (Built interactive roadmap.sh-style canvas in roadmap.html with vanilla JS + SVG cubic Bezier connectors, 920px canvas, centre gold dashed spine, alternating sub-topics, responsive side drawer/bottom sheet on mobile, status toggles, confetti at 100%, and topic-specific AI chat context integration).
 - **Phase 4 (Backend API & AI Generation):** DONE (Table `node_progress` implemented with user+roadmap+node uniqueness; `GET /api/roadmap/<id>` and `GET`/`POST` `/api/roadmap/<id>/progress` implemented with strict ownership checks, enum validation, node existence checks; Groq Llama 3.1 8B prompt updated to new schema with strip code fences, validation, deduplication, URL filtering, and cached in `cached_roadmaps`).
-- **Phase 5 (PDF & Email Upgrade):** PARTIAL (ai_generator.py unified builder updated with nodes[] & status support; email PDF generation hooked up; verifying ReportLab generation).
-- **Phase 6 (Comprehensive Testing):** NOT STARTED (auth, caching, roadmap API, node progress persistence, PDF download, automated pytest suite).
+- **Phase 5 (PDF & Email Upgrade):** DONE (Unified ReportLab builder in ai_generator.py with ordered outline, indented sub-topics, time estimates, resource links and per-node status badges; mailer.py uses MIMEMultipart mixed with clear error when SMTP credentials missing).
+- **Phase 6 (Comprehensive Testing):** IN PROGRESS (Executing full test plan including auth, caching, ownership checks, chat context, automated pytest test suite).
 - **Phase 7 (Docs & Demo Checklist):** NOT STARTED (README update, DEMO_CHECKLIST.md, requirements.txt, .env.example).
 
 ## In Progress Right Now
-- Phase 5: Testing ReportLab PDF export and email PDF generation to ensure the ordered outline with each node's status renders cleanly and produces valid, readable PDF bytes.
+- Phase 6: Running full manual flow and building automated pytest test suite covering auth, planner routing, AI cache, validation, ownership, progress API, and PDF export.
 
 ## Next Steps
-1. Commit Phase 4.
-2. Complete Phase 5 (verify ReportLab PDF output and email builder) and commit.
-3. Complete Phase 6 (run full manual flow + pytest automated test suite).
-4. Complete Phase 7 (DEMO_CHECKLIST.md, README.md, requirements.txt, .env.example).
+1. Commit Phase 5.
+2. Complete Phase 6 automated test suite and execution, then commit.
+3. Complete Phase 7 (DEMO_CHECKLIST.md, README.md, requirements.txt, .env.example) and commit.
 
 ## Known Issues
 - None.
