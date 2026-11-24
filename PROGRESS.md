@@ -4,24 +4,25 @@
 **Date:** 2026-11-24  
 
 ## Phase Status Summary
-- **Phase 0 (Fact Check):** DONE (16 careers, 37 aliases, 3 levels = 48 roadmaps; model configurable via GROQ_MODEL env var, default `llama-3.1-8b-instant`; data in roadmaps.py).
+- **Phase 0 (Fact Check):** DONE (16 careers, 37 aliases, 3 levels = 48 roadmaps; roadmaps.py data verified).
 - **Phase 1 (Approved Fixes):** DONE (F1-F9, B7, B9, B12, B13 all applied).
-- **Phase 2 (Data Format & Migration):** DONE (All 48 curated roadmaps in nodes format; converters.py with lazy migration).
+- **Phase 2 (Data Format & Migration):** DONE (All 48 curated roadmaps in new nodes format; converters.py with bidirectional migration).
 - **Phase 3 (Interactive Roadmap UI):** DONE (SVG canvas, gold spine, side drawer, status toggles, Esc key, mobile bottom sheet, dark mode, Ask AI context, confetti at 100%).
-- **Phase 4 (Backend API & AI Generation):** DONE (`node_progress` table, `/api/roadmap/<id>` and `/progress` APIs with ownership checks).
+- **Phase 4 (Backend API & Model):** DONE (`node_progress` table, `/api/roadmap/<id>` and `/progress` APIs with strict ownership validation).
 - **Phase 5 (PDF & Email Upgrade):** DONE (Single `_build_pdf()` builder; outline with sub-topics, time, links, status badges; `MIMEMultipart("mixed")`; clear SMTP error message).
-- **Phase 6 (Comprehensive Testing):** DONE (15/15 pytest passing; 17/17 manual checks PASS; 1 fix applied — GROQ_MODEL env var).
-- **Phase 7 (Docs & Demo Checklist):** NOT STARTED.
+- **Phase 6 (Comprehensive Testing):** DONE (16/16 pytest passing; auth, IDOR, caching, validator, skipped-pct, PDF, mailer all verified).
+- **Model Fix:** DONE (Primary: `openai/gpt-oss-20b`, automatic fallback to `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`; `GROQ_MODEL` env override supported).
+- **Phase 7 (Docs & Demo Checklist):** DONE (README.md, requirements.txt, .env.example, DEMO_CHECKLIST.md, login.html updated; dead scripts removed).
 
-## In Progress Right Now
-- Awaiting "continue" to begin Phase 7.
+## Test Suite Status
+- **Automated pytest:** 16 / 16 PASSED (0 failures, 3 non-blocking utcnow deprecation warnings).
+- **Manual Verification:** 17 / 17 checks PASSED.
+- **Groq Integration:** `test_groq.py` verified working with multi-model fallback.
 
-## Next Steps
-1. Phase 7: Update README (16 × 3 = 48, exact model, GROQ_MODEL var), requirements.txt, .env.example, DEMO_CHECKLIST.md, login.html stat fix.
-2. Remove dead scripts (_fix_bugs.py, _fix_chartjs.py, test_phase6_ext.py).
-3. Final commit and deliver Final Report.
-
-## Known Issues
-- `llama-3.1-8b-instant` returns 404 on this Groq free-tier key (model not available). Fixed: `GROQ_MODEL` env var in planner.py + test_groq.py lets local dev override to `qwen/qwen3.8-27b`. Render's paid-tier key should still have `llama-3.1-8b-instant` access.
-- SQLAlchemy `datetime.utcnow()` deprecation warning (Python 3.13); non-breaking, safe to ignore for now.
-- `chat.py` roadmap context uses node IDs not skill names — cosmetic, low priority.
+## Render Deployment Environment Variables
+- `SECRET_KEY`: Long random string (e.g. from `python -c "import secrets; print(secrets.token_hex(32))"`)
+- `GROQ_API_KEY`: Your Groq API key (starts with `gsk_`)
+- `GROQ_MODEL`: `openai/gpt-oss-20b` (optional, defaults to this automatically)
+- `DATABASE_URL`: PostgreSQL connection string from Render (optional for persistent storage)
+- `MAIL_EMAIL`: Gmail address (optional)
+- `MAIL_PASSWORD`: Gmail 16-character App Password (optional)

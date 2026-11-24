@@ -329,3 +329,42 @@ def test_skipped_nodes_excluded_from_pct(client, alice_roadmap):
         all_ids = [n["id"] for n in rd.get("nodes", [])] + \
                   [s["id"] for n in rd.get("nodes", []) for s in n.get("subs", [])]
     assert data["total"] == len(all_ids) - 1  # skipped fe-b-1 not counted
+
+
+# ── 10. MODEL FALLBACK TEST ───────────────────────────────────────────────────
+
+def test_planner_model_fallback_on_404(monkeypatch):
+    """When primary model returns 404, planner falls back to the next candidate model."""
+    import planner as p
+    from unittest.mock import MagicMock
+
+    call_models = []
+
+    def mock_create(*args, **kwargs):
+        model = kwargs.get("model")
+        call_models.append(model)
+        if model == p.FALLBACK_MODELS[0]:
+            # Simulate decommissioned / 404 model
+            raise Exception("Error code: 404 - model_not_found: model does not exist")
+        # Fallback model succeeds
+        mock_resp = MagicMock()
+        mock_resp.choices = [
+            MagicMock(message=MagicMock(content="""{
+                "career": "Robotics", "level": "Beginner", "duration": "3 months", "hours_per_day": 2, "source": "ai",
+                "nodes": [{"id": "r-1", "t": "Basics", "time": "1 week", "d": "Intro", "res": [], "subs": []}]
+            }"""))
+        ]
+        return mock_resp
+
+    mock_client = MagicMock()
+    mock_client.chat.completions.create = mock_create
+
+    # Monkeypatch Groq client creation
+    monkeypatch.setattr("groq.Groq", lambda api_key: mock_client)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_dummy_test_key_1234567890")
+
+    result = p._generate_with_groq("Robotics", "Beginner", 3, 2)
+    assert result["career"] == "Robotics"
+    assert len(call_models) >= 2
+    assert call_models[0] == p.FALLBACK_MODELS[0]
+    assert call_models[1] == p.FALLBACK_MODELS[1]

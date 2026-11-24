@@ -10,6 +10,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Model configuration: default is openai/gpt-oss-20b (official Groq replacement)
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+FALLBACK_MODELS = [
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "llama-3.1-8b-instant",
+]
+GROQ_MODEL = os.environ.get("GROQ_MODEL", DEFAULT_MODEL)
+
 # ─────────────────────────────────────────────
 #  SYSTEM PROMPTS
 # ─────────────────────────────────────────────
@@ -19,8 +29,8 @@ You are PathForge AI Assistant — a friendly, expert career mentor embedded ins
 a career roadmap learning platform.
 
 The student is currently working on their {goal} roadmap ({level} level).
-Their roadmap has these skills: {skills}
-They have completed: {completed_skills} out of {total_skills} skills so far.
+Their roadmap covers these topics: {skills}
+They have completed: {completed_skills} out of {total_skills} topics so far.
 
 Your job:
 - Answer questions about their roadmap, skills, topics, and resources
@@ -58,7 +68,7 @@ Rules:
 
 
 # ─────────────────────────────────────────────
-#  GROQ CLIENT
+#  GROQ CLIENT & COMPLETION HELPER
 # ─────────────────────────────────────────────
 def _get_client():
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -71,6 +81,32 @@ def _get_client():
         raise ImportError("Run: pip install groq")
 
 
+def _chat_completion_with_fallback(client, messages: list, temperature: float = 0.7, max_tokens: int = 800) -> str:
+    """Send chat completion with automatic fallback if primary model is unavailable."""
+    models_to_try = [GROQ_MODEL] + [m for m in FALLBACK_MODELS if m != GROQ_MODEL]
+    last_err = None
+
+    for model_idx, model_name in enumerate(models_to_try):
+        try:
+            resp = client.chat.completions.create(
+                model       = model_name,
+                messages    = messages,
+                temperature = temperature,
+                max_tokens  = max_tokens,
+            )
+            return resp.choices[0].message.content.strip()
+        except Exception as e:
+            err_str = str(e)
+            last_err = err_str
+            if any(k in err_str.lower() for k in ["not found", "404", "decommissioned", "not exist", "access"]):
+                next_model = models_to_try[model_idx + 1] if model_idx + 1 < len(models_to_try) else "None"
+                print(f"[Chat Warning] Model '{model_name}' unavailable ({err_str[:60]}). Falling back to '{next_model}'...")
+                continue
+            raise
+
+    raise ValueError(f"Chat failed across available models: {last_err}")
+
+
 # ─────────────────────────────────────────────
 #  ROADMAP CHAT
 # ─────────────────────────────────────────────
@@ -78,25 +114,24 @@ def roadmap_chat(user_message: str, roadmap: dict,
                  progress_map: dict, history: list) -> str:
     """
     Context-aware chat about the student's current roadmap.
-
-    Args:
-        user_message : what the student typed
-        roadmap      : the full roadmap dict
-        progress_map : {skill_name: True/False}
-        history      : list of {"role": "user"/"assistant", "content": "..."}
-
-    Returns:
-        AI response string
+    Supports both new nodes[] and legacy skills[] formats.
     """
     client = _get_client()
 
-    # Build context
-    skills = [s["name"] for s in roadmap.get("skills", [])]
-    completed = [s for s, done in progress_map.items() if done]
-    pending   = [s for s, done in progress_map.items() if not done]
+    # Build context supporting both nodes format and skills format
+    if "nodes" in roadmap:
+        skills = [n.get("t", "") for n in roadmap.get("nodes", [])]
+        completed = [n.get("t", "") for n in roadmap.get("nodes", []) if progress_map.get(n.get("id")) == "done"]
+        pending   = [n.get("t", "") for n in roadmap.get("nodes", []) if progress_map.get(n.get("id")) != "done"]
+    else:
+        skills = [s["name"] for s in roadmap.get("skills", [])]
+        completed = [s for s, done in progress_map.items() if done]
+        pending   = [s for s, done in progress_map.items() if not done]
+
+    goal_name = roadmap.get("career", roadmap.get("goal", "Career Track"))
 
     system = ROADMAP_SYSTEM_PROMPT.format(
-        goal             = roadmap.get("goal", ""),
+        goal             = goal_name,
         level            = roadmap.get("level", ""),
         skills           = ", ".join(skills),
         completed_skills = len(completed),
@@ -105,9 +140,9 @@ def roadmap_chat(user_message: str, roadmap: dict,
 
     # Add pending skills context
     if pending:
-        system += f"\n\nSkills still to complete: {', '.join(pending)}"
+        system += f"\n\nSkills still to complete: {', '.join(pending[:8])}"
     if completed:
-        system += f"\nSkills already completed: {', '.join(completed)}"
+        system += f"\nSkills already completed: {', '.join(completed[:8])}"
 
     # Build message history (last 10 messages to stay within token limits)
     messages = [{"role": "system", "content": system}]
@@ -115,13 +150,7 @@ def roadmap_chat(user_message: str, roadmap: dict,
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": user_message})
 
-    response = client.chat.completions.create(
-        model       = "llama-3.1-8b-instant",
-        messages    = messages,
-        temperature = 0.7,
-        max_tokens  = 800,
-    )
-    return response.choices[0].message.content.strip()
+    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=800)
 
 
 # ─────────────────────────────────────────────
@@ -130,13 +159,6 @@ def roadmap_chat(user_message: str, roadmap: dict,
 def general_chat(user_message: str, history: list) -> str:
     """
     General career/tech chat — no roadmap context needed.
-
-    Args:
-        user_message : what the student typed
-        history      : list of {"role": "user"/"assistant", "content": "..."}
-
-    Returns:
-        AI response string
     """
     client = _get_client()
 
@@ -145,10 +167,4 @@ def general_chat(user_message: str, history: list) -> str:
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": user_message})
 
-    response = client.chat.completions.create(
-        model       = "llama-3.1-8b-instant",
-        messages    = messages,
-        temperature = 0.7,
-        max_tokens  = 800,
-    )
-    return response.choices[0].message.content.strip()
+    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=800)

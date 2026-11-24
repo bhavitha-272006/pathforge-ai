@@ -39,9 +39,15 @@ from converters import skills_to_nodes, validate_and_repair_ai_roadmap
 
 load_dotenv()
 
-# Model: configurable via GROQ_MODEL env var; defaults to llama-3.1-8b-instant
-# (Render's full Groq access uses the default; override locally if your key lacks it)
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
+# Model configuration: default is openai/gpt-oss-20b (official Groq replacement)
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+FALLBACK_MODELS = [
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "llama-3.1-8b-instant",
+]
+GROQ_MODEL = os.environ.get("GROQ_MODEL", DEFAULT_MODEL)
 
 
 # ─────────────────────────────────────────────
@@ -263,43 +269,58 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
         f"Return ONLY the JSON object. No other text."
     )
 
-    for attempt in range(2):
-        try:
-            response = client.chat.completions.create(
-                model=GROQ_MODEL,
-                messages=[
-                    {"role": "system", "content": _SYSTEM_PROMPT},
-                    {"role": "user",   "content": user_msg},
-                ],
-                temperature=0.3,
-                max_tokens=3500,
-                timeout=45,          # stay within gunicorn --timeout 60
-            )
-            raw = response.choices[0].message.content
-            print(f"[Groq] attempt={attempt+1} for '{goal}' ({level})")
+    # Build model trial list: primary model first, followed by remaining fallbacks
+    models_to_try = [GROQ_MODEL] + [m for m in FALLBACK_MODELS if m != GROQ_MODEL]
 
-            cleaned = _clean_json(raw)
-            parsed  = json.loads(cleaned)
-            validated = validate_and_repair_ai_roadmap(
-                parsed, goal, level, f"{duration} months", hours
-            )
-            return validated
+    last_error = None
+    for model_idx, model_name in enumerate(models_to_try):
+        for attempt in range(2):
+            try:
+                response = client.chat.completions.create(
+                    model=model_name,
+                    messages=[
+                        {"role": "system", "content": _SYSTEM_PROMPT},
+                        {"role": "user",   "content": user_msg},
+                    ],
+                    temperature=0.3,
+                    max_tokens=3500,
+                    timeout=45,          # stay within gunicorn --timeout 60
+                )
+                raw = response.choices[0].message.content
+                print(f"[Groq] model={model_name} attempt={attempt+1} for '{goal}' ({level})")
 
-        except json.JSONDecodeError as e:
-            if attempt == 0:
-                print(f"[Groq] JSON parse failed on attempt 1, retrying: {e}")
-                time.sleep(1)
-                continue
-            raise ValueError(f"AI returned invalid JSON after 2 attempts: {e}")
+                cleaned = _clean_json(raw)
+                parsed  = json.loads(cleaned)
+                validated = validate_and_repair_ai_roadmap(
+                    parsed, goal, level, f"{duration} months", hours
+                )
+                return validated
 
-        except Exception as e:
-            if attempt == 0:
-                print(f"[Groq] Error on attempt 1, retrying: {e}")
-                time.sleep(1)
-                continue
-            raise
+            except json.JSONDecodeError as e:
+                last_error = f"Invalid JSON ({e})"
+                if attempt == 0:
+                    print(f"[Groq] model={model_name} JSON parse failed on attempt 1, retrying: {e}")
+                    time.sleep(1)
+                    continue
+                print(f"[Groq] model={model_name} JSON parse failed on attempt 2.")
+                break  # try next fallback model
 
-    raise ValueError("AI generation failed after 2 attempts.")
+            except Exception as e:
+                err_str = str(e)
+                last_error = err_str
+                # Check if model is not found / decommissioned / 404
+                if any(k in err_str.lower() for k in ["not found", "404", "decommissioned", "not exist", "access"]):
+                    next_model = models_to_try[model_idx + 1] if model_idx + 1 < len(models_to_try) else "None"
+                    print(f"[Groq Warning] Model '{model_name}' unavailable ({err_str[:60]}). Falling back to '{next_model}'...")
+                    break  # immediately try next fallback model
+                if attempt == 0:
+                    print(f"[Groq] model={model_name} error on attempt 1, retrying: {e}")
+                    time.sleep(1)
+                    continue
+                print(f"[Groq] model={model_name} failed on attempt 2: {e}")
+                break
+
+    raise ValueError(f"AI generation failed across available models: {last_error}")
 
 
 # ─────────────────────────────────────────────
