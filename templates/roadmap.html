@@ -497,6 +497,177 @@
     text-align: right;
   }
 
+  /* ── Board View (Kanban) Styling ── */
+  .board-container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 1rem 0.25rem 3rem;
+  }
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 768px) {
+    .board-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .board-column {
+    background: var(--surface2, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+  }
+  [data-theme="dark"] .board-column {
+    background: #12161f;
+    border-color: #262b36;
+  }
+
+  .board-col-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 2px solid var(--border, #e5e7eb);
+  }
+  [data-theme="dark"] .board-col-header {
+    border-bottom-color: #262b36;
+  }
+
+  .board-col-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .board-col-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .col-not-started .board-col-indicator { background: #9ca3af; }
+  .col-in-progress .board-col-indicator { background: #e89a0c; }
+  .col-done .board-col-indicator { background: #2e9e6b; }
+
+  .board-col-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text, #111827);
+  }
+  .board-col-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    color: var(--text-muted, #6b7280);
+  }
+  [data-theme="dark"] .board-col-count {
+    background: #1b202a;
+    border-color: #2a313d;
+    color: #9ca3af;
+  }
+
+  .board-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .board-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .board-card {
+    background: #181d26;
+    border-color: #262b36;
+  }
+  .board-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .board-card:focus-visible {
+    outline: 2px solid var(--primary, #7f77dd);
+    outline-offset: 1px;
+  }
+
+  .board-card-parent {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #e0a400;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  [data-theme="dark"] .board-card-parent {
+    color: #f59e0b;
+  }
+
+  .board-card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text, #111827);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  [data-theme="dark"] .board-card-title {
+    color: #f3f4f6;
+  }
+
+  .board-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--text-muted, #6b7280);
+    margin-top: 6px;
+  }
+
+  /* Status modifiers on board cards */
+  .board-card.status-in_progress {
+    border-left: 4px solid #e89a0c;
+  }
+  .board-card.status-done {
+    border-left: 4px solid #2e9e6b;
+  }
+  .board-card.status-skipped {
+    border: 1.5px dashed #9ca3af !important;
+    opacity: 0.75;
+  }
+  .board-card.status-skipped .board-card-title {
+    text-decoration: line-through;
+    color: #9ca3af;
+  }
+
+  .board-empty-notice {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted, #9ca3af);
+    font-style: italic;
+  }
+
   /* ── Interactive Viewport & Canvas ── */
   .roadmap-viewport {
     width: 100%;
@@ -1621,13 +1792,161 @@
     renderCurrentView();
   }
 
+  // ── Board View (Kanban) Renderer ──
+  function renderBoardView() {
+    const container = document.getElementById('view-board');
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+
+    const boardWrapper = document.createElement('div');
+    boardWrapper.className = 'board-container';
+
+    const grid = document.createElement('div');
+    grid.className = 'board-grid';
+
+    // Collect all sub-topics (with parent info). If a main node has 0 subs, include main node itself.
+    const allCards = [];
+    (ROADMAP_DATA.nodes || []).forEach(mainNode => {
+      const subs = mainNode.subs || [];
+      if (subs.length > 0) {
+        subs.forEach(sub => {
+          allCards.push({
+            id: sub.id,
+            t: sub.t || 'Untitled Subtopic',
+            time: sub.time || '',
+            parentTitle: mainNode.t || 'Main Module',
+            status: progressState[sub.id] || 'not_started'
+          });
+        });
+      } else {
+        // Fallback for nodes without subs
+        allCards.push({
+          id: mainNode.id,
+          t: mainNode.t || 'Untitled Topic',
+          time: mainNode.time || '',
+          parentTitle: 'Core Track',
+          status: progressState[mainNode.id] || 'not_started'
+        });
+      }
+    });
+
+    // Group cards:
+    // Not started: status === 'not_started' OR 'skipped' (skipped stay in Not started with dashed style)
+    // In progress: status === 'in_progress'
+    // Done: status === 'done'
+    const notStartedCards = allCards.filter(c => c.status === 'not_started' || c.status === 'skipped');
+    const inProgressCards = allCards.filter(c => c.status === 'in_progress');
+    const doneCards       = allCards.filter(c => c.status === 'done');
+
+    const columnsConfig = [
+      { id: 'not_started', title: 'Not Started', cards: notStartedCards, colClass: 'col-not-started' },
+      { id: 'in_progress', title: 'In Progress', cards: inProgressCards, colClass: 'col-in-progress' },
+      { id: 'done',        title: 'Done',        cards: doneCards,       colClass: 'col-done' }
+    ];
+
+    columnsConfig.forEach(col => {
+      const colEl = document.createElement('div');
+      colEl.className = 'board-column ' + col.colClass;
+
+      // Column Header
+      const header = document.createElement('div');
+      header.className = 'board-col-header';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'board-col-title-group';
+
+      const ind = document.createElement('span');
+      ind.className = 'board-col-indicator';
+      titleGroup.appendChild(ind);
+
+      const title = document.createElement('span');
+      title.className = 'board-col-title';
+      title.textContent = col.title;
+      titleGroup.appendChild(title);
+      header.appendChild(titleGroup);
+
+      const count = document.createElement('span');
+      count.className = 'board-col-count';
+      count.textContent = String(col.cards.length);
+      header.appendChild(count);
+
+      colEl.appendChild(header);
+
+      // Cards List
+      const list = document.createElement('div');
+      list.className = 'board-cards-list';
+
+      if (col.cards.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'board-empty-notice';
+        empty.textContent = col.id === 'done' ? 'No completed topics yet.' : 'No topics in this column.';
+        list.appendChild(empty);
+      } else {
+        col.cards.forEach(card => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'board-card status-' + card.status;
+          btn.id = 'board-card-' + card.id;
+
+          const parentEl = document.createElement('div');
+          parentEl.className = 'board-card-parent';
+          parentEl.textContent = '📂 ' + card.parentTitle;
+          btn.appendChild(parentEl);
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'board-card-title';
+          titleEl.textContent = card.t;
+          btn.appendChild(titleEl);
+
+          const footer = document.createElement('div');
+          footer.className = 'board-card-footer';
+
+          const timeEl = document.createElement('span');
+          timeEl.textContent = card.time ? ('⏱ ' + card.time) : '';
+          footer.appendChild(timeEl);
+
+          if (card.status === 'skipped') {
+            const skipBadge = document.createElement('span');
+            skipBadge.style.color = '#9ca3af';
+            skipBadge.style.fontWeight = '700';
+            skipBadge.textContent = '⟶ Skipped';
+            footer.appendChild(skipBadge);
+          } else if (card.status === 'done') {
+            const doneBadge = document.createElement('span');
+            doneBadge.style.color = '#2e9e6b';
+            doneBadge.style.fontWeight = '700';
+            doneBadge.textContent = '✓ Done';
+            footer.appendChild(doneBadge);
+          } else if (card.status === 'in_progress') {
+            const progBadge = document.createElement('span');
+            progBadge.style.color = '#e89a0c';
+            progBadge.style.fontWeight = '700';
+            progBadge.textContent = '⏳ In Progress';
+            footer.appendChild(progBadge);
+          }
+
+          btn.appendChild(footer);
+
+          btn.onclick = () => openDrawer(card.id);
+          list.appendChild(btn);
+        });
+      }
+
+      colEl.appendChild(list);
+      grid.appendChild(colEl);
+    });
+
+    boardWrapper.appendChild(grid);
+    container.appendChild(boardWrapper);
+  }
+
   function renderCurrentView() {
     if (currentView === 'map') {
       renderRoadmap();
     } else if (currentView === 'journey') {
       if (typeof renderJourneyView === 'function') renderJourneyView();
     } else if (currentView === 'board') {
-      if (typeof renderBoardView === 'function') renderBoardView();
+      renderBoardView();
     } else if (currentView === 'timeline') {
       if (typeof renderTimelineView === 'function') renderTimelineView();
     }

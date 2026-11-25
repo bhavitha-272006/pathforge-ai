@@ -6,9 +6,9 @@
 ## Phase Status Summary
 - **Phase A (Read codebase & 10-line plan):** DONE (10-line architectural plan committed).
 - **Phase B (Refactor & View-Switcher Tabs with Map view):** DONE (Tab switcher with `role="tablist"` [Journey, Map, Board, Timeline], `#roadmap-views-wrapper`, synchronized state & `switchView` with `localStorage` try/catch, 16/16 pytest passing).
-- **Phase C (Journey View - Default):** DONE (Built Journey view as default: vertical numbered levels joined by gold dashed spine, main topic click opens drawer, SVG circular progress rings showing % done with skipped excluded, clickable sub-topic chips with status styles, 'You are here' active level highlight, 16/16 pytest passing).
-- **Phase D (Board View):** IN PROGRESS.
-- **Phase E (Timeline View):** PENDING.
+- **Phase C (Journey View - Default):** DONE (Journey view as default with progress rings, subtopic chips, You are here badge, 16/16 pytest passing).
+- **Phase D (Board View):** DONE (3-column Kanban for Not started, In progress, Done; sub-topics with parent labels and time tags; skipped cards dashed in Not started; mobile column stacking; card click opens side drawer; 16/16 pytest passing).
+- **Phase E (Timeline View):** IN PROGRESS.
 - **Phase F (Tests, Polish, Docs, Demo Checklist):** PENDING.
 
 ## Known Issues
