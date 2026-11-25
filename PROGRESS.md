@@ -1,28 +1,27 @@
-# Project Progress: PathForge AI Upgrade
+# Project Progress: PathForge AI Upgrade — Multi-View Switcher
 
-**Current Branch:** `roadmap-upgrade`  
-**Date:** 2026-11-24  
+**Current Branch:** `roadmap-views`  
+**Date:** 2026-11-25  
+
+## Phase A — 10-Line Multi-View Implementation Plan
+1. **Tabs & State:** Add `role="tablist"` bar with Journey (Default), Map, Board, and Timeline tabs, persisted per user in `localStorage` with try/catch.
+2. **Container Architecture:** Create `#view-journey`, `#view-map`, `#view-board`, `#view-timeline` containers with zero page reloads and preserved drawer state.
+3. **Shared Dispatcher:** Implement `renderCurrentView()` and `updateAllViewsStatus()` so progress bar, status colors, and confetti update synchronously.
+4. **Journey View (Default):** Vertical level cards with gold dashed spine, main topic click opens drawer, SVG circular progress ring (% sub-topics done), clickable status chips, and "You are here" active badge.
+5. **Map View:** Preserve current interactive SVG spine + cubic Bézier canvas layout as the Map tab view.
+6. **Board View:** 3-column Kanban (Not started / In progress / Done) for sub-topics with parent tags and time badges; stacked layout on mobile.
+7. **Timeline View:** Interactive weekly Gantt chart with duration parser ("3 days", "2 weeks", "1 month", "2-3 weeks", "Ongoing" -> default 14d), study hours slider (1-4 h/day), and dynamic estimated completion date.
+8. **DOM & Security:** Construct all cards and chips as accessible `<button>` elements using `createElement` and `textContent` without dynamic `innerHTML`.
+9. **Accessibility & Theming:** Full keyboard access (Tab/Enter on nodes, Esc closes drawer, arrow key tab navigation), dark-mode CSS variable compliance, and mobile responsive (<760px).
+10. **Validation & Docs:** Verify all 16 existing pytest tests pass, add new view-rendering tests, update README with view descriptions, and expand DEMO_CHECKLIST with a 30s-per-view demo guide.
 
 ## Phase Status Summary
-- **Phase 0 (Fact Check):** DONE (16 careers, 37 aliases, 3 levels = 48 roadmaps; roadmaps.py data verified).
-- **Phase 1 (Approved Fixes):** DONE (F1-F9, B7, B9, B12, B13 all applied).
-- **Phase 2 (Data Format & Migration):** DONE (All 48 curated roadmaps in new nodes format; converters.py with bidirectional migration).
-- **Phase 3 (Interactive Roadmap UI):** DONE (SVG canvas, gold spine, side drawer, status toggles, Esc key, mobile bottom sheet, dark mode, Ask AI context, confetti at 100%).
-- **Phase 4 (Backend API & Model):** DONE (`node_progress` table, `/api/roadmap/<id>` and `/progress` APIs with strict ownership validation).
-- **Phase 5 (PDF & Email Upgrade):** DONE (Single `_build_pdf()` builder; outline with sub-topics, time, links, status badges; `MIMEMultipart("mixed")`; clear SMTP error message).
-- **Phase 6 (Comprehensive Testing):** DONE (16/16 pytest passing; auth, IDOR, caching, validator, skipped-pct, PDF, mailer all verified).
-- **Model Fix:** DONE (Primary: `openai/gpt-oss-20b`, automatic fallback to `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`; `GROQ_MODEL` env override supported).
-- **Phase 7 (Docs & Demo Checklist):** DONE (README.md, requirements.txt, .env.example, DEMO_CHECKLIST.md, login.html updated; dead scripts removed).
+- **Phase A (Read codebase & 10-line plan):** DONE.
+- **Phase B (Refactor & View-Switcher Tabs with Map view):** IN PROGRESS.
+- **Phase C (Journey View - Default):** PENDING.
+- **Phase D (Board View):** PENDING.
+- **Phase E (Timeline View):** PENDING.
+- **Phase F (Tests, Polish, Docs, Demo Checklist):** PENDING.
 
-## Test Suite Status
-- **Automated pytest:** 16 / 16 PASSED (0 failures, 3 non-blocking utcnow deprecation warnings).
-- **Manual Verification:** 17 / 17 checks PASSED.
-- **Groq Integration:** `test_groq.py` verified working with multi-model fallback.
-
-## Render Deployment Environment Variables
-- `SECRET_KEY`: Long random string (e.g. from `python -c "import secrets; print(secrets.token_hex(32))"`)
-- `GROQ_API_KEY`: Your Groq API key (starts with `gsk_`)
-- `GROQ_MODEL`: `openai/gpt-oss-20b` (optional, defaults to this automatically)
-- `DATABASE_URL`: PostgreSQL connection string from Render (optional for persistent storage)
-- `MAIL_EMAIL`: Gmail address (optional)
-- `MAIL_PASSWORD`: Gmail 16-character App Password (optional)
+## Known Issues
+- None.
