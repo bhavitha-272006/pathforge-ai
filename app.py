@@ -1,6 +1,7 @@
 # app.py
 import json
 import os
+import re
 import logging
 
 from flask import (Flask, render_template, request, redirect,
@@ -538,6 +539,200 @@ def api_node_progress(roadmap_id):
         "pct":      pct,
         "done":     done_count,
         "total":    total,
+    })
+
+
+# ── API: PROJECT SUGGESTIONS & USER PROJECTS ─────────────────────────────────
+@app.route("/api/roadmap/<int:roadmap_id>/projects/<string:node_id>", methods=["GET", "POST"])
+@login_required
+def api_node_projects(roadmap_id, node_id):
+    """
+    GET: Return project suggestions for this node or level capstone, merged with user's saved status.
+    POST: Save user's progress or GitHub URL on a project suggestion (project_index: 0, 1, 2).
+    """
+    from project_generator import get_or_generate_project_suggestions
+
+    # IDOR check: ensure current user owns this roadmap
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    roadmap_data = json.loads(entry.roadmap_json)
+    if "nodes" not in roadmap_data:
+        roadmap_data = skills_to_nodes(roadmap_data)
+
+    career = roadmap_data.get("career", entry.career or "Career Track")
+
+    # Locate the node or check if it's a level capstone (e.g. node_id starts with "capstone-" or "level-capstone-")
+    node_title = ""
+    level_name = "Core"
+    sub_topics = []
+    is_capstone = False
+
+    if node_id.startswith("capstone-") or node_id.startswith("level-capstone-"):
+        is_capstone = True
+        # Extract level name or index if available
+        parts = node_id.split("-")
+        level_name = parts[-1].capitalize() if len(parts) > 1 else "Overall"
+        node_title = f"{level_name} Capstone Project"
+    else:
+        # Search nodes and subs
+        target_node = None
+        for n in roadmap_data.get("nodes", []):
+            if n.get("id") == node_id:
+                target_node = n
+                level_name = n.get("time", "Core")
+                break
+            for s in n.get("subs", []):
+                if s.get("id") == node_id:
+                    target_node = s
+                    level_name = n.get("t", "Core")
+                    break
+            if target_node:
+                break
+
+        if not target_node:
+            return jsonify({"success": False, "error": "Node not found in this roadmap"}), 404
+
+        node_title = target_node.get("t", node_id)
+        sub_topics = [s.get("t") for s in target_node.get("subs", []) if isinstance(s, dict) and s.get("t")]
+
+    if request.method == "GET":
+        suggestions_data = get_or_generate_project_suggestions(
+            career=career,
+            level=level_name,
+            node_title=node_title,
+            is_capstone=is_capstone,
+            sub_topics=sub_topics
+        )
+
+        projects_list = suggestions_data.get("projects", [])
+
+        # Fetch existing UserProject rows for this user, roadmap, and node
+        user_rows = UserProject.query.filter_by(
+            user_id=current_user.id,
+            roadmap_id=roadmap_id,
+            node_id=node_id
+        ).all()
+        user_state_map = {r.project_index: r for r in user_rows}
+
+        # Merge user progress into each project
+        merged_projects = []
+        for idx, p in enumerate(projects_list):
+            p_copy = dict(p)
+            p_copy["index"] = idx
+            user_rec = user_state_map.get(idx)
+            p_copy["status"] = user_rec.status if user_rec else "not_started"
+            p_copy["github_url"] = user_rec.github_url if user_rec else ""
+            merged_projects.append(p_copy)
+
+        return jsonify({
+            "success": True,
+            "career": career,
+            "level": level_name,
+            "node_id": node_id,
+            "node_title": node_title,
+            "is_capstone": is_capstone,
+            "source": suggestions_data.get("source", "ai"),
+            "projects": merged_projects
+        })
+
+    elif request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        try:
+            project_index = int(data.get("project_index", -1))
+        except (ValueError, TypeError):
+            return jsonify({"success": False, "error": "Invalid project_index"}), 400
+
+        if project_index not in (0, 1, 2):
+            return jsonify({"success": False, "error": "project_index must be 0, 1, or 2"}), 400
+
+        status = data.get("status")
+        github_url = data.get("github_url")
+
+        # Find or create UserProject
+        user_proj = UserProject.query.filter_by(
+            user_id=current_user.id,
+            roadmap_id=roadmap_id,
+            node_id=node_id,
+            project_index=project_index
+        ).first()
+
+        if not user_proj:
+            user_proj = UserProject(
+                user_id=current_user.id,
+                roadmap_id=roadmap_id,
+                node_id=node_id,
+                project_index=project_index,
+                status="not_started",
+                github_url=""
+            )
+            db.session.add(user_proj)
+
+        if status is not None:
+            if status not in VALID_PROJECT_STATUSES:
+                return jsonify({
+                    "success": False,
+                    "error": f"status must be one of: {sorted(VALID_PROJECT_STATUSES)}"
+                }), 400
+            user_proj.status = status
+
+        if github_url is not None:
+            g_url = github_url.strip()
+            if g_url:
+                # Validate GitHub URL format
+                if not re.match(r"^https://github\.com/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+/?$", g_url):
+                    return jsonify({
+                        "success": False,
+                        "error": "github_url must be a valid GitHub repository URL (e.g. https://github.com/username/repo)"
+                    }), 400
+                if len(g_url) > 500:
+                    return jsonify({"success": False, "error": "github_url too long"}), 400
+                user_proj.github_url = g_url
+            else:
+                user_proj.github_url = ""
+
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "project_index": project_index,
+            "status": user_proj.status,
+            "github_url": user_proj.github_url
+        })
+
+
+@app.route("/api/roadmap/<int:roadmap_id>/user-projects", methods=["GET"])
+@login_required
+def api_get_all_user_projects(roadmap_id):
+    """Return all projects with status or github_url saved by the current user for this roadmap."""
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    user_rows = UserProject.query.filter_by(
+        user_id=current_user.id,
+        roadmap_id=roadmap_id
+    ).all()
+
+    results = []
+    for r in user_rows:
+        results.append({
+            "node_id": r.node_id,
+            "project_index": r.project_index,
+            "status": r.status,
+            "github_url": r.github_url,
+            "updated_at": r.updated_at.isoformat() if r.updated_at else None
+        })
+
+    return jsonify({
+        "success": True,
+        "roadmap_id": roadmap_id,
+        "projects": results
     })
 
 
