@@ -5,7 +5,12 @@ AI-Powered Personalized Career Roadmap Generator — built with Flask, Groq AI (
 ## Features
 
 - 🎯 **16 Curated Career Tracks × 3 Levels = 48 Expert Roadmaps** (instant, offline, zero API latency)
-- 🗺️ **Interactive roadmap.sh-Style Map** — Canvas layout with SVG Bézier connectors, gold central spine, and side drawer/bottom sheet
+- 🧭 **Multi-View Switcher (4 Unified Perspectives on 1 Roadmap)**:
+  - **Journey View (Default):** Vertical numbered level cards with gold dashed spine, SVG circular completion rings (% sub-topics done), clickable status chips, and "You are here" active level indicator.
+  - **Map View:** Interactive canvas with gold spine, alternating sub-topics, and smooth cubic Bézier connector curves.
+  - **Board View:** 3-column Kanban board (*Not Started*, *In Progress*, *Done*) displaying sub-topics with parent tags and time chips; responsive mobile stacking.
+  - **Timeline View:** Interactive weekly Gantt chart with study pace adjustment (1–4 hrs/day), robust duration parsing ("3 days", "2 weeks", "1 month", "2-3 weeks", "Ongoing"), and dynamic estimated finish date.
+  - *All views share real-time state, localStorage preference, side drawer, progress bar, and confetti.*
 - 🤖 **AI-Generated Roadmaps** for any custom career (Groq AI with multi-model fallback: `openai/gpt-oss-20b` → `qwen/qwen3.8-27b`)
 - ⚡ **Smart DB Caching** — Custom AI roadmaps are cached permanently; future requests are instant and make zero API calls
 - 📊 **Node-Level Progress Tracking** — Mark nodes *In Progress*, *Done*, or *Skipped* (skipped nodes excluded from percentage)
@@ -30,10 +35,10 @@ Cloud Engineer · AR/VR Developer · UI/UX Designer · Embedded Systems · QA/Te
 | **Backend** | Python 3.11+, Flask 3.0+, Flask-Login, Flask-SQLAlchemy, Werkzeug |
 | **AI Engine** | Groq API — Primary: `openai/gpt-oss-20b` (fallback: `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`) |
 | **Database** | SQLite (local dev: `database.db`) / PostgreSQL (production on Render) |
-| **Frontend** | Vanilla JavaScript, SVG Bézier connectors, Jinja2, CSS3 (CSS Variables for dark mode), Canvas Confetti |
+| **Frontend** | Vanilla JavaScript (no frameworks), SVG Bézier connectors, Jinja2, CSS3 Variables (light/dark mode), Canvas Confetti |
 | **PDF** | ReportLab 4.0+ (shared `_build_pdf` outline generator) |
 | **Email** | Gmail SMTP (`MIMEMultipart("mixed")` with attachment and status validation) |
-| **Testing** | pytest (16 automated tests covering auth, IDOR, validator, planner, cache, mailer, fallback) |
+| **Testing** | pytest (19 automated tests covering views, auth, IDOR, validator, planner, cache, mailer, fallback) |
 | **Deployment** | Render (`gunicorn app:app --timeout 60`) |
 
 ## Quick Start (Local Setup)
@@ -125,9 +130,9 @@ pathforge-ai/
 ├── render.yaml         # Render deployment configuration
 ├── requirements.txt    # Python package dependencies
 ├── .env.example        # Environment variable template
-├── DEMO_CHECKLIST.md   # 5-minute faculty mentor demo guide & troubleshooting
+├── DEMO_CHECKLIST.md   # 5-minute faculty mentor demo guide (all 4 views)
 ├── tests/
-│   └── test_all.py     # Comprehensive 16-test automated pytest suite
+│   └── test_all.py     # Comprehensive 19-test automated pytest suite
 ├── templates/
 │   ├── base.html       # Layout, navigation, responsive drawer & chat widget
 │   ├── index.html      # Landing page
@@ -135,7 +140,7 @@ pathforge-ai/
 │   ├── signup.html     # Registration view
 │   ├── dashboard.html  # Dashboard with progress overview
 │   ├── generate.html   # Roadmap generation form with preserved prefill
-│   ├── roadmap.html    # Interactive roadmap.sh canvas, SVG connectors & drawer
+│   ├── roadmap.html    # 4-view switcher (Journey, Map, Board, Timeline) + side drawer
 │   └── history.html    # User roadmap history view
 └── static/
     ├── style.css       # Complete design system (light + dark mode)

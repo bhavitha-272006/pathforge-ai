@@ -368,3 +368,75 @@ def test_planner_model_fallback_on_404(monkeypatch):
     assert len(call_models) >= 2
     assert call_models[0] == p.FALLBACK_MODELS[0]
     assert call_models[1] == p.FALLBACK_MODELS[1]
+
+
+# ── 11. MULTI-VIEW SWITCHER TESTS ─────────────────────────────────────────────
+
+def test_multiview_template_rendering(client, alice_roadmap):
+    """Roadmap page renders the 4-view switcher tabs and view panels."""
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    res = client.get(f"/roadmap/{alice_roadmap}")
+    assert res.status_code == 200
+
+    # Verify tab buttons exist with accessibility roles
+    assert b'id="tab-journey"' in res.data
+    assert b'id="tab-map"' in res.data
+    assert b'id="tab-board"' in res.data
+    assert b'id="tab-timeline"' in res.data
+    assert b'role="tablist"' in res.data
+
+    # Verify all 4 view container panels exist
+    assert b'id="view-journey"' in res.data
+    assert b'id="view-map"' in res.data
+    assert b'id="view-board"' in res.data
+    assert b'id="view-timeline"' in res.data
+
+
+def test_multiview_progress_lifecycle(client, alice_roadmap):
+    """Progress updates integrate with the multi-view status model."""
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+
+    # Set in_progress
+    r1 = client.post(f"/api/roadmap/{alice_roadmap}/progress", json={"node_id": "fe-b-0", "status": "in_progress"})
+    assert r1.status_code == 200
+    assert r1.get_json()["status"] == "in_progress"
+
+    # Set done
+    r2 = client.post(f"/api/roadmap/{alice_roadmap}/progress", json={"node_id": "fe-b-0", "status": "done"})
+    assert r2.status_code == 200
+    assert r2.get_json()["status"] == "done"
+    assert r2.get_json()["pct"] > 0
+
+
+def test_multiview_zero_and_full_progress(client, users):
+    """Test roadmap with 0% progress and 100% progress."""
+    import json
+    with app.app_context():
+        # Create zero progress roadmap
+        rm_zero = RoadmapHistory(
+            user_id=users["alice_id"],
+            goal="Zero Progress Test",
+            level="Beginner",
+            duration="1 month",
+            hours_per_day=2,
+            source="curated",
+            roadmap_json=json.dumps({
+                "career": "Zero Progress Test", "level": "Beginner", "duration": "1 month",
+                "hours_per_day": 2, "source": "curated",
+                "nodes": [{"id": "z-1", "t": "Topic", "time": "1 week", "d": "", "res": [], "subs": []}]
+            }),
+            status="active"
+        )
+        db.session.add(rm_zero)
+        db.session.commit()
+        zero_id = rm_zero.id
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r_zero = client.get(f"/roadmap/{zero_id}")
+    assert r_zero.status_code == 200
+    assert b"0% complete" in r_zero.data
+
+    # Mark to 100%
+    r_done = client.post(f"/api/roadmap/{zero_id}/progress", json={"node_id": "z-1", "status": "done"})
+    assert r_done.status_code == 200
+    assert r_done.get_json()["pct"] == 100
