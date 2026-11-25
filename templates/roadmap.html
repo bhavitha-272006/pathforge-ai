@@ -135,6 +135,63 @@
   .leg-green { background: #2e9e6b; border: 1.5px solid #278459; }
   .leg-skipped { background: transparent; border: 1.5px dashed #9ca3af; }
 
+  /* ── View Switcher Tabs ── */
+  .rm-view-switcher-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .rm-view-tabs {
+    display: inline-flex;
+    background: var(--surface2, #f3f4f6);
+    border: 1px solid var(--border, #e5e7eb);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  [data-theme="dark"] .rm-view-tabs {
+    background: #141820;
+    border-color: #262b36;
+  }
+  .rm-view-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted, #6b7280);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+  .rm-view-tab:hover {
+    color: var(--text, #111827);
+  }
+  .rm-view-tab.active {
+    background: var(--surface, #ffffff);
+    color: var(--primary, #3c3489);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  [data-theme="dark"] .rm-view-tab.active {
+    background: #1f2532;
+    color: #9d95ff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .rm-view-tab:focus-visible {
+    outline: 2px solid var(--primary, #7f77dd);
+    outline-offset: 1px;
+  }
+  .roadmap-view-panel {
+    width: 100%;
+  }
+
   /* ── Interactive Viewport & Canvas ── */
   .roadmap-viewport {
     width: 100%;
@@ -582,12 +639,44 @@
     </div>
   </div>
 
-  <!-- Interactive Roadmap Map Viewport -->
-  <div class="roadmap-viewport" id="roadmap-viewport">
-    <div class="roadmap-canvas" id="roadmap-canvas">
-      <svg id="roadmap-svg" class="roadmap-svg"></svg>
-      <div id="roadmap-nodes" class="roadmap-nodes"></div>
+  <!-- Multi-View Switcher Tabs -->
+  <div class="rm-view-switcher-bar">
+    <div class="rm-view-tabs" role="tablist" aria-label="Roadmap Views">
+      <button type="button" class="rm-view-tab" id="tab-journey" role="tab" aria-selected="false" aria-controls="view-journey" onclick="switchView('journey')">
+        <i class="ti ti-compass"></i> Journey
+      </button>
+      <button type="button" class="rm-view-tab active" id="tab-map" role="tab" aria-selected="true" aria-controls="view-map" onclick="switchView('map')">
+        <i class="ti ti-map-2"></i> Map
+      </button>
+      <button type="button" class="rm-view-tab" id="tab-board" role="tab" aria-selected="false" aria-controls="view-board" onclick="switchView('board')">
+        <i class="ti ti-layout-kanban"></i> Board
+      </button>
+      <button type="button" class="rm-view-tab" id="tab-timeline" role="tab" aria-selected="false" aria-controls="view-timeline" onclick="switchView('timeline')">
+        <i class="ti ti-timeline"></i> Timeline
+      </button>
     </div>
+  </div>
+
+  <!-- Multi-View Containers -->
+  <div class="roadmap-views-wrapper">
+    <!-- Journey View Panel -->
+    <div id="view-journey" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-journey" style="display:none;"></div>
+
+    <!-- Map View Panel (Existing Canvas) -->
+    <div id="view-map" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-map">
+      <div class="roadmap-viewport" id="roadmap-viewport">
+        <div class="roadmap-canvas" id="roadmap-canvas">
+          <svg id="roadmap-svg" class="roadmap-svg"></svg>
+          <div id="roadmap-nodes" class="roadmap-nodes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Board View Panel -->
+    <div id="view-board" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-board" style="display:none;"></div>
+
+    <!-- Timeline View Panel -->
+    <div id="view-timeline" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-timeline" style="display:none;"></div>
   </div>
 
 </div>
@@ -987,9 +1076,68 @@
     if (e.key === 'Escape') closeDrawer();
   });
 
+  // ── Multi-View Switcher Logic ──
+  const VALID_VIEWS = ['journey', 'map', 'board', 'timeline'];
+  let currentView = 'map';
+  const STORAGE_VIEW_KEY = 'pathforge_active_view';
+
+  function getStoredView() {
+    try {
+      const saved = localStorage.getItem(STORAGE_VIEW_KEY);
+      if (saved && VALID_VIEWS.includes(saved)) {
+        return saved;
+      }
+    } catch (e) {
+      console.warn('localStorage read error:', e);
+    }
+    return 'map';
+  }
+
+  function switchView(viewName, save = true) {
+    if (!VALID_VIEWS.includes(viewName)) viewName = 'map';
+    currentView = viewName;
+
+    // Update Tab states
+    VALID_VIEWS.forEach(v => {
+      const tab = document.getElementById('tab-' + v);
+      const panel = document.getElementById('view-' + v);
+      const isActive = (v === viewName);
+      if (tab) {
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      }
+      if (panel) {
+        panel.style.display = isActive ? 'block' : 'none';
+      }
+    });
+
+    if (save) {
+      try {
+        localStorage.setItem(STORAGE_VIEW_KEY, viewName);
+      } catch (e) {
+        console.warn('localStorage write error:', e);
+      }
+    }
+
+    renderCurrentView();
+  }
+
+  function renderCurrentView() {
+    if (currentView === 'map') {
+      renderRoadmap();
+    } else if (currentView === 'journey') {
+      if (typeof renderJourneyView === 'function') renderJourneyView();
+    } else if (currentView === 'board') {
+      if (typeof renderBoardView === 'function') renderBoardView();
+    } else if (currentView === 'timeline') {
+      if (typeof renderTimelineView === 'function') renderTimelineView();
+    }
+  }
+
   // Render on load
   document.addEventListener('DOMContentLoaded', () => {
-    renderRoadmap();
+    const initialView = getStoredView();
+    switchView(initialView, false);
   });
 </script>
 {% endblock %}
