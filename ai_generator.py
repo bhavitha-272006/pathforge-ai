@@ -222,6 +222,31 @@ def _build_pdf(roadmap: dict, buffer, progress_map: dict = None):
                         bullet_style))
             story.append(Spacer(1, 0.2*cm))
 
+    # ── Projects & Portfolio ─────────────────────────────────────────────────────
+    try:
+        from models import UserProject
+        roadmap_id = roadmap.get("_roadmap_id")
+        user_id = roadmap.get("_user_id")
+        if roadmap_id and user_id:
+            user_projs = UserProject.query.filter_by(
+                user_id=user_id, roadmap_id=roadmap_id
+            ).filter(UserProject.status.in_(["started", "done"])).all()
+            if user_projs:
+                story.append(Spacer(1, 0.4*cm))
+                story.append(Paragraph("Projects & Portfolio", section_style))
+                for up in user_projs:
+                    node_title = up.node_id.replace("-", " ").title()
+                    status_label_map = {"started": "In Progress", "done": "Done"}
+                    proj_label = f"Project {up.project_index + 1} — {node_title} [{status_label_map.get(up.status, up.status)}]"
+                    story.append(Paragraph(proj_label, main_node_style))
+                    if up.github_url:
+                        story.append(Paragraph(
+                            f'  GitHub: <link href="{up.github_url}" color="#7F77DD">{up.github_url}</link>',
+                            bullet_style))
+                    story.append(Spacer(1, 0.1*cm))
+    except Exception:
+        pass  # Projects section is optional — never break PDF generation
+
     # ── Footer ──────────────────────────────────────────────────────────────────
     story.append(Spacer(1, 0.5*cm))
     story.append(HRFlowable(width="100%", thickness=0.5, color=MID_GRAY))

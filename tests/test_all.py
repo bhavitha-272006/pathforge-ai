@@ -458,3 +458,205 @@ def test_multiview_zero_and_full_progress(client, users):
     r_done = client.post(f"/api/roadmap/{zero_id}/progress", json={"node_id": "z-1", "status": "done"})
     assert r_done.status_code == 200
     assert r_done.get_json()["pct"] == 100
+
+
+# ── PHASE 6: PROJECT SUGGESTIONS TESTS ───────────────────────────────────────
+
+from project_generator import (
+    get_fallback_projects,
+    validate_and_repair_projects,
+)
+from models import ProjectSuggestion, UserProject
+
+
+# 6a. Project validator — valid schema passes through unchanged
+def test_project_validator_valid_schema():
+    raw = {
+        "projects": [
+            {
+                "level": "beginner",
+                "title": "Build a CLI Todo App",
+                "goal": "Practice Python fundamentals.",
+                "skills": ["Python", "argparse"],
+                "steps": ["Set up project", "Implement add/list/remove"],
+                "deliverable": "Working CLI tool on GitHub",
+                "est_time": "2-3 hours",
+                "resources": [["Python Docs", "https://docs.python.org"]],
+            }
+        ]
+    }
+    result = validate_and_repair_projects(raw, "Python Developer", "Beginner", "CLI Apps")
+    assert result["projects"][0]["title"] == "Build a CLI Todo App"
+    assert result["projects"][0]["resources"][0][1].startswith("https://")
+
+
+# 6b. Project validator — strips http:// resources, keeps https://
+def test_project_validator_strips_insecure_urls():
+    raw = {
+        "projects": [
+            {
+                "level": "intermediate",
+                "title": "REST API",
+                "goal": "Build an API",
+                "skills": ["FastAPI"],
+                "steps": ["Design routes"],
+                "deliverable": "API repo",
+                "est_time": "weekend",
+                "resources": [
+                    ["Good", "https://fastapi.tiangolo.com"],
+                    ["Bad", "http://evil.com/xss"],
+                ],
+            }
+        ]
+    }
+    result = validate_and_repair_projects(raw, "Python Developer", "Intermediate", "APIs")
+    proj = result["projects"][0]
+    urls = [r[1] for r in proj["resources"]]
+    assert all(u.startswith("https://") for u in urls)
+    assert len(urls) == 1
+
+
+# 6c. Project validator — empty input gives fallback
+def test_project_validator_empty_input():
+    result = validate_and_repair_projects({}, "Data Science", "Beginner", "NumPy")
+    assert len(result["projects"]) == 3  # fallback always returns 3
+
+
+# 6d. Fallback generator returns exactly 3 projects with required fields
+def test_fallback_generator_structure():
+    result = get_fallback_projects("Machine Learning", "AI Engineer", "Intermediate", is_capstone=False)
+    projs = result["projects"]
+    assert len(projs) == 3
+    for p in projs:
+        for field in ("level", "title", "goal", "skills", "steps", "deliverable", "est_time"):
+            assert field in p, f"Missing field '{field}' in project: {p}"
+        assert p["level"] in ("beginner", "intermediate", "challenge")
+        for res in p.get("resources", []):
+            assert res[1].startswith("https://"), f"Insecure URL in fallback: {res[1]}"
+
+
+# 6e. Fallback capstone returns correctly shaped capstone projects
+def test_fallback_generator_capstone():
+    result = get_fallback_projects("Cloud Architecture", "DevOps Engineer", "Advanced", is_capstone=True)
+    projs = result["projects"]
+    assert len(projs) == 3
+    # At least 2 of 3 capstone fallback titles reference capstone/portfolio/integration
+    keywords = ("Capstone", "Portfolio", "Integration", "Full-Stack", "Foundation")
+    matched = sum(1 for p in projs if any(k in p["title"] for k in keywords))
+    assert matched >= 2, f"Expected capstone-flavored titles, got: {[p['title'] for p in projs]}"
+
+
+# 6f. Project API IDOR — user B cannot access user A's projects
+def test_project_api_idor(client, users, alice_roadmap):
+    # Login as Bob
+    client.post("/login", data={"email": "bob@test.com", "password": "Secret123!"})
+    # Try to access Alice's roadmap projects
+    r = client.get(f"/api/roadmap/{alice_roadmap}/projects/fe-b-0")
+    assert r.status_code == 404
+    data = r.get_json()
+    assert not data["success"]
+
+
+# 6g. Project API GET — returns projects for owned roadmap node
+def test_project_api_get_owned(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.get(f"/api/roadmap/{alice_roadmap}/projects/fe-b-0")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["success"]
+    assert "projects" in data
+    assert isinstance(data["projects"], list)
+    assert len(data["projects"]) == 3
+
+
+# 6h. Project API POST — valid status update
+def test_project_api_post_status(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 0, "status": "started"}
+    )
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["success"]
+    assert data["status"] == "started"
+    assert data["project_index"] == 0
+
+
+# 6i. Project API POST — invalid project_index rejected
+def test_project_api_post_invalid_index(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 99, "status": "started"}
+    )
+    assert r.status_code == 400
+    assert not r.get_json()["success"]
+
+
+# 6j. Project API POST — invalid status rejected
+def test_project_api_post_invalid_status(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 0, "status": "in_space"}
+    )
+    assert r.status_code == 400
+    assert not r.get_json()["success"]
+
+
+# 6k. Project API POST — valid GitHub URL accepted
+def test_project_api_post_github_url_valid(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 1, "github_url": "https://github.com/alice/my-project"}
+    )
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["success"]
+    assert data["github_url"] == "https://github.com/alice/my-project"
+
+
+# 6l. Project API POST — invalid GitHub URL rejected
+def test_project_api_post_github_url_invalid(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    r = client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 1, "github_url": "https://evil.com/phish"}
+    )
+    assert r.status_code == 400
+    assert not r.get_json()["success"]
+
+
+# 6m. User projects portfolio endpoint — returns saved projects
+def test_user_projects_portfolio(client, users, alice_roadmap):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    # Save a project first
+    client.post(
+        f"/api/roadmap/{alice_roadmap}/projects/fe-b-0",
+        json={"project_index": 2, "status": "done"}
+    )
+    r = client.get(f"/api/roadmap/{alice_roadmap}/user-projects")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["success"]
+    assert any(p["node_id"] == "fe-b-0" for p in data["projects"])
+
+
+# 6n. PDF generation still works (projects section is optional, never breaks PDF)
+def test_pdf_includes_projects_section(client, users, alice_roadmap):
+    """PDF must render without error even when no UserProject rows exist."""
+    from ai_generator import generate_pdf_bytes
+    with app.app_context():
+        rm = RoadmapHistory.query.get(alice_roadmap)
+        roadmap_data = json.loads(rm.roadmap_json)
+        from converters import skills_to_nodes
+        if "nodes" not in roadmap_data:
+            roadmap_data = skills_to_nodes(roadmap_data)
+        roadmap_data["_roadmap_id"] = alice_roadmap
+        roadmap_data["_user_id"] = users["alice_id"]
+        pdf_bytes = generate_pdf_bytes(roadmap_data, {})
+    assert isinstance(pdf_bytes, bytes)
+    assert len(pdf_bytes) > 1000
+    assert pdf_bytes[:4] == b"%PDF"

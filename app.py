@@ -563,7 +563,7 @@ def api_node_projects(roadmap_id, node_id):
     if "nodes" not in roadmap_data:
         roadmap_data = skills_to_nodes(roadmap_data)
 
-    career = roadmap_data.get("career", entry.career or "Career Track")
+    career = roadmap_data.get("career", entry.goal or "Career Track")
 
     # Locate the node or check if it's a level capstone (e.g. node_id starts with "capstone-" or "level-capstone-")
     node_title = ""
@@ -831,6 +831,8 @@ def send_email(roadmap_id):
             user_id=current_user.id, roadmap_id=roadmap_id
         ).all()
         progress_map = {r.node_id: r.status for r in np_rows}
+        roadmap_data["_roadmap_id"] = roadmap_id
+        roadmap_data["_user_id"] = current_user.id
         pdf_bytes = generate_pdf_bytes(roadmap_data, progress_map)
         result = send_roadmap_email(
             to_email  = current_user.email,
@@ -864,6 +866,9 @@ def download_pdf(roadmap_id):
         user_id=current_user.id, roadmap_id=roadmap_id
     ).all()
     progress_map = {r.node_id: r.status for r in np_rows}
+    # Inject user/roadmap ids for the PDF's Projects section
+    roadmap_data["_roadmap_id"] = roadmap_id
+    roadmap_data["_user_id"] = current_user.id
     return generate_pdf(roadmap_data, progress_map)
 
 
