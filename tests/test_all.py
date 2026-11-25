@@ -373,23 +373,41 @@ def test_planner_model_fallback_on_404(monkeypatch):
 # ── 11. MULTI-VIEW SWITCHER TESTS ─────────────────────────────────────────────
 
 def test_multiview_template_rendering(client, alice_roadmap):
-    """Roadmap page renders the 4-view switcher tabs and view panels."""
+    """Roadmap page renders the 4-view switcher tabs and view panels with only default visible."""
+    import re
     client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
     res = client.get(f"/roadmap/{alice_roadmap}")
     assert res.status_code == 200
 
-    # Verify tab buttons exist with accessibility roles
+    # Verify tab buttons exist with accessibility roles and attributes
     assert b'id="tab-journey"' in res.data
     assert b'id="tab-map"' in res.data
     assert b'id="tab-board"' in res.data
     assert b'id="tab-timeline"' in res.data
     assert b'role="tablist"' in res.data
+    assert b'aria-selected="true"' in res.data
+    assert b'aria-controls="view-journey"' in res.data
 
-    # Verify all 4 view container panels exist
-    assert b'id="view-journey"' in res.data
-    assert b'id="view-map"' in res.data
-    assert b'id="view-board"' in res.data
-    assert b'id="view-timeline"' in res.data
+    # Verify CSS rule [hidden]{display:none!important}
+    assert b'[hidden]' in res.data
+    assert b'display: none !important' in res.data
+
+    # Verify exactly one panel per view exists
+    panels = re.findall(rb'id="view-(journey|map|board|timeline)"', res.data)
+    assert len(panels) == 4
+    assert set(panels) == {b'journey', b'map', b'board', b'timeline'}
+
+    # Verify only the default view (Journey) is not hidden, while the other 3 are hidden
+    html = res.data.decode('utf-8')
+    assert re.search(r'<div\s+id="view-journey"[^>]*>', html) is not None
+    assert 'id="view-journey" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-journey" tabindex="0">' in html
+    assert 'hidden' not in html[html.find('id="view-journey"'):html.find('id="view-journey"') + 120]
+
+    for v in ['map', 'board', 'timeline']:
+        idx = html.find(f'id="view-{v}"')
+        assert idx != -1
+        snippet = html[idx:idx + 120]
+        assert 'hidden' in snippet, f"view-{v} was expected to have hidden attribute"
 
 
 def test_multiview_progress_lifecycle(client, alice_roadmap):

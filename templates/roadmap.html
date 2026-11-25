@@ -188,6 +188,9 @@
     outline: 2px solid var(--primary, #7f77dd);
     outline-offset: 1px;
   }
+  [hidden] {
+    display: none !important;
+  }
   .roadmap-view-panel {
     width: 100%;
   }
@@ -1363,28 +1366,28 @@
   <!-- Multi-View Switcher Tabs -->
   <div class="rm-view-switcher-bar">
     <div class="rm-view-tabs" role="tablist" aria-label="Roadmap Views">
-      <button type="button" class="rm-view-tab active" id="tab-journey" role="tab" aria-selected="true" aria-controls="view-journey" onclick="switchView('journey')">
+      <button type="button" class="rm-view-tab active" id="tab-journey" role="tab" aria-selected="true" aria-controls="view-journey" tabindex="0" onclick="switchView('journey')">
         <i class="ti ti-compass"></i> Journey
       </button>
-      <button type="button" class="rm-view-tab" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" onclick="switchView('map')">
+      <button type="button" class="rm-view-tab" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" onclick="switchView('map')">
         <i class="ti ti-map-2"></i> Map
       </button>
-      <button type="button" class="rm-view-tab" id="tab-board" role="tab" aria-selected="false" aria-controls="view-board" onclick="switchView('board')">
+      <button type="button" class="rm-view-tab" id="tab-board" role="tab" aria-selected="false" aria-controls="view-board" tabindex="-1" onclick="switchView('board')">
         <i class="ti ti-layout-kanban"></i> Board
       </button>
-      <button type="button" class="rm-view-tab" id="tab-timeline" role="tab" aria-selected="false" aria-controls="view-timeline" onclick="switchView('timeline')">
+      <button type="button" class="rm-view-tab" id="tab-timeline" role="tab" aria-selected="false" aria-controls="view-timeline" tabindex="-1" onclick="switchView('timeline')">
         <i class="ti ti-timeline"></i> Timeline
       </button>
     </div>
   </div>
 
-  <!-- Multi-View Containers -->
+  <!-- Multi-View Containers: Exactly one active at a time -->
   <div class="roadmap-views-wrapper">
-    <!-- Journey View Panel -->
-    <div id="view-journey" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-journey"></div>
+    <!-- Journey View Panel (Default, active) -->
+    <div id="view-journey" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-journey" tabindex="0"></div>
 
-    <!-- Map View Panel (Existing Canvas) -->
-    <div id="view-map" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-map" style="display:none;"></div>
+    <!-- Map View Panel (Hidden by default) -->
+    <div id="view-map" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-map" tabindex="0" hidden>
       <div class="roadmap-viewport" id="roadmap-viewport">
         <div class="roadmap-canvas" id="roadmap-canvas">
           <svg id="roadmap-svg" class="roadmap-svg"></svg>
@@ -1393,11 +1396,11 @@
       </div>
     </div>
 
-    <!-- Board View Panel -->
-    <div id="view-board" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-board" style="display:none;"></div>
+    <!-- Board View Panel (Hidden by default) -->
+    <div id="view-board" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-board" tabindex="0" hidden></div>
 
-    <!-- Timeline View Panel -->
-    <div id="view-timeline" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-timeline" style="display:none;"></div>
+    <!-- Timeline View Panel (Hidden by default) -->
+    <div id="view-timeline" class="roadmap-view-panel" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0" hidden></div>
   </div>
 
 </div>
@@ -2009,10 +2012,10 @@
   }
 
   function switchView(viewName, save = true) {
-    if (!VALID_VIEWS.includes(viewName)) viewName = 'map';
+    if (!VALID_VIEWS.includes(viewName)) viewName = 'journey';
     currentView = viewName;
 
-    // Update Tab states
+    // Update Tab and Panel states strictly
     VALID_VIEWS.forEach(v => {
       const tab = document.getElementById('tab-' + v);
       const panel = document.getElementById('view-' + v);
@@ -2020,9 +2023,14 @@
       if (tab) {
         tab.classList.toggle('active', isActive);
         tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
       }
       if (panel) {
-        panel.style.display = isActive ? 'block' : 'none';
+        if (isActive) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', '');
+        }
       }
     });
 
