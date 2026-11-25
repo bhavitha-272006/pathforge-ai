@@ -668,6 +668,251 @@
     font-style: italic;
   }
 
+  /* ── Timeline View (Gantt Chart) Styling ── */
+  .timeline-container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 1rem 0.25rem 3rem;
+  }
+
+  .timeline-controls-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .timeline-controls-card {
+    background: #151922;
+    border-color: #262b36;
+  }
+
+  .timeline-finish-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .timeline-finish-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #6b7280);
+  }
+  .timeline-finish-date {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary, #3c3489);
+  }
+  [data-theme="dark"] .timeline-finish-date {
+    color: #9d95ff;
+  }
+
+  .timeline-hours-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .timeline-hours-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text, #111827);
+  }
+  .timeline-hours-btns {
+    display: inline-flex;
+    background: var(--surface2, #f3f4f6);
+    border: 1px solid var(--border, #e5e7eb);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+  [data-theme="dark"] .timeline-hours-btns {
+    background: #1b2028;
+    border-color: #2e3646;
+  }
+  .hour-opt-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted, #6b7280);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .hour-opt-btn:hover {
+    color: var(--text, #111827);
+  }
+  .hour-opt-btn.active {
+    background: var(--surface, #ffffff);
+    color: var(--primary, #3c3489);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  [data-theme="dark"] .hour-opt-btn.active {
+    background: #262c38;
+    color: #9d95ff;
+  }
+
+  /* Gantt Viewport with horizontal scrolling */
+  .timeline-gantt-viewport {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-theme="dark"] .timeline-gantt-viewport {
+    background: #12161f;
+    border-color: #262b36;
+  }
+
+  .timeline-gantt-table {
+    min-width: 720px;
+    position: relative;
+  }
+
+  /* Header Axis */
+  .timeline-axis-header {
+    display: flex;
+    margin-left: 210px;
+    border-bottom: 2px solid var(--border, #e5e7eb);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  [data-theme="dark"] .timeline-axis-header {
+    border-bottom-color: #262b36;
+  }
+  .timeline-axis-col {
+    flex: 1;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted, #6b7280);
+    text-align: center;
+    border-left: 1px dashed var(--border, #f3f4f6);
+    padding: 0 2px;
+  }
+  [data-theme="dark"] .timeline-axis-col {
+    border-left-color: #1f2532;
+  }
+
+  /* Rows */
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .timeline-row-title-btn {
+    width: 200px;
+    flex-shrink: 0;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 4px 10px 4px 0;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text, #111827);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.15s;
+  }
+  .timeline-row-title-btn:hover {
+    color: var(--primary, #3c3489);
+  }
+  [data-theme="dark"] .timeline-row-title-btn:hover {
+    color: #9d95ff;
+  }
+  .timeline-row-title-btn:focus-visible {
+    outline: 2px solid var(--primary, #7f77dd);
+    border-radius: 4px;
+  }
+
+  .timeline-track-area {
+    flex: 1;
+    position: relative;
+    height: 38px;
+    background: var(--surface2, #f9fafb);
+    border-radius: 8px;
+    border: 1px solid var(--border, #e5e7eb);
+  }
+  [data-theme="dark"] .timeline-track-area {
+    background: #171c26;
+    border-color: #222834;
+  }
+
+  /* Gantt Bar */
+  .timeline-bar-btn {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 6px;
+    background: #fdf0c8;
+    border: 1.5px solid #e0a400;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+    text-align: left;
+  }
+  [data-theme="dark"] .timeline-bar-btn {
+    background: #2e260f;
+    border-color: #f59e0b;
+  }
+  .timeline-bar-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .timeline-bar-btn:focus-visible {
+    outline: 2px solid var(--primary, #7f77dd);
+  }
+
+  .timeline-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: #2e9e6b;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    opacity: 0.85;
+    z-index: 1;
+  }
+  .timeline-bar-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 3px rgba(255,255,255,0.8);
+  }
+  [data-theme="dark"] .timeline-bar-content {
+    color: #f3f4f6;
+    text-shadow: 0 0 4px rgba(0,0,0,0.9);
+  }
+
   /* ── Interactive Viewport & Canvas ── */
   .roadmap-viewport {
     width: 100%;
@@ -1940,6 +2185,210 @@
     container.appendChild(boardWrapper);
   }
 
+  // ── Duration Parser for Timeline (Robust & resilient) ──
+  function parseDurationDays(timeStr) {
+    if (!timeStr || typeof timeStr !== 'string') return 14;
+    const s = timeStr.trim().toLowerCase();
+    if (s.includes('ongoing')) return 14;
+
+    // Check for ranges like "2-3", "2 - 3" or single numbers like "2"
+    const rangeMatch = s.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/);
+    let num = 14;
+    if (rangeMatch) {
+      num = (parseFloat(rangeMatch[1]) + parseFloat(rangeMatch[2])) / 2;
+    } else {
+      const singleMatch = s.match(/(\d+(?:\.\d+)?)/);
+      if (singleMatch) num = parseFloat(singleMatch[1]);
+    }
+
+    if (s.includes('day'))   return Math.max(1, Math.round(num));
+    if (s.includes('week'))  return Math.max(1, Math.round(num * 7));
+    if (s.includes('month')) return Math.max(1, Math.round(num * 30));
+    return 14; // Default to 2 weeks for unknown text
+  }
+
+  let timelineDailyHours = ROADMAP_DATA.hours_per_day || 2;
+
+  function setTimelineDailyHours(hrs) {
+    timelineDailyHours = hrs;
+    renderTimelineView();
+  }
+
+  // ── Timeline View (Gantt Chart) Renderer ──
+  function renderTimelineView() {
+    const container = document.getElementById('view-timeline');
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+
+    const timelineWrapper = document.createElement('div');
+    timelineWrapper.className = 'timeline-container';
+
+    const baseHours = ROADMAP_DATA.hours_per_day || 2;
+    // Scale factor: if base is 2h and user studies 4h, days needed are halved
+    const scaleFactor = baseHours / timelineDailyHours;
+
+    const mainNodes = ROADMAP_DATA.nodes || [];
+
+    // Calculate duration and completion for each main topic
+    let totalScaledDays = 0;
+    let totalRemainingDays = 0;
+
+    const rowsData = mainNodes.map(node => {
+      const baseDays = parseDurationDays(node.time);
+      const scaledDays = Math.max(2, Math.round(baseDays * scaleFactor));
+
+      const subs = node.subs || [];
+      const notSkipped = subs.filter(s => (progressState[s.id] || 'not_started') !== 'skipped');
+      const doneCount  = notSkipped.filter(s => progressState[s.id] === 'done').length;
+      let pct = 0;
+      if (subs.length > 0) {
+        pct = notSkipped.length ? Math.round((doneCount / notSkipped.length) * 100) : 100;
+      } else {
+        pct = (progressState[node.id] === 'done') ? 100 : 0;
+      }
+
+      const remainingRatio = Math.max(0, 1 - (pct / 100));
+      const remainingDays = scaledDays * remainingRatio;
+
+      totalScaledDays += scaledDays;
+      totalRemainingDays += remainingDays;
+
+      return {
+        node,
+        baseDays,
+        scaledDays,
+        pct,
+        remainingDays
+      };
+    });
+
+    // Ensure non-zero total span
+    totalScaledDays = Math.max(totalScaledDays, 14);
+
+    // Calculate Estimated Finish Date
+    const remainingWeeks = Math.max(1, Math.ceil(totalRemainingDays / 7));
+    const finishDate = new Date();
+    finishDate.setDate(finishDate.getDate() + Math.round(totalRemainingDays));
+    const finishDateStr = finishDate.toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric'
+    });
+
+    // Top Controls Card
+    const controlsCard = document.createElement('div');
+    controlsCard.className = 'timeline-controls-card';
+
+    const statBox = document.createElement('div');
+    statBox.className = 'timeline-finish-stat';
+
+    const statLabel = document.createElement('span');
+    statLabel.className = 'timeline-finish-label';
+    statLabel.textContent = 'Estimated Finish';
+    statBox.appendChild(statLabel);
+
+    const statDate = document.createElement('span');
+    statDate.className = 'timeline-finish-date';
+    statDate.textContent = `${finishDateStr} (about ${remainingWeeks} weeks in total)`;
+    statBox.appendChild(statDate);
+    controlsCard.appendChild(statBox);
+
+    // Study Hours Selector
+    const hoursGroup = document.createElement('div');
+    hoursGroup.className = 'timeline-hours-selector';
+
+    const hoursLabel = document.createElement('span');
+    hoursLabel.className = 'timeline-hours-label';
+    hoursLabel.textContent = 'Study Pace:';
+    hoursGroup.appendChild(hoursLabel);
+
+    const hoursBtns = document.createElement('div');
+    hoursBtns.className = 'timeline-hours-btns';
+    [1, 2, 3, 4].forEach(h => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hour-opt-btn' + (timelineDailyHours === h ? ' active' : '');
+      btn.textContent = `${h}h / day`;
+      btn.onclick = () => setTimelineDailyHours(h);
+      hoursBtns.appendChild(btn);
+    });
+    hoursGroup.appendChild(hoursBtns);
+    controlsCard.appendChild(hoursGroup);
+
+    timelineWrapper.appendChild(controlsCard);
+
+    // Gantt Chart Viewport
+    const viewport = document.createElement('div');
+    viewport.className = 'timeline-gantt-viewport';
+
+    const table = document.createElement('div');
+    table.className = 'timeline-gantt-table';
+
+    // Weeks axis columns
+    const totalWeeks = Math.max(4, Math.ceil(totalScaledDays / 7));
+    const axisHeader = document.createElement('div');
+    axisHeader.className = 'timeline-axis-header';
+    for (let w = 1; w <= totalWeeks; w++) {
+      const col = document.createElement('div');
+      col.className = 'timeline-axis-col';
+      col.textContent = `Wk ${w}`;
+      axisHeader.appendChild(col);
+    }
+    table.appendChild(axisHeader);
+
+    // Render sequential rows
+    let currentStartDay = 0;
+    rowsData.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'timeline-row';
+
+      // Title Button
+      const titleBtn = document.createElement('button');
+      titleBtn.type = 'button';
+      titleBtn.className = 'timeline-row-title-btn';
+      titleBtn.textContent = row.node.t || 'Module';
+      titleBtn.title = (row.node.t || '') + ' (' + (row.node.time || '') + ')';
+      titleBtn.onclick = () => openDrawer(row.node.id);
+      rowEl.appendChild(titleBtn);
+
+      // Track Area
+      const track = document.createElement('div');
+      track.className = 'timeline-track-area';
+
+      // Bar Button
+      const leftPct = (currentStartDay / totalScaledDays) * 100;
+      const widthPct = Math.max(3, (row.scaledDays / totalScaledDays) * 100);
+
+      const barBtn = document.createElement('button');
+      barBtn.type = 'button';
+      barBtn.className = 'timeline-bar-btn';
+      barBtn.style.left = leftPct + '%';
+      barBtn.style.width = widthPct + '%';
+      barBtn.title = `${row.node.t || ''}: ${row.pct}% complete (${row.scaledDays} days)`;
+
+      // Fill inner element for % complete
+      const fill = document.createElement('div');
+      fill.className = 'timeline-bar-fill';
+      fill.style.width = row.pct + '%';
+      barBtn.appendChild(fill);
+
+      const contentSpan = document.createElement('span');
+      contentSpan.className = 'timeline-bar-content';
+      contentSpan.textContent = `${row.node.t || ''} (${row.pct}%)`;
+      barBtn.appendChild(contentSpan);
+
+      barBtn.onclick = () => openDrawer(row.node.id);
+      track.appendChild(barBtn);
+
+      rowEl.appendChild(track);
+      table.appendChild(rowEl);
+
+      currentStartDay += row.scaledDays;
+    });
+
+    viewport.appendChild(table);
+    timelineWrapper.appendChild(viewport);
+    container.appendChild(timelineWrapper);
+  }
+
   function renderCurrentView() {
     if (currentView === 'map') {
       renderRoadmap();
@@ -1948,7 +2397,7 @@
     } else if (currentView === 'board') {
       renderBoardView();
     } else if (currentView === 'timeline') {
-      if (typeof renderTimelineView === 'function') renderTimelineView();
+      renderTimelineView();
     }
   }
 
