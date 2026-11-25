@@ -10,7 +10,10 @@ from flask_login import (LoginManager, login_user, logout_user,
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
-from models import db, User, Progress, RoadmapHistory, NodeProgress, VALID_NODE_STATUSES
+from models import (
+    db, User, Progress, RoadmapHistory, NodeProgress, VALID_NODE_STATUSES,
+    ProjectSuggestion, UserProject, VALID_PROJECT_STATUSES
+)
 from planner import get_roadmap
 from converters import skills_to_nodes, old_progress_to_node_statuses
 
@@ -432,6 +435,9 @@ def delete_roadmap(roadmap_id):
         roadmap_id=roadmap_id, user_id=current_user.id
     ).delete()
     NodeProgress.query.filter_by(
+        roadmap_id=roadmap_id, user_id=current_user.id
+    ).delete()
+    UserProject.query.filter_by(
         roadmap_id=roadmap_id, user_id=current_user.id
     ).delete()
     db.session.delete(entry)

@@ -6,6 +6,7 @@ from datetime import datetime
 db = SQLAlchemy()
 
 VALID_NODE_STATUSES = {"not_started", "in_progress", "done", "skipped"}
+VALID_PROJECT_STATUSES = {"not_started", "started", "done"}
 
 
 class User(UserMixin, db.Model):
@@ -20,6 +21,7 @@ class User(UserMixin, db.Model):
     progress      = db.relationship("Progress",       backref="user", lazy=True, cascade="all, delete-orphan")
     roadmaps      = db.relationship("RoadmapHistory", backref="user", lazy=True, cascade="all, delete-orphan")
     node_progress = db.relationship("NodeProgress",   backref="user", lazy=True, cascade="all, delete-orphan")
+    user_projects = db.relationship("UserProject",    backref="user_parent", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -41,6 +43,7 @@ class RoadmapHistory(db.Model):
 
     progress      = db.relationship("Progress",     backref="roadmap", lazy=True, cascade="all, delete-orphan")
     node_progress = db.relationship("NodeProgress", backref="roadmap", lazy=True, cascade="all, delete-orphan")
+    user_projects = db.relationship("UserProject",   backref="roadmap_parent", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<RoadmapHistory {self.goal} — {self.level}>"
@@ -108,3 +111,50 @@ class NodeProgress(db.Model):
 
     def __repr__(self):
         return f"<NodeProgress node={self.node_id} status={self.status}>"
+
+
+class ProjectSuggestion(db.Model):
+    """
+    Cached project suggestions for a topic or capstone level.
+    Ensures Groq AI is called at most once per (career, level, node_title).
+    """
+    __tablename__ = "project_suggestions"
+    id            = db.Column(db.Integer, primary_key=True)
+    career        = db.Column(db.String(200), nullable=False)
+    level         = db.Column(db.String(50),  nullable=False)
+    node_title    = db.Column(db.String(200), nullable=False)
+    projects_json = db.Column(db.Text,        nullable=False)
+    source        = db.Column(db.String(20),  nullable=False, default="ai")  # ai | fallback
+    created_at    = db.Column(db.DateTime,    default=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint("career", "level", "node_title", name="uq_project_career_level_title"),
+    )
+
+    def __repr__(self):
+        return f"<ProjectSuggestion {self.career}|{self.node_title}>"
+
+
+class UserProject(db.Model):
+    """
+    Tracks a user's progress on an individual project suggestion (index 0, 1, or 2).
+    status: not_started | started | done
+    github_url: nullable string starting with https://github.com/
+    """
+    __tablename__ = "user_projects"
+    id            = db.Column(db.Integer, primary_key=True)
+    user_id       = db.Column(db.Integer, db.ForeignKey("users.id"),           nullable=False)
+    roadmap_id    = db.Column(db.Integer, db.ForeignKey("roadmap_history.id"), nullable=False)
+    node_id       = db.Column(db.String(200), nullable=False)
+    project_index = db.Column(db.Integer,     nullable=False)  # 0, 1, or 2
+    status        = db.Column(db.String(20),  nullable=False, default="not_started")  # not_started | started | done
+    github_url    = db.Column(db.String(300), nullable=True)
+    updated_at    = db.Column(db.DateTime,    default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "roadmap_id", "node_id", "project_index", name="uq_user_roadmap_node_project"),
+        db.Index("idx_user_projects_lookup", "user_id", "roadmap_id"),
+    )
+
+    def __repr__(self):
+        return f"<UserProject user={self.user_id} rm={self.roadmap_id} node={self.node_id} idx={self.project_index} status={self.status}>"
