@@ -493,6 +493,14 @@ def test_protected_pages_redirect_to_login(client):
         assert "/login" in r.headers.get("Location", ""), f"{path} redirected to unexpected loc"
 
 
+def test_database_url_env_whitespace_is_stripped(monkeypatch):
+    from app import _database_url_from_env
+
+    monkeypatch.setenv("DATABASE_URL", " \t\r\npostgres://localhost/path \n ")
+
+    assert _database_url_from_env() == "postgres://localhost/path"
+
+
 # ── 8. GROQ_MODEL ENV VAR TEST ────────────────────────────────────────────────
 
 def test_groq_model_env_var():

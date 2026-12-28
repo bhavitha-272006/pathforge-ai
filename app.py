@@ -27,7 +27,7 @@ log = logging.getLogger(__name__)
 # ── App ───────────────────────────────────────────────────────────────────────
 app = Flask(__name__)
 
-_SECRET = os.environ.get("SECRET_KEY", "")
+_SECRET = os.environ.get("SECRET_KEY", "").strip()
 if not _SECRET or _SECRET == "change-me-to-a-long-random-string":
     log.warning(
         "⚠️  SECRET_KEY is missing or uses the default placeholder. "
@@ -37,7 +37,11 @@ if not _SECRET or _SECRET == "change-me-to-a-long-random-string":
 app.secret_key = _SECRET
 
 # ── Database ──────────────────────────────────────────────────────────────────
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///database.db")
+def _database_url_from_env():
+    return os.environ.get("DATABASE_URL", "sqlite:///database.db").strip()
+
+
+DATABASE_URL = _database_url_from_env()
 # Render gives postgres:// but SQLAlchemy needs postgresql://
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
