@@ -157,6 +157,7 @@ def _tool_definitions():
                                             "day": {"type": "string", "enum": list(WEEKDAYS)},
                                             "items": {
                                                 "type": "array",
+                                                "maxItems": 3,
                                                 "items": {
                                                     "type": "object",
                                                     "properties": {
@@ -197,17 +198,34 @@ def _execute_tool(name, arguments, context):
     return {"error": f"Unknown tool: {name}"}
 
 
+def _parse_final_schedule(content):
+    cleaned = content.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        language = lines[0].strip()[3:].strip().lower()
+        if language not in ("", "json") or len(lines) < 3 or lines[-1].strip() != "```":
+            raise WeeklyPlanError("Groq returned an invalid markdown-wrapped schedule.")
+        cleaned = "\n".join(lines[1:-1]).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError as error:
+        raise WeeklyPlanError("Groq returned an invalid JSON weekly schedule.") from error
+
+
 def generate_weekly_plan(context, client=None):
     client = client or _get_client()
     messages = [
         {
             "role": "system",
             "content": (
-                "You are a practical study coach. Call get_study_context before planning. "
-                "Schedule only incomplete topics, respect hours_per_day, and use validate_weekly_plan "
-                "to check your draft when possible. Return the final plan as JSON with exactly seven "
-                "days in Monday-to-Sunday order. Each day has an items array; each item has node_id, "
-                "activity, and integer minutes. Keep tasks concrete and manageable."
+                "You are a practical study coach. You MUST call get_study_context before planning "
+                "and MUST call validate_weekly_plan on your draft before returning it. Schedule only "
+                "incomplete topics from that context. Return exactly seven days in Monday-to-Sunday "
+                "order, with zero to three tasks per day (no more than 21 tasks total). Each task "
+                "must have node_id, activity, and integer minutes from 15 to 180; the daily total "
+                "must not exceed hours_per_day. Keep tasks concrete and manageable. If validation "
+                "reports an error, revise the plan and validate it again. Return only the validated "
+                "schedule as JSON."
             ),
         },
         {
@@ -234,10 +252,7 @@ def generate_weekly_plan(context, client=None):
             content = message.content or ""
             if not content.strip():
                 raise WeeklyPlanError("Groq returned an empty weekly schedule.")
-            try:
-                return json.loads(content)
-            except json.JSONDecodeError as error:
-                raise WeeklyPlanError("Groq returned an invalid JSON weekly schedule.") from error
+            return _parse_final_schedule(content)
 
         if tool_calls_used + len(calls) > MAX_TOOL_CALLS:
             raise WeeklyPlanError(f"Study coach stopped after the {MAX_TOOL_CALLS}-tool limit.")

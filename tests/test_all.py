@@ -422,6 +422,31 @@ def test_study_coach_runs_read_and_validation_tools_before_final_response():
     assert request_messages[-1][-1]["role"] == "tool"
 
 
+def test_study_coach_parses_markdown_fenced_final_response():
+    from types import SimpleNamespace
+    from study_coach import generate_weekly_plan
+
+    schedule = _weekly_schedule(node_id="topic-1")
+    response = SimpleNamespace(choices=[SimpleNamespace(
+        finish_reason="stop",
+        message=SimpleNamespace(
+            content=f"```json\n{json.dumps(schedule)}\n```",
+            tool_calls=[],
+        ),
+    )])
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=lambda **kwargs: response)
+    ))
+    context = {
+        "goal": "Test",
+        "level": "Beginner",
+        "hours_per_day": 2,
+        "topics": [{"node_id": "topic-1", "title": "Foundations", "status": "not_started"}],
+    }
+
+    assert generate_weekly_plan(context, client=fake_client) == schedule
+
+
 # ── 6. PDF & EMAIL TESTS ──────────────────────────────────────────────────────
 
 def test_pdf_generation_shared_builder():
