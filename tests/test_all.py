@@ -13,7 +13,7 @@ Covers:
 import json
 import pytest
 from app import app, db
-from models import User, RoadmapHistory, NodeProgress, Progress, CachedRoadmap, StudySchedule
+from models import User, RoadmapHistory, NodeProgress, Progress, CachedRoadmap, StudySchedule, SkillQuizAttempt
 from converters import validate_and_repair_ai_roadmap, skills_to_nodes
 from planner import _find_manual_key, get_roadmap
 from roadmaps import FRONTEND
@@ -499,6 +499,128 @@ def test_database_url_env_whitespace_is_stripped(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", " \t\r\npostgres://localhost/path \n ")
 
     assert _database_url_from_env() == "postgres://localhost/path"
+
+
+def _sample_skill_quiz():
+    return {
+        "questions": [
+            {
+                "level": level,
+                "question": f"Question {index + 1} about the career?",
+                "choices": [f"Choice {choice} for question {index + 1}" for choice in range(4)],
+                "answer_index": index % 4,
+            }
+            for index, level in enumerate(
+                ["beginner", "beginner", "intermediate", "intermediate", "advanced", "advanced"]
+            )
+        ]
+    }
+
+
+def test_skill_quiz_parses_and_validates_four_choice_json(monkeypatch):
+    from types import SimpleNamespace
+    from skill_quiz import MAX_TOKENS, SkillQuizError, generate_quiz, parse_quiz_response, public_questions
+
+    raw_quiz = _sample_skill_quiz()
+    parsed = parse_quiz_response(f"```json\n{json.dumps(raw_quiz)}\n```")
+    assert len(parsed) == 6
+    assert [question["level"] for question in parsed] == [
+        "beginner", "beginner", "intermediate", "intermediate", "advanced", "advanced"
+    ]
+    assert all(len(question["choices"]) == 4 for question in parsed)
+    assert all("answer_index" not in question for question in public_questions(parsed))
+
+    invalid = _sample_skill_quiz()
+    invalid["questions"][0]["choices"].pop()
+    with pytest.raises(SkillQuizError):
+        parse_quiz_response(json.dumps(invalid))
+    with pytest.raises(SkillQuizError):
+        parse_quiz_response("```json\nnot valid JSON\n```")
+
+    request_options = {}
+    response = SimpleNamespace(choices=[SimpleNamespace(
+        finish_reason="stop",
+        message=SimpleNamespace(content=json.dumps(raw_quiz)),
+    )])
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=lambda **kwargs: (request_options.update(kwargs), response)[1])
+    ))
+    generated = generate_quiz("Python developer", client=fake_client)
+    assert len(generated) == 6
+    assert request_options["response_format"] == {"type": "json_object"}
+    assert request_options["max_tokens"] >= MAX_TOKENS
+
+
+def test_skill_quiz_level_suggestion_rules():
+    from skill_quiz import score_quiz, validate_quiz
+
+    questions = validate_quiz(_sample_skill_quiz())
+    perfect = {question["id"]: question["answer_index"] for question in questions}
+    scores, level = score_quiz(questions, {**perfect, "q1": (perfect["q1"] + 1) % 4})
+    assert scores["beginner"] == 1
+    assert level == "beginner"
+
+    scores, level = score_quiz(questions, {**perfect, "q3": (perfect["q3"] + 1) % 4})
+    assert scores["intermediate"] == 1
+    assert level == "intermediate"
+
+    scores, level = score_quiz(questions, perfect)
+    assert scores == {"beginner": 2, "intermediate": 2, "advanced": 2}
+    assert level == "advanced"
+
+    advanced_zero = {**perfect, "q5": (perfect["q5"] + 1) % 4, "q6": (perfect["q6"] + 1) % 4}
+    _, level = score_quiz(questions, advanced_zero)
+    assert level == "intermediate"
+
+
+def test_skill_quiz_attempt_hides_answers_and_scores_server_side(client, users, monkeypatch):
+    import skill_quiz
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    monkeypatch.setattr(skill_quiz, "generate_quiz", lambda goal: skill_quiz.validate_quiz(_sample_skill_quiz()))
+    created = client.post("/api/skill-quiz", json={"goal": "Python developer"})
+    assert created.status_code == 201
+    data = created.get_json()
+    assert len(data["questions"]) == 6
+    assert "answer_index" not in json.dumps(data["questions"])
+
+    with app.app_context():
+        attempt = db.session.get(SkillQuizAttempt, data["attempt_id"])
+        stored_questions = json.loads(attempt.questions_json)
+        assert all("answer_index" in question for question in stored_questions)
+        expected_answers = {question["id"]: question["answer_index"] for question in stored_questions}
+        expected_answers["q6"] = (expected_answers["q6"] + 1) % 4
+
+    submitted = client.post(
+        f"/api/skill-quiz/{data['attempt_id']}/submit",
+        json={"answers": expected_answers},
+    )
+    assert submitted.status_code == 200
+    assert submitted.get_json()["scores"] == {"beginner": 2, "intermediate": 2, "advanced": 1}
+    assert submitted.get_json()["suggested_level"] == "advanced"
+    assert "answer_index" not in json.dumps(submitted.get_json())
+    assert client.post(
+        f"/api/skill-quiz/{data['attempt_id']}/submit",
+        json={"answers": expected_answers},
+    ).status_code == 409
+
+
+def test_skill_quiz_generation_failure_keeps_manual_level_available(client, users, monkeypatch):
+    import skill_quiz
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+
+    def fail_generation(goal):
+        raise skill_quiz.SkillQuizError("Groq unavailable")
+
+    monkeypatch.setattr(skill_quiz, "generate_quiz", fail_generation)
+    response = client.post("/api/skill-quiz", json={"goal": "Python developer"})
+
+    assert response.status_code == 503
+    assert response.get_json()["manual_fallback"] is True
+    page = client.get("/generate")
+    assert page.status_code == 200
+    assert b'name="level"' in page.data
 
 
 # ── 8. GROQ_MODEL ENV VAR TEST ────────────────────────────────────────────────

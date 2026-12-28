@@ -2,6 +2,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from datetime import datetime
+import uuid
 
 db = SQLAlchemy()
 
@@ -23,6 +24,7 @@ class User(UserMixin, db.Model):
     node_progress = db.relationship("NodeProgress",   backref="user", lazy=True, cascade="all, delete-orphan")
     user_projects = db.relationship("UserProject",    backref="user_parent", lazy=True, cascade="all, delete-orphan")
     study_schedules = db.relationship("StudySchedule", backref="user", lazy=True, cascade="all, delete-orphan")
+    skill_quiz_attempts = db.relationship("SkillQuizAttempt", backref="user", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -177,3 +179,22 @@ class StudySchedule(db.Model):
 
     def __repr__(self):
         return f"<StudySchedule user={self.user_id} roadmap={self.roadmap_id} id={self.id}>"
+
+
+class SkillQuizAttempt(db.Model):
+    """Private server-side quiz questions and answer key for one user attempt."""
+    __tablename__ = "skill_quiz_attempts"
+    id             = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id        = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    goal           = db.Column(db.String(200), nullable=False)
+    questions_json = db.Column(db.Text, nullable=False)
+    expires_at     = db.Column(db.DateTime, nullable=False)
+    completed_at   = db.Column(db.DateTime, nullable=True)
+    created_at     = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.Index("idx_skill_quiz_user_expiry", "user_id", "expires_at"),
+    )
+
+    def __repr__(self):
+        return f"<SkillQuizAttempt user={self.user_id} id={self.id}>"

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import logging
+from datetime import datetime, timedelta
 
 from flask import (Flask, render_template, request, redirect,
                    url_for, session, flash, jsonify)
@@ -13,7 +14,8 @@ from dotenv import load_dotenv
 
 from models import (
     db, User, Progress, RoadmapHistory, NodeProgress, VALID_NODE_STATUSES,
-    ProjectSuggestion, UserProject, VALID_PROJECT_STATUSES, StudySchedule
+    ProjectSuggestion, UserProject, VALID_PROJECT_STATUSES, StudySchedule,
+    SkillQuizAttempt
 )
 from planner import get_roadmap
 from converters import skills_to_nodes, old_progress_to_node_statuses
@@ -213,6 +215,87 @@ def generate():
     # Restore form values saved when AI generation failed (B13 fix)
     prefill = session.pop("generate_prefill", {})
     return render_template("generate.html", prefill=prefill)
+
+
+@app.route("/api/skill-quiz", methods=["POST"])
+@login_required
+def api_create_skill_quiz():
+    data = request.get_json(silent=True) or {}
+    goal = data.get("goal")
+    if not isinstance(goal, str) or not goal.strip():
+        return jsonify({"success": False, "error": "Career goal is required."}), 400
+    goal = goal.strip()
+    if len(goal) > 200:
+        return jsonify({"success": False, "error": "Career goal is too long (max 200 characters)."}), 400
+
+    from skill_quiz import generate_quiz, public_questions
+
+    try:
+        questions = generate_quiz(goal)
+    except Exception as error:
+        log.warning("[skill_quiz_generation]: %s", error)
+        return jsonify({
+            "success": False,
+            "manual_fallback": True,
+            "error": "Skill quiz is unavailable. Choose your level manually.",
+        }), 503
+
+    now = datetime.utcnow()
+    SkillQuizAttempt.query.filter(
+        SkillQuizAttempt.user_id == current_user.id,
+        SkillQuizAttempt.expires_at <= now,
+    ).delete(synchronize_session=False)
+    attempt = SkillQuizAttempt(
+        user_id=current_user.id,
+        goal=goal,
+        questions_json=json.dumps(questions),
+        expires_at=now + timedelta(minutes=30),
+    )
+    db.session.add(attempt)
+    db.session.commit()
+    return jsonify({
+        "success": True,
+        "attempt_id": attempt.id,
+        "goal": goal,
+        "questions": public_questions(questions),
+    }), 201
+
+
+@app.route("/api/skill-quiz/<string:attempt_id>/submit", methods=["POST"])
+@login_required
+def api_submit_skill_quiz(attempt_id):
+    attempt = SkillQuizAttempt.query.filter_by(
+        id=attempt_id, user_id=current_user.id
+    ).first()
+    if not attempt:
+        return jsonify({"success": False, "error": "Quiz attempt not found."}), 404
+    if attempt.expires_at <= datetime.utcnow():
+        return jsonify({"success": False, "error": "Quiz attempt has expired."}), 410
+    if attempt.completed_at:
+        return jsonify({"success": False, "error": "Quiz attempt was already submitted."}), 409
+
+    data = request.get_json(silent=True) or {}
+    answers = data.get("answers")
+    questions = json.loads(attempt.questions_json)
+    expected_ids = {question["id"] for question in questions}
+    if not isinstance(answers, dict) or set(answers) != expected_ids:
+        return jsonify({"success": False, "error": "Answer all six quiz questions."}), 400
+    if any(
+        isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer < 4
+        for answer in answers.values()
+    ):
+        return jsonify({"success": False, "error": "Each answer must select one of the four choices."}), 400
+
+    from skill_quiz import score_quiz
+
+    scores, suggested_level = score_quiz(questions, answers)
+    attempt.completed_at = datetime.utcnow()
+    db.session.commit()
+    return jsonify({
+        "success": True,
+        "scores": scores,
+        "suggested_level": suggested_level,
+    })
 
 
 # ── GENERATE POST ─────────────────────────────────────────────────────────────
