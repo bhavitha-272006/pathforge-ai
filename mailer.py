@@ -27,6 +27,8 @@ SMTP_PORT = 587
 def _build_html_body(roadmap: dict, username: str) -> str:
     """Nice HTML email body supporting both nodes[] and legacy skills[] formats."""
     career_name = roadmap.get("career", roadmap.get("goal", "Career"))
+    estimate = roadmap.get("schedule_estimate", {})
+    finish_date = estimate.get("finish_date_display", "")
     skills_html = ""
 
     if "nodes" in roadmap:
@@ -81,7 +83,8 @@ def _build_html_body(roadmap: dict, username: str) -> str:
       <div style="display:flex;gap:8px;margin:10px 0 20px;flex-wrap:wrap">
         <span style="background:{level_color}22;color:{level_color};padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600">{roadmap.get('level','')}</span>
         <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">⏱ {roadmap.get('duration','')}</span>
-        <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">📚 {roadmap.get('hours_per_day','')} hrs/day</span>
+        <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">📚 {(roadmap.get('pace') or 'Regular').title()} · {roadmap.get('hours_per_day','')} hrs/day</span>
+        <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">Finish: {finish_date}</span>
         <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">🎯 {topic_count} topics</span>
       </div>
 
@@ -123,7 +126,13 @@ def _build_html_body(roadmap: dict, username: str) -> str:
 </html>"""
 
 
-def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: bytes) -> dict:
+def send_roadmap_email(
+    to_email: str,
+    username: str,
+    roadmap: dict,
+    pdf_bytes: bytes,
+    progress_map: dict = None,
+) -> dict:
     """
     Send the roadmap PDF to the user's email.
 
@@ -136,6 +145,18 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
     Returns:
         {"success": True} or {"success": False, "error": "..."}
     """
+    from converters import skills_to_nodes
+    from roadmap_schedule import apply_schedule_estimate
+
+    if "nodes" not in roadmap:
+        roadmap = skills_to_nodes(roadmap)
+    if "schedule_estimate" not in roadmap:
+        roadmap = apply_schedule_estimate(
+            roadmap,
+            progress_map or {},
+            roadmap.get("hours_per_day", 2),
+        )
+
     sender_email    = os.environ.get("MAIL_EMAIL", "").strip()
     sender_password = os.environ.get("MAIL_PASSWORD", "").strip()
 
@@ -162,7 +183,8 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
     plain = (
         f"Hi {username},\n\n"
         f"Your {career_name} roadmap ({roadmap.get('level')}) is ready!\n"
-        f"Duration: {roadmap.get('duration')} | {roadmap.get('hours_per_day')} hrs/day\n\n"
+        f"Duration: {roadmap.get('duration')} | {(roadmap.get('pace') or 'Regular').title()} ({roadmap.get('hours_per_day')} hrs/day)\n"
+        f"Estimated finish: {roadmap['schedule_estimate']['finish_date_display']}\n\n"
         f"Topics covered:\n"
         f"{topic_lines}\n\n"
         f"The full PDF is attached.\n\n— PathForge AI"

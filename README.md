@@ -9,7 +9,7 @@ AI-Powered Personalized Career Roadmap Generator — built with Flask, Groq AI (
   - **Journey View (Default):** Vertical numbered level cards with gold dashed spine, SVG circular completion rings (% sub-topics done), clickable status chips, and "You are here" active level indicator.
   - **Map View:** Interactive canvas with gold spine, alternating sub-topics, and smooth cubic Bézier connector curves.
   - **Board View:** 3-column Kanban board (*Not Started*, *In Progress*, *Done*) displaying sub-topics with parent tags and time chips; responsive mobile stacking.
-  - **Timeline View:** Interactive weekly Gantt chart with study pace adjustment (1–4 hrs/day), robust duration parsing ("3 days", "2 weeks", "1 month", "2-3 weeks", "Ongoing"), and dynamic estimated finish date.
+  - **Timeline View:** Interactive weekly Gantt chart with Light, Regular, and Intensive pace choices (1–3 hrs/day). Topic estimates use a fixed 2 hrs/day baseline; completed and skipped topics are excluded from the remaining duration and estimated finish date. Missing or “Ongoing” topic times use a two-week estimate.
   - *All views share real-time state, localStorage preference, side drawer, progress bar, and confetti.*
 - 🤖 **AI-Generated Roadmaps** for any custom career (Groq AI with multi-model fallback: `openai/gpt-oss-20b` → `qwen/qwen3.8-27b`)
 - ⚡ **Smart DB Caching** — Custom AI roadmaps are cached permanently; future requests are instant and make zero API calls

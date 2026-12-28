@@ -382,7 +382,7 @@
     try {
       const res = await fetch('/chat/general', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: csrfHeaders({'Content-Type': 'application/json'}),
         body: JSON.stringify({message: text, history: chatHistory.slice(-10)})
       });
       const data = await res.json();

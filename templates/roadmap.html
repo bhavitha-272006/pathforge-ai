@@ -1514,8 +1514,9 @@
       <h1 id="roadmap-heading">{{ roadmap.career or roadmap.goal }}</h1>
       <div class="rm-meta-row">
         <span class="rm-chip rm-chip-badge badge-{{ roadmap.level | lower }}">{{ roadmap.level }}</span>
-        <span class="rm-chip"><i class="ti ti-clock"></i> {{ roadmap.duration }}</span>
-        <span class="rm-chip"><i class="ti ti-sun"></i> {{ roadmap.hours_per_day }} hrs/day</span>
+        <span class="rm-chip" id="roadmap-duration-chip"><i class="ti ti-clock"></i> {{ roadmap.duration }}</span>
+        <span class="rm-chip" id="roadmap-pace-chip"><i class="ti ti-sun"></i> {{ roadmap.pace | title }} · {{ roadmap.hours_per_day }} hrs/day</span>
+        <span class="rm-chip" id="roadmap-finish-chip"><i class="ti ti-calendar-event"></i> Finish: {{ roadmap.schedule_estimate.finish_date_display }}</span>
         {% if roadmap.source in ['ai', 'ai_cached'] %}
           <span class="rm-chip badge-ai">✦ AI Generated</span>
         {% else %}
@@ -1529,9 +1530,12 @@
       <button type="button" class="btn-ghost-sm" onclick="openPortfolioModal()">
         <i class="ti ti-briefcase"></i> My Projects
       </button>
-      <a href="{{ url_for('send_email', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
-        <i class="ti ti-mail"></i> Email PDF
-      </a>
+      <form action="{{ url_for('send_email', roadmap_id=roadmap_id) }}" method="POST" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn-ghost-sm">
+          <i class="ti ti-mail"></i> Email PDF
+        </button>
+      </form>
       <a href="{{ url_for('download_pdf', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
         <i class="ti ti-file-download"></i> Export PDF
       </a>
@@ -1706,8 +1710,31 @@
 
   // State
   let progressState = Object.assign({}, INITIAL_PROGRESS);
+  let ROADMAP_ESTIMATE = ROADMAP_DATA.schedule_estimate;
   let activeNodeId  = null;
   const nodeLookup  = {}; // nodeId -> {node, isMain, parentNode}
+
+  function updateRoadmapScheduleSummary() {
+    const durationChip = document.getElementById('roadmap-duration-chip');
+    const paceChip = document.getElementById('roadmap-pace-chip');
+    const finishChip = document.getElementById('roadmap-finish-chip');
+    if (durationChip) {
+      durationChip.innerHTML = '<i class="ti ti-clock"></i> ';
+      durationChip.appendChild(document.createTextNode(ROADMAP_ESTIMATE.duration));
+    }
+    if (paceChip) {
+      paceChip.innerHTML = '<i class="ti ti-sun"></i> ';
+      paceChip.appendChild(document.createTextNode(
+        `${ROADMAP_ESTIMATE.pace.charAt(0).toUpperCase()}${ROADMAP_ESTIMATE.pace.slice(1)} · ${ROADMAP_ESTIMATE.hours_per_day} hrs/day`
+      ));
+    }
+    if (finishChip) {
+      finishChip.innerHTML = '<i class="ti ti-calendar-event"></i> ';
+      finishChip.appendChild(document.createTextNode(
+        `Finish: ${ROADMAP_ESTIMATE.finish_date_display}`
+      ));
+    }
+  }
 
   // Index all nodes
   (ROADMAP_DATA.nodes || []).forEach(mainNode => {
@@ -1963,7 +1990,7 @@
     try {
       const res = await fetch(`/api/roadmap/${ROADMAP_ID}/progress`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           node_id: activeNodeId,
           status: newStatus
@@ -1977,6 +2004,11 @@
 
       // Update local state
       progressState[activeNodeId] = newStatus;
+      ROADMAP_ESTIMATE = data.estimate;
+      ROADMAP_DATA.duration = data.duration;
+      ROADMAP_DATA.hours_per_day = data.hours_per_day;
+      ROADMAP_DATA.pace = data.pace;
+      updateRoadmapScheduleSummary();
 
       // Update Node element on canvas if in map view
       const nodeBtn = document.getElementById('node-btn-' + activeNodeId);
@@ -2180,7 +2212,7 @@
         if (newGithubUrl !== undefined) payload.github_url = newGithubUrl;
         try {
           const r = await fetch('/api/roadmap/' + ROADMAP_ID + '/projects/' + encodeURIComponent(nodeId), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            method: 'POST', headers: csrfHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload)
           });
           const d = await r.json();
           if (!d.success) { alert(d.error || 'Failed to save project.'); return null; }
@@ -2692,33 +2724,31 @@
     container.appendChild(boardWrapper);
   }
 
-  // ── Duration Parser for Timeline (Robust & resilient) ──
-  function parseDurationDays(timeStr) {
-    if (!timeStr || typeof timeStr !== 'string') return 14;
-    const s = timeStr.trim().toLowerCase();
-    if (s.includes('ongoing')) return 14;
+  let timelineDailyHours = ROADMAP_ESTIMATE.hours_per_day;
 
-    // Check for ranges like "2-3", "2 - 3" or single numbers like "2"
-    const rangeMatch = s.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/);
-    let num = 14;
-    if (rangeMatch) {
-      num = (parseFloat(rangeMatch[1]) + parseFloat(rangeMatch[2])) / 2;
-    } else {
-      const singleMatch = s.match(/(\d+(?:\.\d+)?)/);
-      if (singleMatch) num = parseFloat(singleMatch[1]);
+  async function setTimelinePace(pace) {
+    try {
+      const response = await fetch(`/api/roadmap/${ROADMAP_ID}/pace`, {
+        method: 'POST',
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ pace })
+      });
+      const data = await response.json();
+      if (!data.success) {
+        alert(data.error || 'Failed to update study pace.');
+        return;
+      }
+
+      timelineDailyHours = data.hours_per_day;
+      ROADMAP_ESTIMATE = data.estimate;
+      ROADMAP_DATA.duration = data.duration;
+      ROADMAP_DATA.hours_per_day = data.hours_per_day;
+      ROADMAP_DATA.pace = data.pace;
+      updateRoadmapScheduleSummary();
+      renderTimelineView();
+    } catch (error) {
+      alert('Failed to update study pace. Please try again.');
     }
-
-    if (s.includes('day'))   return Math.max(1, Math.round(num));
-    if (s.includes('week'))  return Math.max(1, Math.round(num * 7));
-    if (s.includes('month')) return Math.max(1, Math.round(num * 30));
-    return 14; // Default to 2 weeks for unknown text
-  }
-
-  let timelineDailyHours = ROADMAP_DATA.hours_per_day || 2;
-
-  function setTimelineDailyHours(hrs) {
-    timelineDailyHours = hrs;
-    renderTimelineView();
   }
 
   // ── Timeline View (Gantt Chart) Renderer ──
@@ -2730,55 +2760,31 @@
     const timelineWrapper = document.createElement('div');
     timelineWrapper.className = 'timeline-container';
 
-    const baseHours = ROADMAP_DATA.hours_per_day || 2;
-    // Scale factor: if base is 2h and user studies 4h, days needed are halved
-    const scaleFactor = baseHours / timelineDailyHours;
-
     const mainNodes = ROADMAP_DATA.nodes || [];
+    const topicEstimates = Object.fromEntries(
+      (ROADMAP_ESTIMATE.topics || []).map(topic => [topic.node_id, topic])
+    );
 
-    // Calculate duration and completion for each main topic
     let totalScaledDays = 0;
-    let totalRemainingDays = 0;
-
     const rowsData = mainNodes.map(node => {
-      const baseDays = parseDurationDays(node.time);
-      const scaledDays = Math.max(2, Math.round(baseDays * scaleFactor));
-
-      const subs = node.subs || [];
-      const notSkipped = subs.filter(s => (progressState[s.id] || 'not_started') !== 'skipped');
-      const doneCount  = notSkipped.filter(s => progressState[s.id] === 'done').length;
-      let pct = 0;
-      if (subs.length > 0) {
-        pct = notSkipped.length ? Math.round((doneCount / notSkipped.length) * 100) : 100;
-      } else {
-        pct = (progressState[node.id] === 'done') ? 100 : 0;
-      }
-
-      const remainingRatio = Math.max(0, 1 - (pct / 100));
-      const remainingDays = scaledDays * remainingRatio;
-
+      const topic = topicEstimates[node.id] || { total_hours: 0, remaining_hours: 0 };
+      const totalHours = Number(topic.total_hours) || 0;
+      const remainingHours = Number(topic.remaining_hours) || 0;
+      const scaledDays = totalHours / timelineDailyHours;
+      const pct = totalHours
+        ? Math.round((1 - remainingHours / totalHours) * 100)
+        : 100;
       totalScaledDays += scaledDays;
-      totalRemainingDays += remainingDays;
 
       return {
         node,
-        baseDays,
+        totalHours,
         scaledDays,
         pct,
-        remainingDays
       };
     });
 
-    // Ensure non-zero total span
-    totalScaledDays = Math.max(totalScaledDays, 14);
-
-    // Calculate Estimated Finish Date
-    const remainingWeeks = Math.max(1, Math.ceil(totalRemainingDays / 7));
-    const finishDate = new Date();
-    finishDate.setDate(finishDate.getDate() + Math.round(totalRemainingDays));
-    const finishDateStr = finishDate.toLocaleDateString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric'
-    });
+    totalScaledDays = Math.max(totalScaledDays, 1);
 
     // Top Controls Card
     const controlsCard = document.createElement('div');
@@ -2794,7 +2800,9 @@
 
     const statDate = document.createElement('span');
     statDate.className = 'timeline-finish-date';
-    statDate.textContent = `${finishDateStr} (about ${remainingWeeks} weeks in total)`;
+    statDate.textContent = ROADMAP_ESTIMATE.duration === 'Complete'
+      ? `Complete · ${ROADMAP_ESTIMATE.finish_date_display}`
+      : `${ROADMAP_ESTIMATE.finish_date_display} (${ROADMAP_ESTIMATE.duration} · ${ROADMAP_ESTIMATE.remaining_hours} hours remaining)`;
     statBox.appendChild(statDate);
     controlsCard.appendChild(statBox);
 
@@ -2809,12 +2817,16 @@
 
     const hoursBtns = document.createElement('div');
     hoursBtns.className = 'timeline-hours-btns';
-    [1, 2, 3, 4].forEach(h => {
+    [
+      { pace: 'light', label: 'Light · 1h/day' },
+      { pace: 'regular', label: 'Regular · 2h/day' },
+      { pace: 'intensive', label: 'Intensive · 3h/day' }
+    ].forEach(option => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'hour-opt-btn' + (timelineDailyHours === h ? ' active' : '');
-      btn.textContent = `${h}h / day`;
-      btn.onclick = () => setTimelineDailyHours(h);
+      btn.className = 'hour-opt-btn' + (ROADMAP_ESTIMATE.pace === option.pace ? ' active' : '');
+      btn.textContent = option.label;
+      btn.onclick = () => setTimelinePace(option.pace);
       hoursBtns.appendChild(btn);
     });
     hoursGroup.appendChild(hoursBtns);
@@ -2830,7 +2842,7 @@
     table.className = 'timeline-gantt-table';
 
     // Weeks axis columns
-    const totalWeeks = Math.max(4, Math.ceil(totalScaledDays / 7));
+    const totalWeeks = Math.max(1, Math.ceil(totalScaledDays / 7));
     const axisHeader = document.createElement('div');
     axisHeader.className = 'timeline-axis-header';
     for (let w = 1; w <= totalWeeks; w++) {
@@ -2869,7 +2881,7 @@
       barBtn.className = 'timeline-bar-btn';
       barBtn.style.left = leftPct + '%';
       barBtn.style.width = widthPct + '%';
-      barBtn.title = `${row.node.t || ''}: ${row.pct}% complete (${row.scaledDays} days)`;
+      barBtn.title = `${row.node.t || ''}: ${row.pct}% complete (${row.scaledDays.toFixed(1)} days at this pace)`;
 
       // Fill inner element for % complete
       const fill = document.createElement('div');
@@ -2970,7 +2982,7 @@
     try {
       const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({})
       });
       const data = await response.json();
@@ -2992,7 +3004,7 @@
     try {
       const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan/approve`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ schedule: pendingStudySchedule })
       });
       const data = await response.json();

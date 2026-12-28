@@ -210,10 +210,16 @@ def validate_and_repair_ai_roadmap(raw: dict, goal: str, level: str,
         raise ValueError("AI response has no 'nodes' array.")
 
     # Cap at ~40 nodes total
-    total = sum(1 + len(n.get("subs", [])) for n in nodes)
+    def node_count(node):
+        if not isinstance(node, dict):
+            return 0
+        subs = node.get("subs", [])
+        return 1 + (len(subs) if isinstance(subs, list) else 0)
+
+    total = sum(node_count(node) for node in nodes)
     while total > 40 and nodes:
         nodes.pop()
-        total = sum(1 + len(n.get("subs", [])) for n in nodes)
+        total = sum(node_count(node) for node in nodes)
 
     # Enforce 6-8 main topics
     nodes = nodes[:8]
@@ -292,8 +298,8 @@ def validate_and_repair_ai_roadmap(raw: dict, goal: str, level: str,
     return {
         "career":        str(raw.get("career", raw.get("goal", goal))).strip() or goal,
         "level":         str(raw.get("level", level)).strip() or level,
-        "duration":      str(raw.get("duration", duration)).strip() or duration,
-        "hours_per_day": int(raw.get("hours_per_day", hours)),
+        "duration":      str(duration).strip(),
+        "hours_per_day": int(hours),
         "source":        "ai",
         "nodes":         cleaned_nodes,
         # Legacy alias

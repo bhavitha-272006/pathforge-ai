@@ -123,6 +123,30 @@
     color: white;
   }
 
+  .btn-quiz {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #7F77DD;
+    border-radius: 10px;
+    background: transparent;
+    color: #3C3489;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .quiz-question {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+  }
+
+  .quiz-question label {
+    display: block;
+    margin: 0.45rem 0;
+    font-weight: 400;
+  }
+
   /* ── Level cards ── */
   .level-cards {
     display: grid;
@@ -267,6 +291,7 @@
 
   <div class="gen-card">
     <form action="/generate" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
       <!-- Career Goal -->
       <div class="form-group">
@@ -304,6 +329,12 @@
           <span class="chip" data-val="Embedded Systems Engineer">Embedded</span>
           <span class="chip" data-val="QA/Testing Engineer">QA Testing</span>
         </div>
+        <button type="button" class="btn-quiz" id="quiz-start">Take the 6-question skill quiz</button>
+        <div id="quiz-message" role="status" aria-live="polite"></div>
+        <div id="quiz-container" hidden>
+          <div id="quiz-questions"></div>
+          <button type="button" class="btn-quiz" id="quiz-submit" hidden>Score my answers</button>
+        </div>
       </div>
 
       <!-- Level selection -->
@@ -339,34 +370,13 @@
         </div>
       </div>
 
-      <!-- Duration -->
       <div class="form-group">
-        <label>Duration</label>
-        <div class="slider-row">
-          <input
-            type="range"
-            name="duration"
-            id="duration-slider"
-            min="1" max="12" step="1" value="{{ prefill.get('duration', 3) }}"
-            oninput="document.getElementById('dur-val').textContent = this.value + ' month' + (this.value > 1 ? 's' : '')"
-          />
-          <span class="slider-val" id="dur-val">{{ prefill.get('duration', 3) }} months</span>
-        </div>
-      </div>
-
-      <!-- Daily hours -->
-      <div class="form-group">
-        <label>Daily study hours</label>
-        <div class="slider-row">
-          <input
-            type="range"
-            name="hours_per_day"
-            id="hours-slider"
-            min="1" max="8" step="1" value="{{ prefill.get('hours_per_day', 2) }}"
-            oninput="document.getElementById('hours-val').textContent = this.value + ' hr' + (this.value > 1 ? 's' : '') + ' / day'"
-          />
-          <span class="slider-val" id="hours-val">{{ prefill.get('hours_per_day', 2) }} hrs / day</span>
-        </div>
+        <label for="pace">Study pace</label>
+        <select class="form-control" id="pace" name="pace">
+          <option value="light" {% if prefill.get('pace') == 'light' %}selected{% endif %}>Light — 1 hour/day</option>
+          <option value="regular" {% if prefill.get('pace', 'regular') == 'regular' %}selected{% endif %}>Regular — 2 hours/day</option>
+          <option value="intensive" {% if prefill.get('pace') == 'intensive' %}selected{% endif %}>Intensive — 3 hours/day</option>
+        </select>
       </div>
 
       <button type="submit" class="btn-generate">
@@ -392,20 +402,161 @@
       document.getElementById('goal').value = chip.dataset.val;
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
+      handleCareerGoalChange();
     });
   });
 
   // ── Clear chip highlight on manual type ──
   document.getElementById('goal').addEventListener('input', () => {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    handleCareerGoalChange();
   });
 
   // ── Level card visual toggle ──
+  let manualLevel = document.querySelector('input[name="level"]:checked').value;
+  let quizState = null;
+  let quizSuggestionApplied = false;
+
   function selectLevel(level) {
     ['beginner', 'intermediate', 'advanced'].forEach(l => {
       document.getElementById('card-' + l).classList.remove('selected');
     });
     document.getElementById('card-' + level).classList.add('selected');
+    manualLevel = level;
   }
+
+  function applyQuizLevel(level) {
+    ['beginner', 'intermediate', 'advanced'].forEach(l => {
+      document.getElementById('card-' + l).classList.remove('selected');
+    });
+    document.getElementById('card-' + level).classList.add('selected');
+    document.querySelector(`input[name="level"][value="${level}"]`).checked = true;
+    quizSuggestionApplied = true;
+  }
+
+  function clearSkillQuiz(message = 'Career goal changed. Quiz cleared; choose a level or take the quiz again.') {
+    if (quizSuggestionApplied) {
+      document.querySelector(`input[name="level"][value="${manualLevel}"]`).checked = true;
+      ['beginner', 'intermediate', 'advanced'].forEach(l => {
+        document.getElementById('card-' + l).classList.toggle('selected', l === manualLevel);
+      });
+    }
+    quizState = null;
+    quizSuggestionApplied = false;
+    document.getElementById('quiz-container').hidden = true;
+    document.getElementById('quiz-questions').replaceChildren();
+    document.getElementById('quiz-submit').hidden = true;
+    document.getElementById('quiz-message').textContent = message;
+  }
+
+  function handleCareerGoalChange() {
+    if (quizState && document.getElementById('goal').value.trim() !== quizState.goal) {
+      clearSkillQuiz();
+    }
+  }
+
+  function showQuizQuestions(questions) {
+    const root = document.getElementById('quiz-questions');
+    root.replaceChildren();
+    questions.forEach((question, index) => {
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'quiz-question';
+      const legend = document.createElement('legend');
+      legend.textContent = `${index + 1}. (${question.level}) ${question.question}`;
+      fieldset.appendChild(legend);
+
+      question.choices.forEach((choice, choiceIndex) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `answer-${question.id}`;
+        input.value = String(choiceIndex);
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(` ${choice}`));
+        fieldset.appendChild(label);
+      });
+      root.appendChild(fieldset);
+    });
+    document.getElementById('quiz-container').hidden = false;
+    document.getElementById('quiz-submit').hidden = false;
+  }
+
+  async function startSkillQuiz() {
+    const goal = document.getElementById('goal').value.trim();
+    if (!goal) {
+      document.getElementById('quiz-message').textContent = 'Enter a career goal first.';
+      return;
+    }
+    clearSkillQuiz('');
+    quizState = { goal, attemptId: null, questions: null };
+    const button = document.getElementById('quiz-start');
+    button.disabled = true;
+    document.getElementById('quiz-message').textContent = 'Generating questions...';
+    try {
+      const response = await fetch('/api/skill-quiz', {
+        method: 'POST',
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ goal })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Quiz unavailable. Choose your level manually.');
+      }
+      if (!quizState || document.getElementById('goal').value.trim() !== goal) return;
+      quizState.attemptId = data.attempt_id;
+      quizState.questions = data.questions;
+      showQuizQuestions(data.questions);
+      document.getElementById('quiz-message').textContent = 'Answer all six questions to get a suggested level.';
+    } catch (error) {
+      quizState = null;
+      document.getElementById('quiz-message').textContent =
+        `${error.message} Your manual level choice is still available.`;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function submitSkillQuiz() {
+    if (!quizState || !quizState.attemptId) return;
+    const answers = {};
+    for (const question of quizState.questions) {
+      const selected = document.querySelector(`input[name="answer-${question.id}"]:checked`);
+      if (!selected) {
+        document.getElementById('quiz-message').textContent = 'Answer all six questions first.';
+        return;
+      }
+      answers[question.id] = Number(selected.value);
+    }
+
+    const button = document.getElementById('quiz-submit');
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/skill-quiz/${quizState.attemptId}/submit`, {
+        method: 'POST',
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ answers })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Could not score the quiz.');
+      }
+      applyQuizLevel(data.suggested_level);
+      quizState.attemptId = null;
+      const scores = data.scores;
+      document.getElementById('quiz-message').textContent =
+        `Score: Beginner ${scores.beginner}/2, Intermediate ${scores.intermediate}/2, ` +
+        `Advanced ${scores.advanced}/2. Suggested level: ${data.suggested_level}. ` +
+        'You can override this suggestion below.';
+      button.hidden = true;
+    } catch (error) {
+      document.getElementById('quiz-message').textContent =
+        `${error.message} You can still choose your level manually.`;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', startSkillQuiz);
+  document.getElementById('quiz-submit').addEventListener('click', submitSkillQuiz);
 </script>
 {% endblock %}

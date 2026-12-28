@@ -116,14 +116,12 @@ def _find_manual_key(goal: str):
     return best
 
 
-def _load_manual(key: str, level: str, duration: int, hours: int) -> dict:
+def _load_manual(key: str, level: str) -> dict:
     """Load a curated roadmap and convert to new nodes format."""
     level_key = _normalize(level)
     if level_key not in ("beginner", "intermediate", "advanced"):
         level_key = "beginner"
     roadmap = dict(ROADMAP_REGISTRY[key][level_key])
-    roadmap["duration"]      = f"{duration} months"
-    roadmap["hours_per_day"] = hours
     roadmap["source"]        = "curated"
     # Convert to new format
     return skills_to_nodes(roadmap)
@@ -132,7 +130,7 @@ def _load_manual(key: str, level: str, duration: int, hours: int) -> dict:
 # ─────────────────────────────────────────────
 #  CACHE — read & write  (uses Flask app context)
 # ─────────────────────────────────────────────
-def _get_from_cache(goal: str, level: str, duration: int, hours: int):
+def _get_from_cache(goal: str, level: str):
     """
     Look up the DB cache. Returns a roadmap dict (nodes format) if found, else None.
     Also updates hit_count and last_used_at.
@@ -143,9 +141,6 @@ def _get_from_cache(goal: str, level: str, duration: int, hours: int):
         cached = CachedRoadmap.query.filter_by(cache_key=key).first()
         if cached:
             roadmap = json.loads(cached.roadmap_json)
-            # Patch with user's chosen duration & hours
-            roadmap["duration"]      = f"{duration} months"
-            roadmap["hours_per_day"] = hours
             roadmap["source"]        = "ai_cached"
             # Update stats
             cached.hit_count   += 1
@@ -209,8 +204,6 @@ The JSON structure must be EXACTLY:
 {
   "career": "Career Goal Name",
   "level": "Beginner",
-  "duration": "3 months",
-  "hours_per_day": 2,
   "source": "ai",
   "nodes": [
     {
@@ -235,6 +228,8 @@ The JSON structure must be EXACTLY:
 Rules:
 - Include 6 to 8 main topics (nodes).
 - Each main topic: 2 to 4 sub-topics.
+- Estimate each topic's time from its content assuming a learner studies 2 hours per day.
+- Topic time estimates are workload estimates at that fixed baseline; do not generate an overall roadmap duration or daily pace.
 - All IDs must be unique short strings (e.g. "py", "py1", "py-oop").
 - Resources: ONLY real, free, publicly accessible URLs starting with https://.
   Prefer official docs, Kaggle Learn, Khan Academy, freeCodeCamp, YouTube.
@@ -246,7 +241,7 @@ Rules:
 # ─────────────────────────────────────────────
 #  GROQ AI GENERATOR
 # ─────────────────────────────────────────────
-def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dict:
+def _generate_with_groq(goal: str, level: str) -> dict:
     """Call Groq API, validate and repair the result. Retries once on bad JSON."""
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
@@ -262,9 +257,9 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
     user_msg = (
         f"Generate a career roadmap for:\n"
         f"Career Goal: {goal}\n"
-        f"Level: {level}\n"
-        f"Duration: {duration} months\n"
-        f"Daily Study Hours: {hours} hours per day\n\n"
+        f"Level: {level}\n\n"
+        f"Estimate each topic's time from its content assuming 2 hours of study per day. "
+        f"Do not set an overall roadmap duration or user pace.\n\n"
         f"Return ONLY the JSON object. No other text."
     )
 
@@ -296,8 +291,10 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
                 cleaned = _clean_json(raw)
                 parsed  = json.loads(cleaned)
                 validated = validate_and_repair_ai_roadmap(
-                    parsed, goal, level, f"{duration} months", hours
+                    parsed, goal, level, "", 2
                 )
+                validated.pop("duration", None)
+                validated.pop("hours_per_day", None)
                 return validated
 
             except json.JSONDecodeError as e:
@@ -330,7 +327,7 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
 # ─────────────────────────────────────────────
 #  PUBLIC API — called from app.py
 # ─────────────────────────────────────────────
-def get_roadmap(goal: str, level: str, duration: int, hours: int) -> dict:
+def get_roadmap(goal: str, level: str) -> dict:
     """
     Priority order:
       1. Curated manual roadmaps  (instant, offline, nodes format)
@@ -345,17 +342,17 @@ def get_roadmap(goal: str, level: str, duration: int, hours: int) -> dict:
     key = _find_manual_key(goal)
     if key:
         print(f"[Planner] CURATED match: '{key}' for '{goal}'")
-        return _load_manual(key, level, duration, hours)
+        return _load_manual(key, level)
 
     # ── 2. Cache hit ──
-    cached = _get_from_cache(goal, level, duration, hours)
+    cached = _get_from_cache(goal, level)
     if cached:
         return cached
 
     # ── 3. Groq AI call ──
     print(f"[Planner] CACHE MISS → calling Groq AI for '{goal}' ({level})")
     try:
-        roadmap = _generate_with_groq(goal, level, duration, hours)
+        roadmap = _generate_with_groq(goal, level)
         _save_to_cache(goal, level, roadmap)
         return roadmap
     except Exception as e:
@@ -364,8 +361,6 @@ def get_roadmap(goal: str, level: str, duration: int, hours: int) -> dict:
             "career":        goal,
             "goal":          goal,
             "level":         level,
-            "duration":      f"{duration} months",
-            "hours_per_day": hours,
             "source":        "ai_error",
             "error":         str(e),
             "nodes":         [],

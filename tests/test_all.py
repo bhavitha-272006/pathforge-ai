@@ -13,12 +13,13 @@ Covers:
 import json
 import pytest
 from app import app, db
-from models import User, RoadmapHistory, NodeProgress, Progress, CachedRoadmap, StudySchedule
+from models import User, RoadmapHistory, NodeProgress, Progress, CachedRoadmap, StudySchedule, SkillQuizAttempt
 from converters import validate_and_repair_ai_roadmap, skills_to_nodes
 from planner import _find_manual_key, get_roadmap
 from roadmaps import FRONTEND
 from ai_generator import generate_pdf_bytes, generate_pdf
 from mailer import send_roadmap_email, _build_html_body
+from roadmap_schedule import apply_schedule_estimate, calculate_roadmap_schedule
 from werkzeug.security import generate_password_hash
 
 
@@ -75,8 +76,8 @@ def test_validator_valid_schema():
     raw = {
         "career": "Robotics Engineer",
         "level": "Beginner",
-        "duration": "3 months",
-        "hours_per_day": 2,
+        "duration": "never",
+        "hours_per_day": 8,
         "nodes": [
             {
                 "id": "rob-1",
@@ -92,6 +93,8 @@ def test_validator_valid_schema():
     }
     validated = validate_and_repair_ai_roadmap(raw, "Robotics Engineer", "Beginner", "3 months", 2)
     assert validated["career"] == "Robotics Engineer"
+    assert validated["duration"] == "3 months"
+    assert validated["hours_per_day"] == 2
     assert len(validated["nodes"]) == 1
     assert validated["nodes"][0]["res"][0][1] == "https://docs.ros.org"
 
@@ -129,6 +132,24 @@ def test_validator_rejects_empty_or_non_dict():
         validate_and_repair_ai_roadmap({"nodes": []}, "Goal", "Beginner", "3 months", 2)
 
 
+def test_validator_skips_malformed_node_entries():
+    validated = validate_and_repair_ai_roadmap(
+        {
+            "nodes": [
+                "malformed node",
+                {"id": "valid", "t": "Valid topic", "subs": "malformed"},
+            ]
+        },
+        "Goal",
+        "Beginner",
+        "3 months",
+        2,
+    )
+    assert len(validated["nodes"]) == 1
+    assert validated["nodes"][0]["id"] == "valid"
+    assert validated["nodes"][0]["subs"] == []
+
+
 # ── 2. PLANNER ROUTING TESTS ──────────────────────────────────────────────────
 
 def test_planner_curated_matching():
@@ -145,10 +166,143 @@ def test_planner_curated_matching():
 
 
 def test_planner_loads_curated_without_ai():
-    rm = get_roadmap("Backend Developer", "intermediate", 4, 3)
+    rm = get_roadmap("Backend Developer", "intermediate")
     assert rm["source"] == "curated"
     assert len(rm["nodes"]) > 0
     assert "career" in rm
+
+
+def test_generate_form_uses_named_pace_without_duration_or_hours_sliders(client, users):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    response = client.get("/generate")
+    assert response.status_code == 200
+    assert b'name="pace"' in response.data
+    assert b'value="regular" selected' in response.data
+    assert b'duration-slider' not in response.data
+    assert b'hours-slider' not in response.data
+
+
+def test_fixed_topic_estimate_doubles_on_light_and_persists_pace(client, users):
+    from datetime import date
+
+    roadmap = {
+        "career": "Pace Calculation Regression",
+        "level": "Beginner",
+        "source": "curated",
+        "nodes": [{
+            "id": "pace-topic",
+            "t": "Fixed workload",
+            "time": "4 weeks",
+            "subs": [],
+        }],
+    }
+    regular = calculate_roadmap_schedule(roadmap, {}, 2, today=date(2026, 1, 1))
+    light = calculate_roadmap_schedule(roadmap, {}, 1, today=date(2026, 1, 1))
+    assert regular["remaining_hours"] == light["remaining_hours"] == 56
+    assert light["duration_days"] == 2 * regular["duration_days"]
+    assert light["duration_weeks"] == 2 * regular["duration_weeks"]
+    assert apply_schedule_estimate(roadmap, {}, 1)["duration"] == "8 weeks"
+
+    with app.app_context():
+        entry = RoadmapHistory(
+            user_id=users["alice_id"],
+            goal="Pace Calculation Regression",
+            level="Beginner",
+            duration=regular["duration"],
+            hours_per_day=2,
+            source="curated",
+            roadmap_json=json.dumps({**roadmap, "duration": regular["duration"], "hours_per_day": 2}),
+            status="active",
+        )
+        db.session.add(entry)
+        db.session.commit()
+        roadmap_id = entry.id
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    light_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "light"}
+    )
+    assert light_response.status_code == 200
+    light_data = light_response.get_json()
+    assert light_data["estimate"]["duration"] == "8 weeks"
+    assert light_data["estimate"]["remaining_hours"] == 56
+
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, roadmap_id)
+        assert entry.hours_per_day == 1
+        assert entry.duration == "8 weeks"
+        saved = json.loads(entry.roadmap_json)
+        assert saved["hours_per_day"] == 1
+        assert saved["nodes"][0]["time"] == "4 weeks"
+        from study_coach import build_study_context
+        assert build_study_context(entry, users["alice_id"])["hours_per_day"] == 1
+
+    invalid_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "extreme"}
+    )
+    assert invalid_response.status_code == 400
+
+    regular_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "regular"}
+    )
+    assert regular_response.status_code == 200
+    regular_data = regular_response.get_json()
+    assert regular_data["estimate"]["duration"] == "4 weeks"
+    assert regular_data["estimate"]["remaining_hours"] == 56
+
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, roadmap_id)
+        db.session.delete(entry)
+        db.session.commit()
+
+
+def test_email_summary_uses_shared_schedule_estimate():
+    from datetime import date
+
+    estimate = apply_schedule_estimate(
+        {
+            "career": "Email Estimate",
+            "level": "Beginner",
+            "nodes": [{"id": "topic", "t": "Topic", "time": "4 weeks", "subs": []}],
+        },
+        {},
+        1,
+        today=date(2026, 1, 1),
+    )
+    body = _build_html_body(estimate, "Alice")
+    assert "8 weeks" in body
+    assert "Light" in body
+    assert "Finish: Feb 26, 2026" in body
+
+
+def test_topic_estimates_exclude_done_and_skipped_and_default_unknown_times():
+    from datetime import date
+
+    roadmap = {
+        "nodes": [
+            {
+                "id": "module",
+                "t": "Module",
+                "time": "4 weeks",
+                "subs": [
+                    {"id": "done-sub", "t": "Done", "time": "1 week"},
+                    {"id": "skip-sub", "t": "Skipped", "time": "3 weeks"},
+                ],
+            },
+            {"id": "unknown", "t": "Unknown", "time": ""},
+            {"id": "ongoing", "t": "Ongoing", "time": "Ongoing"},
+        ],
+    }
+    estimate = calculate_roadmap_schedule(
+        roadmap,
+        {"done-sub": "done", "skip-sub": "skipped"},
+        2,
+        today=date(2026, 1, 1),
+    )
+    assert estimate["topics"][0]["total_hours"] == 56
+    assert estimate["topics"][0]["remaining_hours"] == 0
+    assert estimate["topics"][1]["remaining_hours"] == 28
+    assert estimate["topics"][2]["remaining_hours"] == 28
 
 
 # ── 3. AUTH & SECURITY TESTS ──────────────────────────────────────────────────
@@ -165,7 +319,7 @@ def test_auth_login_logout(client, users):
     assert b"Welcome back, alice!" in res.data or b"Dashboard" in res.data
 
     # Logout
-    res = client.get("/logout", follow_redirects=True)
+    res = client.post("/logout", follow_redirects=True)
     assert res.status_code == 200
     assert b"logged out" in res.data
 
@@ -175,6 +329,47 @@ def test_open_redirect_protection(client):
     # Attempt redirect to external site
     res = client.get("/login?next=https://malicious.com")
     assert "https://malicious.com" not in res.headers.get("Location", "")
+
+
+def test_csrf_rejects_missing_token_and_accepts_form_and_fetch_tokens(client, users, alice_roadmap, monkeypatch):
+    import re
+
+    monkeypatch.setitem(app.config, "WTF_CSRF_ENABLED", True)
+
+    login_page = client.get("/login")
+    token_match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', login_page.data)
+    assert token_match
+    form_token = token_match.group(1).decode()
+
+    credentials = {"email": "alice@test.com", "password": "Secret123!"}
+    rejected = client.post("/login", data=credentials)
+    assert rejected.status_code == 400
+
+    accepted = client.post("/login", data={**credentials, "csrf_token": form_token})
+    assert accepted.status_code == 302
+
+    roadmap_page = client.get(f"/roadmap/{alice_roadmap}")
+    api_token_match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', roadmap_page.data)
+    assert api_token_match
+    api_token = api_token_match.group(1).decode()
+
+    rejected_api = client.post("/save_progress", json={
+        "skill_name": "csrf-protected-skill",
+        "roadmap_id": alice_roadmap,
+        "completed": True,
+    })
+    assert rejected_api.status_code == 400
+
+    accepted_api = client.post(
+        "/save_progress",
+        json={
+            "skill_name": "csrf-protected-skill",
+            "roadmap_id": alice_roadmap,
+            "completed": True,
+        },
+        headers={"X-CSRFToken": api_token},
+    )
+    assert accepted_api.status_code == 200
 
 
 # ── 4. OWNERSHIP & IDOR TESTS ─────────────────────────────────────────────────
@@ -192,7 +387,7 @@ def test_idor_protection_view_roadmap(client, alice_roadmap):
     assert res.status_code == 404
 
     # Bob tries to send Alice's email
-    res = client.get(f"/send_email/{alice_roadmap}")
+    res = client.post(f"/send_email/{alice_roadmap}")
     assert res.status_code == 404
 
     # Bob tries to access Alice's API roadmap
@@ -201,6 +396,10 @@ def test_idor_protection_view_roadmap(client, alice_roadmap):
 
     # Bob tries to update Alice's progress
     res = client.post(f"/api/roadmap/{alice_roadmap}/progress", json={"node_id": "fe-b-0", "status": "done"})
+    assert res.status_code == 404
+
+    # Bob tries to change Alice's saved pace
+    res = client.post(f"/api/roadmap/{alice_roadmap}/pace", json={"pace": "light"})
     assert res.status_code == 404
 
     # Bob tries to delete Alice's roadmap
@@ -493,6 +692,136 @@ def test_protected_pages_redirect_to_login(client):
         assert "/login" in r.headers.get("Location", ""), f"{path} redirected to unexpected loc"
 
 
+def test_database_url_env_whitespace_is_stripped(monkeypatch):
+    from app import _database_url_from_env
+
+    monkeypatch.setenv("DATABASE_URL", " \t\r\npostgres://localhost/path \n ")
+
+    assert _database_url_from_env() == "postgres://localhost/path"
+
+
+def _sample_skill_quiz():
+    return {
+        "questions": [
+            {
+                "level": level,
+                "question": f"Question {index + 1} about the career?",
+                "choices": [f"Choice {choice} for question {index + 1}" for choice in range(4)],
+                "answer_index": index % 4,
+            }
+            for index, level in enumerate(
+                ["beginner", "beginner", "intermediate", "intermediate", "advanced", "advanced"]
+            )
+        ]
+    }
+
+
+def test_skill_quiz_parses_and_validates_four_choice_json(monkeypatch):
+    from types import SimpleNamespace
+    from skill_quiz import MAX_TOKENS, SkillQuizError, generate_quiz, parse_quiz_response, public_questions
+
+    raw_quiz = _sample_skill_quiz()
+    parsed = parse_quiz_response(f"```json\n{json.dumps(raw_quiz)}\n```")
+    assert len(parsed) == 6
+    assert [question["level"] for question in parsed] == [
+        "beginner", "beginner", "intermediate", "intermediate", "advanced", "advanced"
+    ]
+    assert all(len(question["choices"]) == 4 for question in parsed)
+    assert all("answer_index" not in question for question in public_questions(parsed))
+
+    invalid = _sample_skill_quiz()
+    invalid["questions"][0]["choices"].pop()
+    with pytest.raises(SkillQuizError):
+        parse_quiz_response(json.dumps(invalid))
+    with pytest.raises(SkillQuizError):
+        parse_quiz_response("```json\nnot valid JSON\n```")
+
+    request_options = {}
+    response = SimpleNamespace(choices=[SimpleNamespace(
+        finish_reason="stop",
+        message=SimpleNamespace(content=json.dumps(raw_quiz)),
+    )])
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=lambda **kwargs: (request_options.update(kwargs), response)[1])
+    ))
+    generated = generate_quiz("Python developer", client=fake_client)
+    assert len(generated) == 6
+    assert request_options["response_format"] == {"type": "json_object"}
+    assert request_options["max_tokens"] >= MAX_TOKENS
+
+
+def test_skill_quiz_level_suggestion_rules():
+    from skill_quiz import score_quiz, validate_quiz
+
+    questions = validate_quiz(_sample_skill_quiz())
+    perfect = {question["id"]: question["answer_index"] for question in questions}
+    scores, level = score_quiz(questions, {**perfect, "q1": (perfect["q1"] + 1) % 4})
+    assert scores["beginner"] == 1
+    assert level == "beginner"
+
+    scores, level = score_quiz(questions, {**perfect, "q3": (perfect["q3"] + 1) % 4})
+    assert scores["intermediate"] == 1
+    assert level == "intermediate"
+
+    scores, level = score_quiz(questions, perfect)
+    assert scores == {"beginner": 2, "intermediate": 2, "advanced": 2}
+    assert level == "advanced"
+
+    advanced_zero = {**perfect, "q5": (perfect["q5"] + 1) % 4, "q6": (perfect["q6"] + 1) % 4}
+    _, level = score_quiz(questions, advanced_zero)
+    assert level == "intermediate"
+
+
+def test_skill_quiz_attempt_hides_answers_and_scores_server_side(client, users, monkeypatch):
+    import skill_quiz
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    monkeypatch.setattr(skill_quiz, "generate_quiz", lambda goal: skill_quiz.validate_quiz(_sample_skill_quiz()))
+    created = client.post("/api/skill-quiz", json={"goal": "Python developer"})
+    assert created.status_code == 201
+    data = created.get_json()
+    assert len(data["questions"]) == 6
+    assert "answer_index" not in json.dumps(data["questions"])
+
+    with app.app_context():
+        attempt = db.session.get(SkillQuizAttempt, data["attempt_id"])
+        stored_questions = json.loads(attempt.questions_json)
+        assert all("answer_index" in question for question in stored_questions)
+        expected_answers = {question["id"]: question["answer_index"] for question in stored_questions}
+        expected_answers["q6"] = (expected_answers["q6"] + 1) % 4
+
+    submitted = client.post(
+        f"/api/skill-quiz/{data['attempt_id']}/submit",
+        json={"answers": expected_answers},
+    )
+    assert submitted.status_code == 200
+    assert submitted.get_json()["scores"] == {"beginner": 2, "intermediate": 2, "advanced": 1}
+    assert submitted.get_json()["suggested_level"] == "advanced"
+    assert "answer_index" not in json.dumps(submitted.get_json())
+    assert client.post(
+        f"/api/skill-quiz/{data['attempt_id']}/submit",
+        json={"answers": expected_answers},
+    ).status_code == 409
+
+
+def test_skill_quiz_generation_failure_keeps_manual_level_available(client, users, monkeypatch):
+    import skill_quiz
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+
+    def fail_generation(goal):
+        raise skill_quiz.SkillQuizError("Groq unavailable")
+
+    monkeypatch.setattr(skill_quiz, "generate_quiz", fail_generation)
+    response = client.post("/api/skill-quiz", json={"goal": "Python developer"})
+
+    assert response.status_code == 503
+    assert response.get_json()["manual_fallback"] is True
+    page = client.get("/generate")
+    assert page.status_code == 200
+    assert b'name="level"' in page.data
+
+
 # ── 8. GROQ_MODEL ENV VAR TEST ────────────────────────────────────────────────
 
 def test_groq_model_env_var():
@@ -545,10 +874,12 @@ def test_planner_model_fallback_on_404(monkeypatch):
     from unittest.mock import MagicMock
 
     call_models = []
+    call_messages = []
 
     def mock_create(*args, **kwargs):
         model = kwargs.get("model")
         call_models.append(model)
+        call_messages.append(kwargs.get("messages", []))
         if model == p.FALLBACK_MODELS[0]:
             # Simulate decommissioned / 404 model
             raise Exception("Error code: 404 - model_not_found: model does not exist")
@@ -569,11 +900,15 @@ def test_planner_model_fallback_on_404(monkeypatch):
     monkeypatch.setattr("groq.Groq", lambda api_key: mock_client)
     monkeypatch.setenv("GROQ_API_KEY", "gsk_dummy_test_key_1234567890")
 
-    result = p._generate_with_groq("Robotics", "Beginner", 3, 2)
+    result = p._generate_with_groq("Robotics", "Beginner")
     assert result["career"] == "Robotics"
     assert len(call_models) >= 2
     assert call_models[0] == p.FALLBACK_MODELS[0]
     assert call_models[1] == p.FALLBACK_MODELS[1]
+    prompts = "\n".join(message["content"] for message in call_messages[1])
+    assert "2 hours of study per day" in prompts
+    assert "Duration: 3 months" not in prompts
+    assert "duration" not in result
 
 
 # ── 11. MULTI-VIEW SWITCHER TESTS ─────────────────────────────────────────────
@@ -590,6 +925,7 @@ def test_multiview_template_rendering(client, alice_roadmap):
     assert b'id="tab-map"' in res.data
     assert b'id="tab-board"' in res.data
     assert b'id="tab-timeline"' in res.data
+    assert b'id="roadmap-finish-chip"' in res.data
     assert b'role="tablist"' in res.data
     assert b'aria-selected="true"' in res.data
     assert b'aria-controls="view-journey"' in res.data
