@@ -85,10 +85,15 @@ for model_name in candidates:
                 }
             ],
             temperature=0.3,
-            max_tokens=2000,
+            max_tokens=4000,
+            reasoning_effort="low",
+            response_format={"type": "json_object"},
         )
 
         raw = response.choices[0].message.content or ""
+        if not raw.strip():
+            print(f"[FAIL] Empty response from {model_name}")
+            continue
         print("[OK] Groq responded!")
 
         # Clean JSON

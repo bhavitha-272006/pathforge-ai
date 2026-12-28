@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 from models import (
     db, User, Progress, RoadmapHistory, NodeProgress, VALID_NODE_STATUSES,
-    ProjectSuggestion, UserProject, VALID_PROJECT_STATUSES
+    ProjectSuggestion, UserProject, VALID_PROJECT_STATUSES, StudySchedule
 )
 from planner import get_roadmap
 from converters import skills_to_nodes, old_progress_to_node_statuses
@@ -540,6 +540,89 @@ def api_node_progress(roadmap_id):
         "done":     done_count,
         "total":    total,
     })
+
+
+@app.route("/api/roadmap/<int:roadmap_id>/coach/weekly-plan", methods=["GET", "POST"])
+@login_required
+def api_weekly_study_plan(roadmap_id):
+    from study_coach import (
+        WeeklyPlanError,
+        WeeklyPlanValidationError,
+        build_study_context,
+        generate_weekly_plan,
+        validate_weekly_plan,
+    )
+
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    if request.method == "GET":
+        saved = StudySchedule.query.filter_by(
+            user_id=current_user.id, roadmap_id=roadmap_id
+        ).order_by(StudySchedule.approved_at.desc(), StudySchedule.id.desc()).first()
+        return jsonify({
+            "success": True,
+            "schedule": json.loads(saved.schedule_json) if saved else None,
+        })
+
+    try:
+        context = build_study_context(entry, current_user.id)
+    except WeeklyPlanError as error:
+        return jsonify({"success": False, "error": str(error)}), 409
+
+    try:
+        draft = generate_weekly_plan(context)
+        # Always validate the final model output on the server, regardless of tool use.
+        schedule = validate_weekly_plan(draft, context)
+    except WeeklyPlanValidationError as error:
+        return jsonify({"success": False, "error": f"Generated schedule is invalid: {error}"}), 502
+    except Exception as error:
+        log.exception("[study_coach_preview]: %s", error)
+        return jsonify({"success": False, "error": "Study coach is unavailable. Please try again."}), 503
+
+    return jsonify({"success": True, "schedule": schedule})
+
+
+@app.route("/api/roadmap/<int:roadmap_id>/coach/weekly-plan/approve", methods=["POST"])
+@login_required
+def api_approve_weekly_study_plan(roadmap_id):
+    from study_coach import (
+        WeeklyPlanError,
+        WeeklyPlanValidationError,
+        build_study_context,
+        validate_weekly_plan,
+    )
+
+    entry = RoadmapHistory.query.filter_by(
+        id=roadmap_id, user_id=current_user.id
+    ).first()
+    if not entry:
+        return jsonify({"success": False, "error": "Roadmap not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    if "schedule" not in data:
+        return jsonify({"success": False, "error": "A schedule is required"}), 400
+
+    try:
+        context = build_study_context(entry, current_user.id)
+    except WeeklyPlanError as error:
+        return jsonify({"success": False, "error": str(error)}), 409
+    try:
+        schedule = validate_weekly_plan(data["schedule"], context)
+    except WeeklyPlanValidationError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+
+    saved = StudySchedule(
+        user_id=current_user.id,
+        roadmap_id=roadmap_id,
+        schedule_json=json.dumps(schedule),
+    )
+    db.session.add(saved)
+    db.session.commit()
+    return jsonify({"success": True, "schedule": schedule}), 201
 
 
 # ── API: PROJECT SUGGESTIONS & USER PROJECTS ─────────────────────────────────

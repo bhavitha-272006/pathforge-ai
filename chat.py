@@ -16,7 +16,6 @@ FALLBACK_MODELS = [
     "openai/gpt-oss-20b",
     "qwen/qwen3.8-27b",
     "openai/gpt-oss-120b",
-    "llama-3.1-8b-instant",
 ]
 GROQ_MODEL = os.environ.get("GROQ_MODEL", DEFAULT_MODEL)
 
@@ -93,8 +92,12 @@ def _chat_completion_with_fallback(client, messages: list, temperature: float = 
                 messages    = messages,
                 temperature = temperature,
                 max_tokens  = max_tokens,
+                reasoning_effort = "low",
             )
-            return resp.choices[0].message.content.strip()
+            content = resp.choices[0].message.content
+            if not content or not content.strip():
+                raise ValueError("Groq returned an empty response.")
+            return content.strip()
         except Exception as e:
             err_str = str(e)
             last_err = err_str
@@ -150,7 +153,7 @@ def roadmap_chat(user_message: str, roadmap: dict,
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": user_message})
 
-    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=800)
+    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=1500)
 
 
 # ─────────────────────────────────────────────
@@ -167,4 +170,4 @@ def general_chat(user_message: str, history: list) -> str:
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": user_message})
 
-    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=800)
+    return _chat_completion_with_fallback(client, messages, temperature=0.7, max_tokens=1500)

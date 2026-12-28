@@ -15,7 +15,7 @@
 #      NO
 #       │
 #       ▼
-#  Call Groq AI API (llama-3.1-8b-instant)
+#  Call Groq AI API (openai/gpt-oss-20b)
 #       │
 #       ▼
 #  Validate & repair JSON schema
@@ -45,7 +45,6 @@ FALLBACK_MODELS = [
     "openai/gpt-oss-20b",
     "qwen/qwen3.8-27b",
     "openai/gpt-oss-120b",
-    "llama-3.1-8b-instant",
 ]
 GROQ_MODEL = os.environ.get("GROQ_MODEL", DEFAULT_MODEL)
 
@@ -283,11 +282,16 @@ def _generate_with_groq(goal: str, level: str, duration: int, hours: int) -> dic
                         {"role": "user",   "content": user_msg},
                     ],
                     temperature=0.3,
-                    max_tokens=3500,
+                    max_tokens=4000,
+                    reasoning_effort="low",
+                    response_format={"type": "json_object"},
                     timeout=45,          # stay within gunicorn --timeout 60
                 )
                 raw = response.choices[0].message.content
                 print(f"[Groq] model={model_name} attempt={attempt+1} for '{goal}' ({level})")
+
+                if not raw or not raw.strip():
+                    raise ValueError("Groq returned an empty response.")
 
                 cleaned = _clean_json(raw)
                 parsed  = json.loads(cleaned)

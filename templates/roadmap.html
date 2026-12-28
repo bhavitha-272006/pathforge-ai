@@ -1544,6 +1544,18 @@
     </div>
   </div>
 
+  <section class="rm-progress-card" aria-labelledby="study-coach-heading">
+    <div class="rm-progress-header">
+      <h2 class="rm-progress-title" id="study-coach-heading">AI Study Coach</h2>
+      <button type="button" class="btn-primary-action" id="study-coach-generate" onclick="generateStudySchedule()">
+        Suggest weekly schedule
+      </button>
+    </div>
+    <p>Get a plan based on your current progress. It is saved only after you approve it.</p>
+    <div id="study-coach-message" role="status" aria-live="polite"></div>
+    <div id="study-coach-schedule"></div>
+  </section>
+
   <!-- Overall Progress Card with Legend -->
   <div class="rm-progress-card">
     <div class="rm-progress-header">
@@ -2896,10 +2908,132 @@
     }
   }
 
+  let pendingStudySchedule = null;
+
+  function setStudyCoachMessage(message, isError = false) {
+    const element = document.getElementById('study-coach-message');
+    element.textContent = message;
+    element.style.color = isError ? '#b42318' : '';
+  }
+
+  function renderStudySchedule(schedule, isPreview) {
+    const root = document.getElementById('study-coach-schedule');
+    while (root.firstChild) root.removeChild(root.firstChild);
+    if (!schedule) return;
+
+    schedule.days.forEach(day => {
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = day.day;
+      section.appendChild(heading);
+
+      const list = document.createElement('ul');
+      if (day.items.length === 0) {
+        const rest = document.createElement('li');
+        rest.textContent = 'Rest or catch up';
+        list.appendChild(rest);
+      }
+      day.items.forEach(item => {
+        const row = document.createElement('li');
+        row.textContent = `${item.topic}: ${item.activity} (${item.minutes} min)`;
+        list.appendChild(row);
+      });
+      section.appendChild(list);
+      root.appendChild(section);
+    });
+
+    if (isPreview) {
+      const approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'btn-primary-action';
+      approve.textContent = 'Approve and save';
+      approve.onclick = approveStudySchedule;
+
+      const discard = document.createElement('button');
+      discard.type = 'button';
+      discard.className = 'btn-ghost-sm';
+      discard.textContent = 'Discard';
+      discard.onclick = discardStudySchedule;
+
+      root.appendChild(approve);
+      root.appendChild(discard);
+    }
+  }
+
+  async function generateStudySchedule() {
+    const button = document.getElementById('study-coach-generate');
+    button.disabled = true;
+    pendingStudySchedule = null;
+    renderStudySchedule(null, false);
+    setStudyCoachMessage('Creating a schedule from your current progress...');
+
+    try {
+      const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Could not create a weekly schedule.');
+      }
+      pendingStudySchedule = data.schedule;
+      renderStudySchedule(pendingStudySchedule, true);
+      setStudyCoachMessage('Review the plan. It will not be saved until you approve it.');
+    } catch (error) {
+      setStudyCoachMessage(error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function approveStudySchedule() {
+    if (!pendingStudySchedule) return;
+    try {
+      const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schedule: pendingStudySchedule })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Could not save the schedule.');
+      }
+      pendingStudySchedule = null;
+      renderStudySchedule(data.schedule, false);
+      setStudyCoachMessage('Approved schedule saved.');
+    } catch (error) {
+      setStudyCoachMessage(error.message, true);
+    }
+  }
+
+  function discardStudySchedule() {
+    pendingStudySchedule = null;
+    renderStudySchedule(null, false);
+    setStudyCoachMessage('Draft discarded. Nothing was saved.');
+  }
+
+  async function loadApprovedStudySchedule() {
+    try {
+      const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan`);
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Could not load the saved schedule.');
+      }
+      if (data.schedule) {
+        renderStudySchedule(data.schedule, false);
+        setStudyCoachMessage('Showing your latest approved schedule.');
+      }
+    } catch (error) {
+      setStudyCoachMessage(error.message, true);
+    }
+  }
+
   // Render on load
   document.addEventListener('DOMContentLoaded', () => {
     const initialView = getStoredView();
     switchView(initialView, false);
+    loadApprovedStudySchedule();
   });
 </script>
 {% endblock %}

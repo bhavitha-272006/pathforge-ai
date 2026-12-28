@@ -13,7 +13,7 @@ Covers:
 import json
 import pytest
 from app import app, db
-from models import User, RoadmapHistory, NodeProgress, CachedRoadmap
+from models import User, RoadmapHistory, NodeProgress, Progress, CachedRoadmap, StudySchedule
 from converters import validate_and_repair_ai_roadmap, skills_to_nodes
 from planner import _find_manual_key, get_roadmap
 from roadmaps import FRONTEND
@@ -208,6 +208,32 @@ def test_idor_protection_view_roadmap(client, alice_roadmap):
     assert res.status_code == 404
 
 
+def test_idor_protection_legacy_progress_and_roadmap_chat(client, users, alice_roadmap, monkeypatch):
+    """Non-owners cannot update legacy progress or use roadmap chat."""
+    import chat as chat_module
+
+    client.post("/login", data={"email": "bob@test.com", "password": "Secret123!"})
+    monkeypatch.setattr(chat_module, "roadmap_chat", lambda *args: "should not be called")
+
+    res = client.post("/save_progress", json={
+        "skill_name": "HTML",
+        "roadmap_id": alice_roadmap,
+        "completed": True,
+    })
+    assert res.status_code == 404
+
+    res = client.post("/chat/roadmap", json={
+        "message": "What should I study next?",
+        "roadmap_id": alice_roadmap,
+    })
+    assert res.status_code == 404
+
+    with app.app_context():
+        assert Progress.query.filter_by(
+            user_id=users["bob_id"], roadmap_id=alice_roadmap
+        ).count() == 0
+
+
 # ── 5. PROGRESS API TESTS ─────────────────────────────────────────────────────
 
 def test_progress_api_lifecycle(client, alice_roadmap):
@@ -239,6 +265,161 @@ def test_progress_api_lifecycle(client, alice_roadmap):
     assert res.status_code == 200
     assert res.get_json()["status"] == "done"
     assert res.get_json()["done"] >= 1
+
+
+def _weekly_schedule(node_id, minutes=60):
+    return {
+        "days": [
+            {
+                "day": day,
+                "items": ([{
+                    "node_id": node_id,
+                    "activity": "Review the topic and complete a short exercise.",
+                    "minutes": minutes,
+                }] if day == "Monday" else []),
+            }
+            for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        ]
+    }
+
+
+def test_study_coach_preview_always_validates_final_model_output(client, users, alice_roadmap, monkeypatch):
+    """Reject an invalid final schedule even when the model never calls its validation tool."""
+    from types import SimpleNamespace
+    import study_coach
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, alice_roadmap)
+        context = study_coach.build_study_context(entry, users["alice_id"])
+    node_id = next(topic["node_id"] for topic in context["topics"] if topic["status"] not in ("done", "skipped"))
+    invalid_schedule = _weekly_schedule(node_id=node_id, minutes=121)
+    fake_response = SimpleNamespace(choices=[SimpleNamespace(
+        message=SimpleNamespace(content=json.dumps(invalid_schedule), tool_calls=[])
+    )])
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=lambda **kwargs: fake_response)
+    ))
+    monkeypatch.setattr(study_coach, "_get_client", lambda: fake_client)
+    with app.app_context():
+        initial_count = StudySchedule.query.filter_by(
+            user_id=users["alice_id"], roadmap_id=alice_roadmap
+        ).count()
+
+    response = client.post(f"/api/roadmap/{alice_roadmap}/coach/weekly-plan", json={})
+
+    assert response.status_code == 502
+    assert "exceeds" in response.get_json()["error"]
+    with app.app_context():
+        assert StudySchedule.query.filter_by(
+            user_id=users["alice_id"], roadmap_id=alice_roadmap
+        ).count() == initial_count
+
+
+def test_study_coach_approval_revalidates_and_saves_only_valid_schedule(client, users, alice_roadmap):
+    from study_coach import build_study_context
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    page = client.get(f"/roadmap/{alice_roadmap}")
+    assert page.status_code == 200
+    assert b"AI Study Coach" in page.data
+    endpoint = f"/api/roadmap/{alice_roadmap}/coach/weekly-plan/approve"
+
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, alice_roadmap)
+        context = build_study_context(entry, users["alice_id"])
+        initial_count = StudySchedule.query.filter_by(
+            user_id=users["alice_id"], roadmap_id=alice_roadmap
+        ).count()
+    node_id = next(topic["node_id"] for topic in context["topics"] if topic["status"] not in ("done", "skipped"))
+
+    invalid = client.post(endpoint, json={"schedule": _weekly_schedule(node_id="unknown-node")})
+    assert invalid.status_code == 400
+    with app.app_context():
+        assert StudySchedule.query.filter_by(
+            user_id=users["alice_id"], roadmap_id=alice_roadmap
+        ).count() == initial_count
+
+    schedule = _weekly_schedule(node_id=node_id)
+    approved = client.post(endpoint, json={"schedule": schedule})
+    assert approved.status_code == 201
+    assert approved.get_json()["schedule"]["days"][0]["items"][0]["topic"]
+
+    saved = client.get(f"/api/roadmap/{alice_roadmap}/coach/weekly-plan")
+    assert saved.status_code == 200
+    assert saved.get_json()["schedule"] == approved.get_json()["schedule"]
+    with app.app_context():
+        assert StudySchedule.query.filter_by(
+            user_id=users["alice_id"], roadmap_id=alice_roadmap
+        ).count() == initial_count + 1
+
+
+def test_study_coach_tool_loop_is_limited_to_five_calls():
+    from types import SimpleNamespace
+    from study_coach import MAX_TOOL_CALLS, WeeklyPlanError, generate_weekly_plan
+
+    call = SimpleNamespace(
+        id="context-call",
+        function=SimpleNamespace(name="get_study_context", arguments="{}"),
+    )
+    fake_response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
+        content=None, tool_calls=[call]
+    ))])
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=lambda **kwargs: fake_response)
+    ))
+    context = {"goal": "Test", "level": "Beginner", "hours_per_day": 2, "topics": []}
+
+    with pytest.raises(WeeklyPlanError, match=str(MAX_TOOL_CALLS)):
+        generate_weekly_plan(context, client=fake_client)
+
+
+def test_study_coach_runs_read_and_validation_tools_before_final_response():
+    from types import SimpleNamespace
+    from study_coach import generate_weekly_plan
+
+    schedule = _weekly_schedule(node_id="topic-1")
+
+    def tool_call(call_id, name, arguments):
+        return SimpleNamespace(
+            id=call_id,
+            function=SimpleNamespace(name=name, arguments=json.dumps(arguments)),
+        )
+
+    responses = [
+        SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
+            content=None,
+            tool_calls=[tool_call("read-1", "get_study_context", {})],
+        ))]),
+        SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
+            content=None,
+            tool_calls=[tool_call("validate-1", "validate_weekly_plan", {"schedule": schedule})],
+        ))]),
+        SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
+            content=json.dumps(schedule), tool_calls=[]
+        ))]),
+    ]
+    request_messages = []
+
+    def create(**kwargs):
+        request_messages.append(kwargs["messages"])
+        return responses.pop(0)
+
+    fake_client = SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=create)
+    ))
+    context = {
+        "goal": "Test",
+        "level": "Beginner",
+        "hours_per_day": 2,
+        "topics": [{"node_id": "topic-1", "title": "Foundations", "status": "not_started"}],
+    }
+
+    result = generate_weekly_plan(context, client=fake_client)
+
+    assert result == schedule
+    assert len(request_messages) == 3
+    assert request_messages[-1][-1]["role"] == "tool"
 
 
 # ── 6. PDF & EMAIL TESTS ──────────────────────────────────────────────────────

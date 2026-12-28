@@ -22,6 +22,7 @@ class User(UserMixin, db.Model):
     roadmaps      = db.relationship("RoadmapHistory", backref="user", lazy=True, cascade="all, delete-orphan")
     node_progress = db.relationship("NodeProgress",   backref="user", lazy=True, cascade="all, delete-orphan")
     user_projects = db.relationship("UserProject",    backref="user_parent", lazy=True, cascade="all, delete-orphan")
+    study_schedules = db.relationship("StudySchedule", backref="user", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -44,6 +45,7 @@ class RoadmapHistory(db.Model):
     progress      = db.relationship("Progress",     backref="roadmap", lazy=True, cascade="all, delete-orphan")
     node_progress = db.relationship("NodeProgress", backref="roadmap", lazy=True, cascade="all, delete-orphan")
     user_projects = db.relationship("UserProject",   backref="roadmap_parent", lazy=True, cascade="all, delete-orphan")
+    study_schedules = db.relationship("StudySchedule", backref="roadmap", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<RoadmapHistory {self.goal} — {self.level}>"
@@ -158,3 +160,20 @@ class UserProject(db.Model):
 
     def __repr__(self):
         return f"<UserProject user={self.user_id} rm={self.roadmap_id} node={self.node_id} idx={self.project_index} status={self.status}>"
+
+
+class StudySchedule(db.Model):
+    """A weekly study plan explicitly approved by its owner."""
+    __tablename__ = "study_schedules"
+    id          = db.Column(db.Integer, primary_key=True)
+    user_id     = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    roadmap_id  = db.Column(db.Integer, db.ForeignKey("roadmap_history.id"), nullable=False)
+    schedule_json = db.Column(db.Text, nullable=False)
+    approved_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.Index("idx_study_schedules_lookup", "user_id", "roadmap_id", "approved_at"),
+    )
+
+    def __repr__(self):
+        return f"<StudySchedule user={self.user_id} roadmap={self.roadmap_id} id={self.id}>"
