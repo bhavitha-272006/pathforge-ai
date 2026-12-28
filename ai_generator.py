@@ -55,7 +55,14 @@ def _build_pdf(roadmap: dict, buffer, progress_map: dict = None):
         progress_map = {}
 
     # Support both formats
-    from converters import nodes_to_skills
+    from converters import nodes_to_skills, skills_to_nodes
+    from roadmap_schedule import apply_schedule_estimate
+    if "nodes" not in roadmap:
+        roadmap = skills_to_nodes(roadmap)
+    if "schedule_estimate" not in roadmap:
+        roadmap = apply_schedule_estimate(
+            roadmap, progress_map, roadmap.get("hours_per_day", 2)
+        )
     legacy = nodes_to_skills(roadmap)        # always gives skills[] view
     has_nodes = "nodes" in roadmap
 
@@ -104,7 +111,11 @@ def _build_pdf(roadmap: dict, buffer, progress_map: dict = None):
         parent=styles["Normal"], fontSize=9, textColor=PURPLE,
         spaceAfter=8, fontName="Helvetica-Bold")))
     story.append(Paragraph(career, title_style))
-    story.append(Paragraph(f"{level} · {dur} · {hpd} hrs/day", subtitle_style))
+    finish_date = roadmap["schedule_estimate"]["finish_date_display"]
+    story.append(Paragraph(
+        f"{level} · {dur} · {roadmap['pace'].title()} ({hpd} hrs/day) · Estimated finish: {finish_date}",
+        subtitle_style,
+    ))
 
     source_label = "AI Generated" if source in ("ai", "ai_cached") else "Curated Roadmap"
     story.append(Paragraph(

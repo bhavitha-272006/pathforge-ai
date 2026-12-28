@@ -75,10 +75,11 @@ for model_name in candidates:
                 {
                     "role": "user",
                     "content": (
-                        "Generate a learning roadmap JSON for Cloud Computing beginner level, 3 months, 2 hours/day.\n"
+                        "Generate a learning roadmap JSON for Cloud Computing beginner level. "
+                        "Estimate each topic's time from its content assuming 2 hours of study per day. "
+                        "Do not include an overall duration or daily pace.\n"
                         "Return ONLY this JSON structure, no other text:\n"
-                        '{"goal":"Cloud Computing","level":"Beginner","duration":"3 months",'
-                        '"hours_per_day":2,"source":"ai","skills":[{"name":"skill name",'
+                        '{"goal":"Cloud Computing","level":"Beginner","source":"ai","skills":[{"name":"skill name",'
                         '"duration":"1 week","topics":["t1","t2"],"tasks":["task1"],'
                         '"resources":[{"title":"name","url":"https://example.com"}]}]}'
                     )

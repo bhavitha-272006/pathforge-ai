@@ -370,34 +370,13 @@
         </div>
       </div>
 
-      <!-- Duration -->
       <div class="form-group">
-        <label>Duration</label>
-        <div class="slider-row">
-          <input
-            type="range"
-            name="duration"
-            id="duration-slider"
-            min="1" max="12" step="1" value="{{ prefill.get('duration', 3) }}"
-            oninput="document.getElementById('dur-val').textContent = this.value + ' month' + (this.value > 1 ? 's' : '')"
-          />
-          <span class="slider-val" id="dur-val">{{ prefill.get('duration', 3) }} months</span>
-        </div>
-      </div>
-
-      <!-- Daily hours -->
-      <div class="form-group">
-        <label>Daily study hours</label>
-        <div class="slider-row">
-          <input
-            type="range"
-            name="hours_per_day"
-            id="hours-slider"
-            min="1" max="8" step="1" value="{{ prefill.get('hours_per_day', 2) }}"
-            oninput="document.getElementById('hours-val').textContent = this.value + ' hr' + (this.value > 1 ? 's' : '') + ' / day'"
-          />
-          <span class="slider-val" id="hours-val">{{ prefill.get('hours_per_day', 2) }} hrs / day</span>
-        </div>
+        <label for="pace">Study pace</label>
+        <select class="form-control" id="pace" name="pace">
+          <option value="light" {% if prefill.get('pace') == 'light' %}selected{% endif %}>Light — 1 hour/day</option>
+          <option value="regular" {% if prefill.get('pace', 'regular') == 'regular' %}selected{% endif %}>Regular — 2 hours/day</option>
+          <option value="intensive" {% if prefill.get('pace') == 'intensive' %}selected{% endif %}>Intensive — 3 hours/day</option>
+        </select>
       </div>
 
       <button type="submit" class="btn-generate">

@@ -19,6 +19,7 @@ from planner import _find_manual_key, get_roadmap
 from roadmaps import FRONTEND
 from ai_generator import generate_pdf_bytes, generate_pdf
 from mailer import send_roadmap_email, _build_html_body
+from roadmap_schedule import apply_schedule_estimate, calculate_roadmap_schedule
 from werkzeug.security import generate_password_hash
 
 
@@ -75,8 +76,8 @@ def test_validator_valid_schema():
     raw = {
         "career": "Robotics Engineer",
         "level": "Beginner",
-        "duration": "3 months",
-        "hours_per_day": 2,
+        "duration": "never",
+        "hours_per_day": 8,
         "nodes": [
             {
                 "id": "rob-1",
@@ -92,6 +93,8 @@ def test_validator_valid_schema():
     }
     validated = validate_and_repair_ai_roadmap(raw, "Robotics Engineer", "Beginner", "3 months", 2)
     assert validated["career"] == "Robotics Engineer"
+    assert validated["duration"] == "3 months"
+    assert validated["hours_per_day"] == 2
     assert len(validated["nodes"]) == 1
     assert validated["nodes"][0]["res"][0][1] == "https://docs.ros.org"
 
@@ -129,6 +132,24 @@ def test_validator_rejects_empty_or_non_dict():
         validate_and_repair_ai_roadmap({"nodes": []}, "Goal", "Beginner", "3 months", 2)
 
 
+def test_validator_skips_malformed_node_entries():
+    validated = validate_and_repair_ai_roadmap(
+        {
+            "nodes": [
+                "malformed node",
+                {"id": "valid", "t": "Valid topic", "subs": "malformed"},
+            ]
+        },
+        "Goal",
+        "Beginner",
+        "3 months",
+        2,
+    )
+    assert len(validated["nodes"]) == 1
+    assert validated["nodes"][0]["id"] == "valid"
+    assert validated["nodes"][0]["subs"] == []
+
+
 # ── 2. PLANNER ROUTING TESTS ──────────────────────────────────────────────────
 
 def test_planner_curated_matching():
@@ -145,10 +166,143 @@ def test_planner_curated_matching():
 
 
 def test_planner_loads_curated_without_ai():
-    rm = get_roadmap("Backend Developer", "intermediate", 4, 3)
+    rm = get_roadmap("Backend Developer", "intermediate")
     assert rm["source"] == "curated"
     assert len(rm["nodes"]) > 0
     assert "career" in rm
+
+
+def test_generate_form_uses_named_pace_without_duration_or_hours_sliders(client, users):
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    response = client.get("/generate")
+    assert response.status_code == 200
+    assert b'name="pace"' in response.data
+    assert b'value="regular" selected' in response.data
+    assert b'duration-slider' not in response.data
+    assert b'hours-slider' not in response.data
+
+
+def test_fixed_topic_estimate_doubles_on_light_and_persists_pace(client, users):
+    from datetime import date
+
+    roadmap = {
+        "career": "Pace Calculation Regression",
+        "level": "Beginner",
+        "source": "curated",
+        "nodes": [{
+            "id": "pace-topic",
+            "t": "Fixed workload",
+            "time": "4 weeks",
+            "subs": [],
+        }],
+    }
+    regular = calculate_roadmap_schedule(roadmap, {}, 2, today=date(2026, 1, 1))
+    light = calculate_roadmap_schedule(roadmap, {}, 1, today=date(2026, 1, 1))
+    assert regular["remaining_hours"] == light["remaining_hours"] == 56
+    assert light["duration_days"] == 2 * regular["duration_days"]
+    assert light["duration_weeks"] == 2 * regular["duration_weeks"]
+    assert apply_schedule_estimate(roadmap, {}, 1)["duration"] == "8 weeks"
+
+    with app.app_context():
+        entry = RoadmapHistory(
+            user_id=users["alice_id"],
+            goal="Pace Calculation Regression",
+            level="Beginner",
+            duration=regular["duration"],
+            hours_per_day=2,
+            source="curated",
+            roadmap_json=json.dumps({**roadmap, "duration": regular["duration"], "hours_per_day": 2}),
+            status="active",
+        )
+        db.session.add(entry)
+        db.session.commit()
+        roadmap_id = entry.id
+
+    client.post("/login", data={"email": "alice@test.com", "password": "Secret123!"})
+    light_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "light"}
+    )
+    assert light_response.status_code == 200
+    light_data = light_response.get_json()
+    assert light_data["estimate"]["duration"] == "8 weeks"
+    assert light_data["estimate"]["remaining_hours"] == 56
+
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, roadmap_id)
+        assert entry.hours_per_day == 1
+        assert entry.duration == "8 weeks"
+        saved = json.loads(entry.roadmap_json)
+        assert saved["hours_per_day"] == 1
+        assert saved["nodes"][0]["time"] == "4 weeks"
+        from study_coach import build_study_context
+        assert build_study_context(entry, users["alice_id"])["hours_per_day"] == 1
+
+    invalid_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "extreme"}
+    )
+    assert invalid_response.status_code == 400
+
+    regular_response = client.post(
+        f"/api/roadmap/{roadmap_id}/pace", json={"pace": "regular"}
+    )
+    assert regular_response.status_code == 200
+    regular_data = regular_response.get_json()
+    assert regular_data["estimate"]["duration"] == "4 weeks"
+    assert regular_data["estimate"]["remaining_hours"] == 56
+
+    with app.app_context():
+        entry = db.session.get(RoadmapHistory, roadmap_id)
+        db.session.delete(entry)
+        db.session.commit()
+
+
+def test_email_summary_uses_shared_schedule_estimate():
+    from datetime import date
+
+    estimate = apply_schedule_estimate(
+        {
+            "career": "Email Estimate",
+            "level": "Beginner",
+            "nodes": [{"id": "topic", "t": "Topic", "time": "4 weeks", "subs": []}],
+        },
+        {},
+        1,
+        today=date(2026, 1, 1),
+    )
+    body = _build_html_body(estimate, "Alice")
+    assert "8 weeks" in body
+    assert "Light" in body
+    assert "Finish: Feb 26, 2026" in body
+
+
+def test_topic_estimates_exclude_done_and_skipped_and_default_unknown_times():
+    from datetime import date
+
+    roadmap = {
+        "nodes": [
+            {
+                "id": "module",
+                "t": "Module",
+                "time": "4 weeks",
+                "subs": [
+                    {"id": "done-sub", "t": "Done", "time": "1 week"},
+                    {"id": "skip-sub", "t": "Skipped", "time": "3 weeks"},
+                ],
+            },
+            {"id": "unknown", "t": "Unknown", "time": ""},
+            {"id": "ongoing", "t": "Ongoing", "time": "Ongoing"},
+        ],
+    }
+    estimate = calculate_roadmap_schedule(
+        roadmap,
+        {"done-sub": "done", "skip-sub": "skipped"},
+        2,
+        today=date(2026, 1, 1),
+    )
+    assert estimate["topics"][0]["total_hours"] == 56
+    assert estimate["topics"][0]["remaining_hours"] == 0
+    assert estimate["topics"][1]["remaining_hours"] == 28
+    assert estimate["topics"][2]["remaining_hours"] == 28
 
 
 # ── 3. AUTH & SECURITY TESTS ──────────────────────────────────────────────────
@@ -242,6 +396,10 @@ def test_idor_protection_view_roadmap(client, alice_roadmap):
 
     # Bob tries to update Alice's progress
     res = client.post(f"/api/roadmap/{alice_roadmap}/progress", json={"node_id": "fe-b-0", "status": "done"})
+    assert res.status_code == 404
+
+    # Bob tries to change Alice's saved pace
+    res = client.post(f"/api/roadmap/{alice_roadmap}/pace", json={"pace": "light"})
     assert res.status_code == 404
 
     # Bob tries to delete Alice's roadmap
@@ -716,10 +874,12 @@ def test_planner_model_fallback_on_404(monkeypatch):
     from unittest.mock import MagicMock
 
     call_models = []
+    call_messages = []
 
     def mock_create(*args, **kwargs):
         model = kwargs.get("model")
         call_models.append(model)
+        call_messages.append(kwargs.get("messages", []))
         if model == p.FALLBACK_MODELS[0]:
             # Simulate decommissioned / 404 model
             raise Exception("Error code: 404 - model_not_found: model does not exist")
@@ -740,11 +900,15 @@ def test_planner_model_fallback_on_404(monkeypatch):
     monkeypatch.setattr("groq.Groq", lambda api_key: mock_client)
     monkeypatch.setenv("GROQ_API_KEY", "gsk_dummy_test_key_1234567890")
 
-    result = p._generate_with_groq("Robotics", "Beginner", 3, 2)
+    result = p._generate_with_groq("Robotics", "Beginner")
     assert result["career"] == "Robotics"
     assert len(call_models) >= 2
     assert call_models[0] == p.FALLBACK_MODELS[0]
     assert call_models[1] == p.FALLBACK_MODELS[1]
+    prompts = "\n".join(message["content"] for message in call_messages[1])
+    assert "2 hours of study per day" in prompts
+    assert "Duration: 3 months" not in prompts
+    assert "duration" not in result
 
 
 # ── 11. MULTI-VIEW SWITCHER TESTS ─────────────────────────────────────────────
@@ -761,6 +925,7 @@ def test_multiview_template_rendering(client, alice_roadmap):
     assert b'id="tab-map"' in res.data
     assert b'id="tab-board"' in res.data
     assert b'id="tab-timeline"' in res.data
+    assert b'id="roadmap-finish-chip"' in res.data
     assert b'role="tablist"' in res.data
     assert b'aria-selected="true"' in res.data
     assert b'aria-controls="view-journey"' in res.data

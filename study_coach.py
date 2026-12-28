@@ -3,6 +3,7 @@ import json
 from chat import GROQ_MODEL, _get_client
 from converters import old_progress_to_node_statuses, skills_to_nodes
 from models import NodeProgress, Progress
+from roadmap_schedule import normalize_hours_per_day
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 MAX_TOOL_CALLS = 5
@@ -50,7 +51,7 @@ def build_study_context(roadmap_entry, user_id):
     context = {
         "goal": roadmap.get("career", roadmap.get("goal", roadmap_entry.goal)),
         "level": roadmap.get("level", roadmap_entry.level),
-        "hours_per_day": roadmap_entry.hours_per_day,
+        "hours_per_day": normalize_hours_per_day(roadmap_entry.hours_per_day),
         "topics": topics,
     }
     if not any(topic["status"] not in ("done", "skipped") for topic in topics):
