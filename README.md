@@ -4,7 +4,6 @@ AI-Powered Personalized Career Roadmap Generator — built with Flask, Groq AI (
 
 ## Features
 
-<<<<<<< HEAD
 - 🎯 **16 Curated Career Tracks × 3 Levels = 48 Expert Roadmaps** (instant, offline, zero API latency)
 - 🧭 **Multi-View Switcher (4 Unified Perspectives on 1 Roadmap)**:
   - **Journey View (Default):** Vertical numbered level cards with gold dashed spine, SVG circular completion rings (% sub-topics done), clickable status chips, and "You are here" active level indicator.
@@ -28,16 +27,6 @@ Data Analyst · Cyber Security · DevOps · Mobile Developer · Blockchain Devel
 Cloud Engineer · AR/VR Developer · UI/UX Designer · Embedded Systems · QA/Testing
 
 *(Each track includes Beginner, Intermediate, and Advanced levels with time estimates, descriptions, hands-on tasks, and vetted resource links).*
-=======
-- 🤖 AI-generated roadmaps for any custom career (Groq + Llama 3.1)
-- ⚡ Smart caching — AI called once per career, reused forever
-- 📊 Progress tracking with real-time percentage
-- 💬 AI Career Chat Assistant (context-aware)
-- 📄 PDF export
-- 📧 Auto-email roadmap PDF on generation
-- 🌙 Dark mode
-- 🎉 Confetti on 100% completion
->>>>>>> origin/main
 
 ## Tech Stack
 

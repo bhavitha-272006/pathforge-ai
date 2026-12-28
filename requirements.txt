@@ -8,3 +8,4 @@ python-dotenv>=1.0
 gunicorn>=21.0          # production WSGI server (Render / Linux)
 psycopg2-binary>=2.9    # PostgreSQL support (Render / production)
 pytest>=8.0             # automated test suite
+SQLAlchemy>=2.0,<2.1
