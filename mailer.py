@@ -25,16 +25,30 @@ SMTP_PORT = 587
 
 
 def _build_html_body(roadmap: dict, username: str) -> str:
-    """Nice HTML email body."""
+    """Nice HTML email body supporting both nodes[] and legacy skills[] formats."""
+    career_name = roadmap.get("career", roadmap.get("goal", "Career"))
     skills_html = ""
-    for skill in roadmap.get("skills", []):
-        topics = ", ".join(skill.get("topics", []))
-        skills_html += f"""
-        <tr>
-          <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-weight:500;color:#111827">{skill['name']}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280">{skill.get('duration','')}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280;font-size:13px">{topics}</td>
-        </tr>"""
+
+    if "nodes" in roadmap:
+        for node in roadmap.get("nodes", []):
+            subs = ", ".join(s.get("t", "") for s in node.get("subs", []))
+            skills_html += f"""
+            <tr>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-weight:600;color:#111827">{node.get('t', '')}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280">{node.get('time', '')}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280;font-size:13px">{subs}</td>
+            </tr>"""
+        topic_count = len(roadmap.get("nodes", []))
+    else:
+        for skill in roadmap.get("skills", []):
+            topics = ", ".join(skill.get("topics", []))
+            skills_html += f"""
+            <tr>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-weight:600;color:#111827">{skill['name']}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280">{skill.get('duration','')}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;color:#6B7280;font-size:13px">{topics}</td>
+            </tr>"""
+        topic_count = len(roadmap.get("skills", []))
 
     level_colors = {
         "beginner":     "#1D9E75",
@@ -63,22 +77,22 @@ def _build_html_body(roadmap: dict, username: str) -> str:
 
     <!-- Roadmap summary -->
     <div style="padding:28px 36px">
-      <h2 style="margin:0 0 4px;font-size:20px;font-weight:700;color:#111827">{roadmap.get('goal','')}</h2>
+      <h2 style="margin:0 0 4px;font-size:20px;font-weight:700;color:#111827">{career_name}</h2>
       <div style="display:flex;gap:8px;margin:10px 0 20px;flex-wrap:wrap">
         <span style="background:{level_color}22;color:{level_color};padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600">{roadmap.get('level','')}</span>
         <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">⏱ {roadmap.get('duration','')}</span>
         <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">📚 {roadmap.get('hours_per_day','')} hrs/day</span>
-        <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">🎯 {len(roadmap.get('skills',[]))} skills</span>
+        <span style="background:#F3F4F6;color:#6B7280;padding:3px 12px;border-radius:20px;font-size:12px">🎯 {topic_count} topics</span>
       </div>
 
-      <!-- Skills table -->
-      <h3 style="font-size:14px;font-weight:600;color:#374151;margin:0 0 10px;text-transform:uppercase;letter-spacing:0.5px">Skills in this Roadmap</h3>
+      <!-- Skills / Topics table -->
+      <h3 style="font-size:14px;font-weight:600;color:#374151;margin:0 0 10px;text-transform:uppercase;letter-spacing:0.5px">Roadmap Outline</h3>
       <table style="width:100%;border-collapse:collapse;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden">
         <thead>
           <tr style="background:#F9F9FB">
-            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Skill</th>
-            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Duration</th>
-            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Topics</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Topic</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Time</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#6B7280;font-weight:600;text-transform:uppercase">Sub-topics</th>
           </tr>
         </thead>
         <tbody>
@@ -89,10 +103,10 @@ def _build_html_body(roadmap: dict, username: str) -> str:
       <!-- CTA -->
       <div style="margin-top:24px;padding:16px;background:#EEEDFE;border-radius:12px;text-align:center">
         <p style="margin:0 0 12px;font-size:14px;color:#3C3489;font-weight:500">
-          📎 Your full roadmap PDF is attached to this email.
+          📎 Your full formatted roadmap PDF is attached to this email.
         </p>
         <p style="margin:0;font-size:13px;color:#534AB7">
-          Open the app to start tracking your progress skill by skill.
+          Log in to track your progress and interact with the roadmap map!
         </p>
       </div>
     </div>
@@ -116,7 +130,7 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
     Args:
         to_email   : recipient email address
         username   : user's display name
-        roadmap    : roadmap dict (goal, level, skills etc.)
+        roadmap    : roadmap dict (career/goal, level, nodes etc.)
         pdf_bytes  : PDF file as bytes (from ai_generator.generate_pdf_bytes)
 
     Returns:
@@ -128,29 +142,36 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
     if not sender_email or not sender_password:
         return {
             "success": False,
-            "error": "MAIL_EMAIL or MAIL_PASSWORD missing in .env file."
+            "error": "SMTP credentials not configured. Please set MAIL_EMAIL and MAIL_PASSWORD in your .env file."
         }
 
+    career_name = roadmap.get("career", roadmap.get("goal", "Career"))
+
     # ── Build email ──
-    msg = MIMEMultipart("alternative")
+    msg = MIMEMultipart("mixed")          # "mixed" required for text + attachment (F2 fix)
     msg["From"]    = f"PathForge AI <{sender_email}>"
     msg["To"]      = to_email
-    msg["Subject"] = f"✦ Your {roadmap.get('goal', 'Career')} Roadmap — PathForge AI"
+    msg["Subject"] = f"✦ Your {career_name} Roadmap — PathForge AI"
 
     # Plain text fallback
+    if "nodes" in roadmap:
+        topic_lines = "\n".join(f"  • {n.get('t', '')}" for n in roadmap.get("nodes", []))
+    else:
+        topic_lines = "\n".join(f"  • {s.get('name', '')}" for s in roadmap.get("skills", []))
+
     plain = (
         f"Hi {username},\n\n"
-        f"Your {roadmap.get('goal')} roadmap ({roadmap.get('level')}) is ready!\n"
+        f"Your {career_name} roadmap ({roadmap.get('level')}) is ready!\n"
         f"Duration: {roadmap.get('duration')} | {roadmap.get('hours_per_day')} hrs/day\n\n"
-        f"Skills covered:\n"
-        + "\n".join(f"  • {s['name']}" for s in roadmap.get("skills", []))
-        + "\n\nThe full PDF is attached.\n\n— PathForge AI"
+        f"Topics covered:\n"
+        f"{topic_lines}\n\n"
+        f"The full PDF is attached.\n\n— PathForge AI"
     )
     msg.attach(MIMEText(plain, "plain"))
     msg.attach(MIMEText(_build_html_body(roadmap, username), "html"))
 
     # ── Attach PDF ──
-    filename = f"{roadmap.get('goal','Roadmap').replace(' ','_')}_Roadmap.pdf"
+    filename = f"{career_name.replace(' ', '_')}_Roadmap.pdf"
     part = MIMEBase("application", "octet-stream")
     part.set_payload(pdf_bytes)
     encoders.encode_base64(part)
@@ -164,7 +185,7 @@ def send_roadmap_email(to_email: str, username: str, roadmap: dict, pdf_bytes: b
             server.starttls()
             server.login(sender_email, sender_password)
             server.sendmail(sender_email, to_email, msg.as_string())
-        print(f"[Mailer] Email sent to {to_email} for '{roadmap.get('goal')}'")
+        print(f"[Mailer] Email sent to {to_email} for '{career_name}'")
         return {"success": True}
     except smtplib.SMTPAuthenticationError:
         return {

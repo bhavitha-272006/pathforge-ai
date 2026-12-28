@@ -1,2587 +1,10140 @@
 # roadmaps.py
-# 10 careers x 3 levels (beginner / intermediate / advanced)
-# All roadmaps share the same dict structure so roadmap.html works for all.
-#
-# Structure of every roadmap:
-# {
-#   "goal": str,
-#   "level": str,
-#   "duration": str,
-#   "hours_per_day": int,
-#   "source": "manual",
-#   "skills": [
-#       {
-#           "name": str,
-#           "duration": str,          # e.g. "1 week"
-#           "topics": [str, ...],
-#           "tasks":  [str, ...],
-#           "resources": [{"title": str, "url": str}, ...]
-#       },
-#       ...
-#   ]
-# }
+# 16 careers x 3 levels (beginner / intermediate / advanced) = 48 curated roadmaps
+# Data format: {career, level, duration, hours_per_day, source, nodes: [{id, t, time, d, res, subs}]}
 
-# ─────────────────────────────────────────────
-#  CAREER KEYS  (used for fuzzy matching)
-# ─────────────────────────────────────────────
-MANUAL_CAREERS = [
-    "frontend",
-    "backend",
-    "fullstack",
-    "full stack",
-    "ai engineer",
-    "machine learning",
-    "data scientist",
-    "cyber security",
-    "devops",
-    "mobile",
-    "android",
-    "ios",
-    "blockchain",
-    "game developer",
-    "game development",
-]
-
-
-# ─────────────────────────────────────────────
-#  1. FRONTEND DEVELOPER
-# ─────────────────────────────────────────────
 FRONTEND = {
     "beginner": {
-        "goal": "Frontend Developer",
+        "career": "Frontend Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "HTML Basics",
-                "duration": "1 week",
-                "topics": ["Tags & structure", "Forms", "Tables", "Semantic HTML"],
-                "tasks": ["Build a personal profile page", "Create a registration form"],
-                "resources": [
-                    {"title": "MDN HTML Guide", "url": "https://developer.mozilla.org/en-US/docs/Learn/HTML"},
-                    {"title": "W3Schools HTML", "url": "https://www.w3schools.com/html/"},
+                "id": "fe-b-0",
+                "t": "HTML Basics",
+                "time": "1 week",
+                "d": "Build a personal profile page \u00b7 Create a registration form",
+                "res": [
+                    [
+                        "MDN HTML Guide",
+                        "https://developer.mozilla.org/en-US/docs/Learn/HTML"
+                    ],
+                    [
+                        "W3Schools HTML",
+                        "https://www.w3schools.com/html/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-b-0-0",
+                        "t": "Tags & structure",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-0-1",
+                        "t": "Forms",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-0-2",
+                        "t": "Tables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-0-3",
+                        "t": "Semantic HTML",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "CSS Fundamentals",
-                "duration": "2 weeks",
-                "topics": ["Selectors", "Box model", "Flexbox", "Colors & fonts"],
-                "tasks": ["Style your profile page", "Build a responsive card layout"],
-                "resources": [
-                    {"title": "CSS Tricks", "url": "https://css-tricks.com/"},
-                    {"title": "Flexbox Froggy", "url": "https://flexboxfroggy.com/"},
+                "id": "fe-b-1",
+                "t": "CSS Fundamentals",
+                "time": "2 weeks",
+                "d": "Style your profile page \u00b7 Build a responsive card layout",
+                "res": [
+                    [
+                        "CSS Tricks",
+                        "https://css-tricks.com/"
+                    ],
+                    [
+                        "Flexbox Froggy",
+                        "https://flexboxfroggy.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-b-1-0",
+                        "t": "Selectors",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-1-1",
+                        "t": "Box model",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-1-2",
+                        "t": "Flexbox",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-1-3",
+                        "t": "Colors & fonts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "JavaScript Basics",
-                "duration": "3 weeks",
-                "topics": ["Variables", "Functions", "DOM manipulation", "Events"],
-                "tasks": ["Build a to-do list", "Create a simple calculator"],
-                "resources": [
-                    {"title": "JavaScript.info", "url": "https://javascript.info/"},
-                    {"title": "Eloquent JavaScript (free)", "url": "https://eloquentjavascript.net/"},
+                "id": "fe-b-2",
+                "t": "JavaScript Basics",
+                "time": "3 weeks",
+                "d": "Build a to-do list \u00b7 Create a simple calculator",
+                "res": [
+                    [
+                        "JavaScript.info",
+                        "https://javascript.info/"
+                    ],
+                    [
+                        "Eloquent JavaScript (free)",
+                        "https://eloquentjavascript.net/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-b-2-0",
+                        "t": "Variables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-2-1",
+                        "t": "Functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-2-2",
+                        "t": "DOM manipulation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-2-3",
+                        "t": "Events",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Responsive Design",
-                "duration": "1 week",
-                "topics": ["Media queries", "Mobile-first", "Viewport units"],
-                "tasks": ["Make your portfolio fully responsive"],
-                "resources": [
-                    {"title": "Responsive Web Design - freeCodeCamp", "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/"},
+                "id": "fe-b-3",
+                "t": "Responsive Design",
+                "time": "1 week",
+                "d": "Make your portfolio fully responsive",
+                "res": [
+                    [
+                        "Responsive Web Design - freeCodeCamp",
+                        "https://www.freecodecamp.org/learn/2022/responsive-web-design/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-b-3-0",
+                        "t": "Media queries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-3-1",
+                        "t": "Mobile-first",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-3-2",
+                        "t": "Viewport units",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Git & GitHub",
-                "duration": "1 week",
-                "topics": ["Init, commit, push", "Branching", "GitHub Pages"],
-                "tasks": ["Push your portfolio to GitHub", "Deploy using GitHub Pages"],
-                "resources": [
-                    {"title": "Git Handbook", "url": "https://guides.github.com/introduction/git-handbook/"},
+                "id": "fe-b-4",
+                "t": "Git & GitHub",
+                "time": "1 week",
+                "d": "Push your portfolio to GitHub \u00b7 Deploy using GitHub Pages",
+                "res": [
+                    [
+                        "Git Handbook",
+                        "https://guides.github.com/introduction/git-handbook/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "fe-b-4-0",
+                        "t": "Init, commit, push",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-4-1",
+                        "t": "Branching",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-b-4-2",
+                        "t": "GitHub Pages",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Frontend Developer"
     },
     "intermediate": {
-        "goal": "Frontend Developer",
+        "career": "Frontend Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Advanced CSS & Animations",
-                "duration": "1 week",
-                "topics": ["CSS Grid", "Custom properties", "Keyframes", "Transitions"],
-                "tasks": ["Build an animated landing page"],
-                "resources": [
-                    {"title": "CSS Grid Garden", "url": "https://cssgridgarden.com/"},
-                    {"title": "Animista", "url": "https://animista.net/"},
+                "id": "fe-i-0",
+                "t": "Advanced CSS & Animations",
+                "time": "1 week",
+                "d": "Build an animated landing page",
+                "res": [
+                    [
+                        "CSS Grid Garden",
+                        "https://cssgridgarden.com/"
+                    ],
+                    [
+                        "Animista",
+                        "https://animista.net/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-i-0-0",
+                        "t": "CSS Grid",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-0-1",
+                        "t": "Custom properties",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-0-2",
+                        "t": "Keyframes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-0-3",
+                        "t": "Transitions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "React.js",
-                "duration": "5 weeks",
-                "topics": ["Components", "Props & State", "Hooks", "React Router", "Context API"],
-                "tasks": ["Build a weather app", "Create a multi-page React portfolio"],
-                "resources": [
-                    {"title": "React Official Docs", "url": "https://react.dev/"},
-                    {"title": "Scrimba React Course", "url": "https://scrimba.com/learn/learnreact"},
+                "id": "fe-i-1",
+                "t": "React.js",
+                "time": "5 weeks",
+                "d": "Build a weather app \u00b7 Create a multi-page React portfolio",
+                "res": [
+                    [
+                        "React Official Docs",
+                        "https://react.dev/"
+                    ],
+                    [
+                        "Scrimba React Course",
+                        "https://scrimba.com/learn/learnreact"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-i-1-0",
+                        "t": "Components",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-1-1",
+                        "t": "Props & State",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-1-2",
+                        "t": "Hooks",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-1-3",
+                        "t": "React Router",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-1-4",
+                        "t": "Context API",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "API Integration",
-                "duration": "1 week",
-                "topics": ["fetch / axios", "REST APIs", "JSON handling", "Async/Await"],
-                "tasks": ["Build a movie search app using OMDB API"],
-                "resources": [
-                    {"title": "RapidAPI Learn", "url": "https://rapidapi.com/learn"},
+                "id": "fe-i-2",
+                "t": "API Integration",
+                "time": "1 week",
+                "d": "Build a movie search app using OMDB API",
+                "res": [
+                    [
+                        "RapidAPI Learn",
+                        "https://rapidapi.com/learn"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-i-2-0",
+                        "t": "fetch / axios",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-2-1",
+                        "t": "REST APIs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-2-2",
+                        "t": "JSON handling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-2-3",
+                        "t": "Async/Await",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "State Management",
-                "duration": "2 weeks",
-                "topics": ["Redux Toolkit", "Zustand", "Local vs global state"],
-                "tasks": ["Add Redux to your weather app"],
-                "resources": [
-                    {"title": "Redux Toolkit Docs", "url": "https://redux-toolkit.js.org/"},
+                "id": "fe-i-3",
+                "t": "State Management",
+                "time": "2 weeks",
+                "d": "Add Redux to your weather app",
+                "res": [
+                    [
+                        "Redux Toolkit Docs",
+                        "https://redux-toolkit.js.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-i-3-0",
+                        "t": "Redux Toolkit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-3-1",
+                        "t": "Zustand",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-3-2",
+                        "t": "Local vs global state",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Testing & Deployment",
-                "duration": "1 week",
-                "topics": ["Jest basics", "React Testing Library", "Netlify / Vercel deploy"],
-                "tasks": ["Write unit tests", "Deploy React app to Vercel"],
-                "resources": [
-                    {"title": "Testing Library Docs", "url": "https://testing-library.com/docs/"},
+                "id": "fe-i-4",
+                "t": "Testing & Deployment",
+                "time": "1 week",
+                "d": "Write unit tests \u00b7 Deploy React app to Vercel",
+                "res": [
+                    [
+                        "Testing Library Docs",
+                        "https://testing-library.com/docs/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "fe-i-4-0",
+                        "t": "Jest basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-4-1",
+                        "t": "React Testing Library",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-i-4-2",
+                        "t": "Netlify / Vercel deploy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Frontend Developer"
     },
     "advanced": {
-        "goal": "Frontend Developer",
+        "career": "Frontend Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "TypeScript",
-                "duration": "2 weeks",
-                "topics": ["Types & interfaces", "Generics", "Strict mode", "TS with React"],
-                "tasks": ["Convert a React project to TypeScript"],
-                "resources": [
-                    {"title": "TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/"},
+                "id": "fe-a-0",
+                "t": "TypeScript",
+                "time": "2 weeks",
+                "d": "Convert a React project to TypeScript",
+                "res": [
+                    [
+                        "TypeScript Handbook",
+                        "https://www.typescriptlang.org/docs/handbook/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-a-0-0",
+                        "t": "Types & interfaces",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-0-1",
+                        "t": "Generics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-0-2",
+                        "t": "Strict mode",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-0-3",
+                        "t": "TS with React",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Next.js",
-                "duration": "4 weeks",
-                "topics": ["SSR vs SSG", "App Router", "API routes", "Image optimization"],
-                "tasks": ["Build a blog with Next.js and MDX"],
-                "resources": [
-                    {"title": "Next.js Learn", "url": "https://nextjs.org/learn"},
+                "id": "fe-a-1",
+                "t": "Next.js",
+                "time": "4 weeks",
+                "d": "Build a blog with Next.js and MDX",
+                "res": [
+                    [
+                        "Next.js Learn",
+                        "https://nextjs.org/learn"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-a-1-0",
+                        "t": "SSR vs SSG",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-1-1",
+                        "t": "App Router",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-1-2",
+                        "t": "API routes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-1-3",
+                        "t": "Image optimization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Performance Optimization",
-                "duration": "2 weeks",
-                "topics": ["Lazy loading", "Code splitting", "Web Vitals", "Lighthouse audits"],
-                "tasks": ["Achieve 90+ Lighthouse score on your app"],
-                "resources": [
-                    {"title": "Web.dev Performance", "url": "https://web.dev/performance/"},
+                "id": "fe-a-2",
+                "t": "Performance Optimization",
+                "time": "2 weeks",
+                "d": "Achieve 90+ Lighthouse score on your app",
+                "res": [
+                    [
+                        "Web.dev Performance",
+                        "https://web.dev/performance/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-a-2-0",
+                        "t": "Lazy loading",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-2-1",
+                        "t": "Code splitting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-2-2",
+                        "t": "Web Vitals",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-2-3",
+                        "t": "Lighthouse audits",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Micro-frontends & Design Systems",
-                "duration": "3 weeks",
-                "topics": ["Module federation", "Storybook", "Component tokens", "Monorepos"],
-                "tasks": ["Build a Storybook component library"],
-                "resources": [
-                    {"title": "Storybook Docs", "url": "https://storybook.js.org/docs/"},
+                "id": "fe-a-3",
+                "t": "Micro-frontends & Design Systems",
+                "time": "3 weeks",
+                "d": "Build a Storybook component library",
+                "res": [
+                    [
+                        "Storybook Docs",
+                        "https://storybook.js.org/docs/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fe-a-3-0",
+                        "t": "Module federation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-3-1",
+                        "t": "Storybook",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-3-2",
+                        "t": "Component tokens",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-3-3",
+                        "t": "Monorepos",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "System Design for Frontend",
-                "duration": "2 weeks",
-                "topics": ["Caching strategies", "CDN", "Frontend architecture patterns"],
-                "tasks": ["Design a scalable e-commerce frontend architecture"],
-                "resources": [
-                    {"title": "Frontend System Design", "url": "https://frontendmastery.com/posts/frontend-system-design/"},
+                "id": "fe-a-4",
+                "t": "System Design for Frontend",
+                "time": "2 weeks",
+                "d": "Design a scalable e-commerce frontend architecture",
+                "res": [
+                    [
+                        "Frontend System Design",
+                        "https://frontendmastery.com/posts/frontend-system-design/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "fe-a-4-0",
+                        "t": "Caching strategies",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-4-1",
+                        "t": "CDN",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fe-a-4-2",
+                        "t": "Frontend architecture patterns",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Frontend Developer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  2. BACKEND DEVELOPER
-# ─────────────────────────────────────────────
 BACKEND = {
     "beginner": {
-        "goal": "Backend Developer",
+        "career": "Backend Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Python Basics",
-                "duration": "2 weeks",
-                "topics": ["Data types", "Functions", "OOP", "File I/O"],
-                "tasks": ["Write a CLI task manager", "Build a number guessing game"],
-                "resources": [
-                    {"title": "Python.org Tutorial", "url": "https://docs.python.org/3/tutorial/"},
-                    {"title": "Automate the Boring Stuff (free)", "url": "https://automatetheboringstuff.com/"},
+                "id": "be-b-0",
+                "t": "Python Basics",
+                "time": "2 weeks",
+                "d": "Write a CLI task manager \u00b7 Build a number guessing game",
+                "res": [
+                    [
+                        "Python.org Tutorial",
+                        "https://docs.python.org/3/tutorial/"
+                    ],
+                    [
+                        "Automate the Boring Stuff (free)",
+                        "https://automatetheboringstuff.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-b-0-0",
+                        "t": "Data types",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-0-1",
+                        "t": "Functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-0-2",
+                        "t": "OOP",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-0-3",
+                        "t": "File I/O",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Flask Framework",
-                "duration": "2 weeks",
-                "topics": ["Routes", "Templates", "Forms", "Flask-SQLAlchemy"],
-                "tasks": ["Build a simple blog REST API"],
-                "resources": [
-                    {"title": "Flask Mega-Tutorial", "url": "https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world"},
+                "id": "be-b-1",
+                "t": "Flask Framework",
+                "time": "2 weeks",
+                "d": "Build a simple blog REST API",
+                "res": [
+                    [
+                        "Flask Mega-Tutorial",
+                        "https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-b-1-0",
+                        "t": "Routes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-1-1",
+                        "t": "Templates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-1-2",
+                        "t": "Forms",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-1-3",
+                        "t": "Flask-SQLAlchemy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SQL & Databases",
-                "duration": "2 weeks",
-                "topics": ["SELECT/INSERT/UPDATE/DELETE", "Joins", "SQLite", "PostgreSQL basics"],
-                "tasks": ["Design a library management DB", "Connect Flask to SQLite"],
-                "resources": [
-                    {"title": "SQLZoo", "url": "https://sqlzoo.net/"},
-                    {"title": "SQLite Tutorial", "url": "https://www.sqlitetutorial.net/"},
+                "id": "be-b-2",
+                "t": "SQL & Databases",
+                "time": "2 weeks",
+                "d": "Design a library management DB \u00b7 Connect Flask to SQLite",
+                "res": [
+                    [
+                        "SQLZoo",
+                        "https://sqlzoo.net/"
+                    ],
+                    [
+                        "SQLite Tutorial",
+                        "https://www.sqlitetutorial.net/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-b-2-0",
+                        "t": "SELECT/INSERT/UPDATE/DELETE",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-2-1",
+                        "t": "Joins",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-2-2",
+                        "t": "SQLite",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-2-3",
+                        "t": "PostgreSQL basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "REST API Design",
-                "duration": "1 week",
-                "topics": ["HTTP methods", "Status codes", "JSON", "Postman testing"],
-                "tasks": ["Build a CRUD API for a bookstore"],
-                "resources": [
-                    {"title": "REST API Tutorial", "url": "https://restfulapi.net/"},
+                "id": "be-b-3",
+                "t": "REST API Design",
+                "time": "1 week",
+                "d": "Build a CRUD API for a bookstore",
+                "res": [
+                    [
+                        "REST API Tutorial",
+                        "https://restfulapi.net/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-b-3-0",
+                        "t": "HTTP methods",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-3-1",
+                        "t": "Status codes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-3-2",
+                        "t": "JSON",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-3-3",
+                        "t": "Postman testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Authentication Basics",
-                "duration": "1 week",
-                "topics": ["Sessions", "Flask-Login", "Password hashing"],
-                "tasks": ["Add login/logout to your Flask app"],
-                "resources": [
-                    {"title": "Flask-Login Docs", "url": "https://flask-login.readthedocs.io/"},
+                "id": "be-b-4",
+                "t": "Authentication Basics",
+                "time": "1 week",
+                "d": "Add login/logout to your Flask app",
+                "res": [
+                    [
+                        "Flask-Login Docs",
+                        "https://flask-login.readthedocs.io/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "be-b-4-0",
+                        "t": "Sessions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-4-1",
+                        "t": "Flask-Login",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-b-4-2",
+                        "t": "Password hashing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Backend Developer"
     },
     "intermediate": {
-        "goal": "Backend Developer",
+        "career": "Backend Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Django Framework",
-                "duration": "4 weeks",
-                "topics": ["Models", "Views", "Templates", "Admin", "DRF"],
-                "tasks": ["Build a full CRUD app with Django REST Framework"],
-                "resources": [
-                    {"title": "Django Docs", "url": "https://docs.djangoproject.com/"},
-                    {"title": "DRF Tutorial", "url": "https://www.django-rest-framework.org/tutorial/"},
+                "id": "be-i-0",
+                "t": "Django Framework",
+                "time": "4 weeks",
+                "d": "Build a full CRUD app with Django REST Framework",
+                "res": [
+                    [
+                        "Django Docs",
+                        "https://docs.djangoproject.com/"
+                    ],
+                    [
+                        "DRF Tutorial",
+                        "https://www.django-rest-framework.org/tutorial/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-i-0-0",
+                        "t": "Models",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-0-1",
+                        "t": "Views",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-0-2",
+                        "t": "Templates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-0-3",
+                        "t": "Admin",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-0-4",
+                        "t": "DRF",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "PostgreSQL & ORM",
-                "duration": "2 weeks",
-                "topics": ["Advanced queries", "Indexes", "Migrations", "SQLAlchemy ORM"],
-                "tasks": ["Optimize slow queries with EXPLAIN ANALYZE"],
-                "resources": [
-                    {"title": "PostgreSQL Tutorial", "url": "https://www.postgresqltutorial.com/"},
+                "id": "be-i-1",
+                "t": "PostgreSQL & ORM",
+                "time": "2 weeks",
+                "d": "Optimize slow queries with EXPLAIN ANALYZE",
+                "res": [
+                    [
+                        "PostgreSQL Tutorial",
+                        "https://www.postgresqltutorial.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-i-1-0",
+                        "t": "Advanced queries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-1-1",
+                        "t": "Indexes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-1-2",
+                        "t": "Migrations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-1-3",
+                        "t": "SQLAlchemy ORM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "JWT & OAuth",
-                "duration": "1 week",
-                "topics": ["JWT tokens", "Refresh tokens", "OAuth2 flow", "Google login"],
-                "tasks": ["Implement JWT auth in your API"],
-                "resources": [
-                    {"title": "JWT.io", "url": "https://jwt.io/introduction/"},
+                "id": "be-i-2",
+                "t": "JWT & OAuth",
+                "time": "1 week",
+                "d": "Implement JWT auth in your API",
+                "res": [
+                    [
+                        "JWT.io",
+                        "https://jwt.io/introduction/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-i-2-0",
+                        "t": "JWT tokens",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-2-1",
+                        "t": "Refresh tokens",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-2-2",
+                        "t": "OAuth2 flow",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-2-3",
+                        "t": "Google login",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Caching & Redis",
-                "duration": "2 weeks",
-                "topics": ["Redis data structures", "Cache-aside pattern", "Rate limiting"],
-                "tasks": ["Add Redis caching to your API endpoints"],
-                "resources": [
-                    {"title": "Redis University", "url": "https://university.redis.com/"},
+                "id": "be-i-3",
+                "t": "Caching & Redis",
+                "time": "2 weeks",
+                "d": "Add Redis caching to your API endpoints",
+                "res": [
+                    [
+                        "Redis University",
+                        "https://university.redis.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-i-3-0",
+                        "t": "Redis data structures",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-3-1",
+                        "t": "Cache-aside pattern",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-3-2",
+                        "t": "Rate limiting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Testing & CI",
-                "duration": "1 week",
-                "topics": ["pytest", "Fixtures", "Mocking", "GitHub Actions"],
-                "tasks": ["Write 80% test coverage for your API"],
-                "resources": [
-                    {"title": "pytest Docs", "url": "https://docs.pytest.org/"},
+                "id": "be-i-4",
+                "t": "Testing & CI",
+                "time": "1 week",
+                "d": "Write 80% test coverage for your API",
+                "res": [
+                    [
+                        "pytest Docs",
+                        "https://docs.pytest.org/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "be-i-4-0",
+                        "t": "pytest",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-4-1",
+                        "t": "Fixtures",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-4-2",
+                        "t": "Mocking",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-i-4-3",
+                        "t": "GitHub Actions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Backend Developer"
     },
     "advanced": {
-        "goal": "Backend Developer",
+        "career": "Backend Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Microservices Architecture",
-                "duration": "3 weeks",
-                "topics": ["Service decomposition", "API Gateway", "Inter-service communication"],
-                "tasks": ["Split a monolith into 3 microservices"],
-                "resources": [
-                    {"title": "Microservices.io", "url": "https://microservices.io/"},
+                "id": "be-a-0",
+                "t": "Microservices Architecture",
+                "time": "3 weeks",
+                "d": "Split a monolith into 3 microservices",
+                "res": [
+                    [
+                        "Microservices.io",
+                        "https://microservices.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-a-0-0",
+                        "t": "Service decomposition",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-0-1",
+                        "t": "API Gateway",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-0-2",
+                        "t": "Inter-service communication",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Message Queues",
-                "duration": "2 weeks",
-                "topics": ["RabbitMQ", "Celery", "Kafka basics", "Async task processing"],
-                "tasks": ["Build an async email notification system with Celery"],
-                "resources": [
-                    {"title": "Celery Docs", "url": "https://docs.celeryq.dev/"},
+                "id": "be-a-1",
+                "t": "Message Queues",
+                "time": "2 weeks",
+                "d": "Build an async email notification system with Celery",
+                "res": [
+                    [
+                        "Celery Docs",
+                        "https://docs.celeryq.dev/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-a-1-0",
+                        "t": "RabbitMQ",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-1-1",
+                        "t": "Celery",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-1-2",
+                        "t": "Kafka basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-1-3",
+                        "t": "Async task processing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Docker & Kubernetes",
-                "duration": "3 weeks",
-                "topics": ["Dockerfiles", "Compose", "K8s Pods & Services", "Helm"],
-                "tasks": ["Containerize your API and deploy to Kubernetes"],
-                "resources": [
-                    {"title": "Play with Docker", "url": "https://labs.play-with-docker.com/"},
-                    {"title": "Kubernetes.io Learn", "url": "https://kubernetes.io/docs/tutorials/"},
+                "id": "be-a-2",
+                "t": "Docker & Kubernetes",
+                "time": "3 weeks",
+                "d": "Containerize your API and deploy to Kubernetes",
+                "res": [
+                    [
+                        "Play with Docker",
+                        "https://labs.play-with-docker.com/"
+                    ],
+                    [
+                        "Kubernetes.io Learn",
+                        "https://kubernetes.io/docs/tutorials/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-a-2-0",
+                        "t": "Dockerfiles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-2-1",
+                        "t": "Compose",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-2-2",
+                        "t": "K8s Pods & Services",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-2-3",
+                        "t": "Helm",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "System Design",
-                "duration": "4 weeks",
-                "topics": ["Load balancing", "CAP theorem", "Sharding", "Design interviews"],
-                "tasks": ["Design Twitter / URL shortener from scratch"],
-                "resources": [
-                    {"title": "System Design Primer", "url": "https://github.com/donnemartin/system-design-primer"},
+                "id": "be-a-3",
+                "t": "System Design",
+                "time": "4 weeks",
+                "d": "Design Twitter / URL shortener from scratch",
+                "res": [
+                    [
+                        "System Design Primer",
+                        "https://github.com/donnemartin/system-design-primer"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "be-a-3-0",
+                        "t": "Load balancing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-3-1",
+                        "t": "CAP theorem",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-3-2",
+                        "t": "Sharding",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-3-3",
+                        "t": "Design interviews",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Observability",
-                "duration": "1 week",
-                "topics": ["Logging (structlog)", "Metrics (Prometheus)", "Tracing (OpenTelemetry)"],
-                "tasks": ["Add structured logging and Prometheus metrics to your API"],
-                "resources": [
-                    {"title": "OpenTelemetry Docs", "url": "https://opentelemetry.io/docs/"},
+                "id": "be-a-4",
+                "t": "Observability",
+                "time": "1 week",
+                "d": "Add structured logging and Prometheus metrics to your API",
+                "res": [
+                    [
+                        "OpenTelemetry Docs",
+                        "https://opentelemetry.io/docs/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "be-a-4-0",
+                        "t": "Logging (structlog)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-4-1",
+                        "t": "Metrics (Prometheus)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "be-a-4-2",
+                        "t": "Tracing (OpenTelemetry)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Backend Developer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  3. AI / ML ENGINEER
-# ─────────────────────────────────────────────
-AI_ML = {
+FULLSTACK = {
     "beginner": {
-        "goal": "AI / ML Engineer",
+        "career": "Full Stack Developer",
         "level": "Beginner",
-        "duration": "3 months",
+        "duration": "4 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Python for Data",
-                "duration": "2 weeks",
-                "topics": ["NumPy", "Pandas", "Matplotlib", "Jupyter Notebooks"],
-                "tasks": ["Analyze a CSV dataset", "Create 5 types of charts"],
-                "resources": [
-                    {"title": "Kaggle Python Course (free)", "url": "https://www.kaggle.com/learn/python"},
-                    {"title": "Kaggle Pandas Course (free)", "url": "https://www.kaggle.com/learn/pandas"},
+                "id": "fs-b-0",
+                "t": "HTML, CSS & JavaScript",
+                "time": "3 weeks",
+                "d": "Build a responsive landing page",
+                "res": [
+                    [
+                        "The Odin Project (free)",
+                        "https://www.theodinproject.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-b-0-0",
+                        "t": "Semantic HTML",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-0-1",
+                        "t": "Flexbox",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-0-2",
+                        "t": "JS DOM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-0-3",
+                        "t": "ES6+",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Math Foundations",
-                "duration": "2 weeks",
-                "topics": ["Linear algebra basics", "Statistics", "Probability", "Derivatives"],
-                "tasks": ["Implement linear regression from scratch using NumPy"],
-                "resources": [
-                    {"title": "3Blue1Brown Essence of Linear Algebra", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"},
-                    {"title": "Khan Academy Statistics", "url": "https://www.khanacademy.org/math/statistics-probability"},
+                "id": "fs-b-1",
+                "t": "Python & Flask",
+                "time": "3 weeks",
+                "d": "Build a simple blog with Flask",
+                "res": [
+                    [
+                        "Flask Mega-Tutorial",
+                        "https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-b-1-0",
+                        "t": "Routes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-1-1",
+                        "t": "Templates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-1-2",
+                        "t": "Forms",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-1-3",
+                        "t": "SQLite",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "ML with Scikit-learn",
-                "duration": "3 weeks",
-                "topics": ["Supervised learning", "Classification", "Regression", "Model evaluation"],
-                "tasks": ["Build a spam classifier", "Predict house prices"],
-                "resources": [
-                    {"title": "Scikit-learn Tutorial", "url": "https://scikit-learn.org/stable/tutorial/"},
-                    {"title": "Kaggle Intro to ML (free)", "url": "https://www.kaggle.com/learn/intro-to-machine-learning"},
+                "id": "fs-b-2",
+                "t": "Databases",
+                "time": "2 weeks",
+                "d": "Build a contact book with a database",
+                "res": [
+                    [
+                        "SQLZoo",
+                        "https://sqlzoo.net/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-b-2-0",
+                        "t": "SQL basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-2-1",
+                        "t": "SQLite",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-2-2",
+                        "t": "SQLAlchemy ORM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-2-3",
+                        "t": "CRUD operations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Data Preprocessing",
-                "duration": "1 week",
-                "topics": ["Missing values", "Encoding", "Scaling", "Train/test split"],
-                "tasks": ["Clean a real-world messy dataset from Kaggle"],
-                "resources": [
-                    {"title": "Kaggle Data Cleaning (free)", "url": "https://www.kaggle.com/learn/data-cleaning"},
+                "id": "fs-b-3",
+                "t": "First Full Stack Project",
+                "time": "2 weeks",
+                "d": "Build a task manager app with login, CRUD, and a styled UI",
+                "res": [
+                    [
+                        "Full Stack Python",
+                        "https://www.fullstackpython.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "fs-b-3-0",
+                        "t": "Frontend + backend integration",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-3-1",
+                        "t": "Forms to DB",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-b-3-2",
+                        "t": "User sessions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Full Stack Developer"
     },
     "intermediate": {
-        "goal": "AI / ML Engineer",
+        "career": "Full Stack Developer",
         "level": "Intermediate",
         "duration": "5 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Deep Learning with TensorFlow/Keras",
-                "duration": "4 weeks",
-                "topics": ["Neural networks", "CNNs", "Activation functions", "Backpropagation"],
-                "tasks": ["Build an image classifier (CIFAR-10)", "Recognize handwritten digits"],
-                "resources": [
-                    {"title": "TensorFlow Tutorials", "url": "https://www.tensorflow.org/tutorials"},
-                    {"title": "Deep Learning Specialization (audit free)", "url": "https://www.coursera.org/specializations/deep-learning"},
+                "id": "fs-i-0",
+                "t": "React.js",
+                "time": "4 weeks",
+                "d": "Build a React frontend that consumes your Flask API",
+                "res": [
+                    [
+                        "React Official Docs",
+                        "https://react.dev/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-i-0-0",
+                        "t": "Components",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-0-1",
+                        "t": "Hooks",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-0-2",
+                        "t": "React Router",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-0-3",
+                        "t": "Context API",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Natural Language Processing",
-                "duration": "3 weeks",
-                "topics": ["Tokenization", "Word embeddings", "RNNs", "HuggingFace basics"],
-                "tasks": ["Sentiment analysis on movie reviews", "Text classification pipeline"],
-                "resources": [
-                    {"title": "HuggingFace NLP Course (free)", "url": "https://huggingface.co/learn/nlp-course"},
+                "id": "fs-i-1",
+                "t": "REST API with Flask/Django",
+                "time": "3 weeks",
+                "d": "Build a fully authenticated REST API",
+                "res": [
+                    [
+                        "Flask-RESTful Docs",
+                        "https://flask-restful.readthedocs.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-i-1-0",
+                        "t": "Flask-RESTful",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-1-1",
+                        "t": "Serialization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-1-2",
+                        "t": "JWT auth",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-1-3",
+                        "t": "CORS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "PyTorch",
-                "duration": "3 weeks",
-                "topics": ["Tensors", "Autograd", "Custom datasets", "Training loops"],
-                "tasks": ["Reimplement a Keras model in PyTorch"],
-                "resources": [
-                    {"title": "PyTorch Tutorials", "url": "https://pytorch.org/tutorials/"},
+                "id": "fs-i-2",
+                "t": "PostgreSQL",
+                "time": "2 weeks",
+                "d": "Migrate your SQLite app to PostgreSQL",
+                "res": [
+                    [
+                        "PostgreSQL Tutorial",
+                        "https://www.postgresqltutorial.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "fs-i-2-0",
+                        "t": "Advanced queries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-2-1",
+                        "t": "Indexes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-2-2",
+                        "t": "Relationships",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-2-3",
+                        "t": "Migrations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Model Evaluation & Tuning",
-                "duration": "2 weeks",
-                "topics": ["Cross-validation", "Hyperparameter tuning", "Confusion matrix", "ROC-AUC"],
-                "tasks": ["Tune a model with Optuna or GridSearchCV"],
-                "resources": [
-                    {"title": "Optuna Docs", "url": "https://optuna.readthedocs.io/"},
+                "id": "fs-i-3",
+                "t": "Deployment",
+                "time": "2 weeks",
+                "d": "Deploy your full stack app publicly",
+                "res": [
+                    [
+                        "Railway.app",
+                        "https://railway.app/"
+                    ],
+                    [
+                        "Render Docs",
+                        "https://render.com/docs"
+                    ]
                 ],
-            },
-            {
-                "name": "ML Project End-to-End",
-                "duration": "2 weeks",
-                "topics": ["Problem framing", "EDA", "Feature engineering", "Deployment basics"],
-                "tasks": ["Complete a Kaggle competition end-to-end"],
-                "resources": [
-                    {"title": "Kaggle Competitions", "url": "https://www.kaggle.com/competitions"},
-                ],
-            },
+                "subs": [
+                    {
+                        "id": "fs-i-3-0",
+                        "t": "Heroku / Railway",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-3-1",
+                        "t": "Render",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-3-2",
+                        "t": "Environment variables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-i-3-3",
+                        "t": "Production config",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Full Stack Developer"
     },
     "advanced": {
-        "goal": "AI / ML Engineer",
+        "career": "Full Stack Developer",
+        "level": "Advanced",
+        "duration": "5 months",
+        "hours_per_day": 4,
+        "source": "curated",
+        "nodes": [
+            {
+                "id": "fs-a-0",
+                "t": "Next.js + TypeScript",
+                "time": "4 weeks",
+                "d": "Build a SaaS app with Next.js App Router",
+                "res": [
+                    [
+                        "Next.js Learn",
+                        "https://nextjs.org/learn"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "fs-a-0-0",
+                        "t": "App Router",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-0-1",
+                        "t": "Server components",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-0-2",
+                        "t": "TypeScript",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-0-3",
+                        "t": "tRPC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "fs-a-1",
+                "t": "GraphQL",
+                "time": "2 weeks",
+                "d": "Replace your REST API with GraphQL",
+                "res": [
+                    [
+                        "Apollo GraphQL Tutorial",
+                        "https://www.apollographql.com/tutorials/"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "fs-a-1-0",
+                        "t": "Schema definition",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-1-1",
+                        "t": "Resolvers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-1-2",
+                        "t": "Apollo Client",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-1-3",
+                        "t": "Subscriptions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "fs-a-2",
+                "t": "Real-time Features",
+                "time": "2 weeks",
+                "d": "Build a real-time chat feature",
+                "res": [
+                    [
+                        "Socket.io Docs",
+                        "https://socket.io/docs/v4/"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "fs-a-2-0",
+                        "t": "WebSockets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-2-1",
+                        "t": "Socket.io",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-2-2",
+                        "t": "SSE",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-2-3",
+                        "t": "Live collaboration",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "fs-a-3",
+                "t": "Full Stack Architecture",
+                "time": "3 weeks",
+                "d": "Design and implement a scalable multi-tenant SaaS",
+                "res": [
+                    [
+                        "Turborepo Docs",
+                        "https://turbo.build/repo/docs"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "fs-a-3-0",
+                        "t": "Monorepo setup (Turborepo)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-3-1",
+                        "t": "Edge functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-3-2",
+                        "t": "Caching layers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "fs-a-3-3",
+                        "t": "Scalability",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
+        ],
+        "goal": "Full Stack Developer"
+    }
+}
+
+AI_ML = {
+    "beginner": {
+        "career": "AI / ML Engineer",
+        "level": "Beginner",
+        "duration": "3 months",
+        "hours_per_day": 2,
+        "source": "curated",
+        "nodes": [
+            {
+                "id": "ai-b-0",
+                "t": "Python for Data",
+                "time": "2 weeks",
+                "d": "Analyze a CSV dataset \u00b7 Create 5 types of charts",
+                "res": [
+                    [
+                        "Kaggle Python Course (free)",
+                        "https://www.kaggle.com/learn/python"
+                    ],
+                    [
+                        "Kaggle Pandas Course (free)",
+                        "https://www.kaggle.com/learn/pandas"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-b-0-0",
+                        "t": "NumPy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-0-1",
+                        "t": "Pandas",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-0-2",
+                        "t": "Matplotlib",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-0-3",
+                        "t": "Jupyter Notebooks",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-b-1",
+                "t": "Math Foundations",
+                "time": "2 weeks",
+                "d": "Implement linear regression from scratch using NumPy",
+                "res": [
+                    [
+                        "3Blue1Brown Essence of Linear Algebra",
+                        "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+                    ],
+                    [
+                        "Khan Academy Statistics",
+                        "https://www.khanacademy.org/math/statistics-probability"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-b-1-0",
+                        "t": "Linear algebra basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-1-1",
+                        "t": "Statistics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-1-2",
+                        "t": "Probability",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-1-3",
+                        "t": "Derivatives",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-b-2",
+                "t": "ML with Scikit-learn",
+                "time": "3 weeks",
+                "d": "Build a spam classifier \u00b7 Predict house prices",
+                "res": [
+                    [
+                        "Scikit-learn Tutorial",
+                        "https://scikit-learn.org/stable/tutorial/"
+                    ],
+                    [
+                        "Kaggle Intro to ML (free)",
+                        "https://www.kaggle.com/learn/intro-to-machine-learning"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-b-2-0",
+                        "t": "Supervised learning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-2-1",
+                        "t": "Classification",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-2-2",
+                        "t": "Regression",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-2-3",
+                        "t": "Model evaluation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-b-3",
+                "t": "Data Preprocessing",
+                "time": "1 week",
+                "d": "Clean a real-world messy dataset from Kaggle",
+                "res": [
+                    [
+                        "Kaggle Data Cleaning (free)",
+                        "https://www.kaggle.com/learn/data-cleaning"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-b-3-0",
+                        "t": "Missing values",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-3-1",
+                        "t": "Encoding",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-3-2",
+                        "t": "Scaling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-b-3-3",
+                        "t": "Train/test split",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
+        ],
+        "goal": "AI / ML Engineer"
+    },
+    "intermediate": {
+        "career": "AI / ML Engineer",
+        "level": "Intermediate",
+        "duration": "5 months",
+        "hours_per_day": 3,
+        "source": "curated",
+        "nodes": [
+            {
+                "id": "ai-i-0",
+                "t": "Deep Learning with TensorFlow/Keras",
+                "time": "4 weeks",
+                "d": "Build an image classifier (CIFAR-10) \u00b7 Recognize handwritten digits",
+                "res": [
+                    [
+                        "TensorFlow Tutorials",
+                        "https://www.tensorflow.org/tutorials"
+                    ],
+                    [
+                        "Deep Learning Specialization (audit free)",
+                        "https://www.coursera.org/specializations/deep-learning"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-i-0-0",
+                        "t": "Neural networks",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-0-1",
+                        "t": "CNNs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-0-2",
+                        "t": "Activation functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-0-3",
+                        "t": "Backpropagation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-i-1",
+                "t": "Natural Language Processing",
+                "time": "3 weeks",
+                "d": "Sentiment analysis on movie reviews \u00b7 Text classification pipeline",
+                "res": [
+                    [
+                        "HuggingFace NLP Course (free)",
+                        "https://huggingface.co/learn/nlp-course"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-i-1-0",
+                        "t": "Tokenization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-1-1",
+                        "t": "Word embeddings",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-1-2",
+                        "t": "RNNs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-1-3",
+                        "t": "HuggingFace basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-i-2",
+                "t": "PyTorch",
+                "time": "3 weeks",
+                "d": "Reimplement a Keras model in PyTorch",
+                "res": [
+                    [
+                        "PyTorch Tutorials",
+                        "https://pytorch.org/tutorials/"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-i-2-0",
+                        "t": "Tensors",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-2-1",
+                        "t": "Autograd",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-2-2",
+                        "t": "Custom datasets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-2-3",
+                        "t": "Training loops",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-i-3",
+                "t": "Model Evaluation & Tuning",
+                "time": "2 weeks",
+                "d": "Tune a model with Optuna or GridSearchCV",
+                "res": [
+                    [
+                        "Optuna Docs",
+                        "https://optuna.readthedocs.io/"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-i-3-0",
+                        "t": "Cross-validation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-3-1",
+                        "t": "Hyperparameter tuning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-3-2",
+                        "t": "Confusion matrix",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-3-3",
+                        "t": "ROC-AUC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            },
+            {
+                "id": "ai-i-4",
+                "t": "ML Project End-to-End",
+                "time": "2 weeks",
+                "d": "Complete a Kaggle competition end-to-end",
+                "res": [
+                    [
+                        "Kaggle Competitions",
+                        "https://www.kaggle.com/competitions"
+                    ]
+                ],
+                "subs": [
+                    {
+                        "id": "ai-i-4-0",
+                        "t": "Problem framing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-4-1",
+                        "t": "EDA",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-4-2",
+                        "t": "Feature engineering",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-i-4-3",
+                        "t": "Deployment basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
+        ],
+        "goal": "AI / ML Engineer"
+    },
+    "advanced": {
+        "career": "AI / ML Engineer",
         "level": "Advanced",
         "duration": "6 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Transformers & LLMs",
-                "duration": "4 weeks",
-                "topics": ["Attention mechanism", "BERT/GPT architecture", "Fine-tuning", "PEFT/LoRA"],
-                "tasks": ["Fine-tune a HuggingFace model on a custom dataset"],
-                "resources": [
-                    {"title": "HuggingFace Transformers", "url": "https://huggingface.co/docs/transformers"},
-                    {"title": "Andrej Karpathy - Build GPT", "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY"},
+                "id": "ai-a-0",
+                "t": "Transformers & LLMs",
+                "time": "4 weeks",
+                "d": "Fine-tune a HuggingFace model on a custom dataset",
+                "res": [
+                    [
+                        "HuggingFace Transformers",
+                        "https://huggingface.co/docs/transformers"
+                    ],
+                    [
+                        "Andrej Karpathy - Build GPT",
+                        "https://www.youtube.com/watch?v=kCc8FmEb1nY"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ai-a-0-0",
+                        "t": "Attention mechanism",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-0-1",
+                        "t": "BERT/GPT architecture",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-0-2",
+                        "t": "Fine-tuning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-0-3",
+                        "t": "PEFT/LoRA",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "MLOps",
-                "duration": "3 weeks",
-                "topics": ["MLflow", "DVC", "Model versioning", "CI/CD for ML"],
-                "tasks": ["Track experiments with MLflow", "Version datasets with DVC"],
-                "resources": [
-                    {"title": "MLflow Docs", "url": "https://mlflow.org/docs/latest/index.html"},
+                "id": "ai-a-1",
+                "t": "MLOps",
+                "time": "3 weeks",
+                "d": "Track experiments with MLflow \u00b7 Version datasets with DVC",
+                "res": [
+                    [
+                        "MLflow Docs",
+                        "https://mlflow.org/docs/latest/index.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ai-a-1-0",
+                        "t": "MLflow",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-1-1",
+                        "t": "DVC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-1-2",
+                        "t": "Model versioning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-1-3",
+                        "t": "CI/CD for ML",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Model Deployment",
-                "duration": "3 weeks",
-                "topics": ["FastAPI serving", "ONNX", "TorchServe", "Gradio / Streamlit"],
-                "tasks": ["Deploy a model as a REST API with FastAPI"],
-                "resources": [
-                    {"title": "FastAPI Docs", "url": "https://fastapi.tiangolo.com/"},
-                    {"title": "Gradio Docs", "url": "https://www.gradio.app/docs/"},
+                "id": "ai-a-2",
+                "t": "Model Deployment",
+                "time": "3 weeks",
+                "d": "Deploy a model as a REST API with FastAPI",
+                "res": [
+                    [
+                        "FastAPI Docs",
+                        "https://fastapi.tiangolo.com/"
+                    ],
+                    [
+                        "Gradio Docs",
+                        "https://www.gradio.app/docs/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ai-a-2-0",
+                        "t": "FastAPI serving",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-2-1",
+                        "t": "ONNX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-2-2",
+                        "t": "TorchServe",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-2-3",
+                        "t": "Gradio / Streamlit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Reinforcement Learning",
-                "duration": "3 weeks",
-                "topics": ["MDPs", "Q-learning", "Policy gradient", "OpenAI Gym"],
-                "tasks": ["Train an agent to play CartPole"],
-                "resources": [
-                    {"title": "Spinning Up in RL (OpenAI)", "url": "https://spinningup.openai.com/"},
+                "id": "ai-a-3",
+                "t": "Reinforcement Learning",
+                "time": "3 weeks",
+                "d": "Train an agent to play CartPole",
+                "res": [
+                    [
+                        "Spinning Up in RL (OpenAI)",
+                        "https://spinningup.openai.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ai-a-3-0",
+                        "t": "MDPs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-3-1",
+                        "t": "Q-learning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-3-2",
+                        "t": "Policy gradient",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-3-3",
+                        "t": "OpenAI Gym",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "AI Research & Paper Reading",
-                "duration": "3 weeks",
-                "topics": ["Reading arxiv papers", "Reproducing results", "Writing reports"],
-                "tasks": ["Reproduce one arxiv paper result", "Write a short research report"],
-                "resources": [
-                    {"title": "Papers With Code", "url": "https://paperswithcode.com/"},
-                    {"title": "Arxiv CS.LG", "url": "https://arxiv.org/list/cs.LG/recent"},
+                "id": "ai-a-4",
+                "t": "AI Research & Paper Reading",
+                "time": "3 weeks",
+                "d": "Reproduce one arxiv paper result \u00b7 Write a short research report",
+                "res": [
+                    [
+                        "Papers With Code",
+                        "https://paperswithcode.com/"
+                    ],
+                    [
+                        "Arxiv CS.LG",
+                        "https://arxiv.org/list/cs.LG/recent"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ai-a-4-0",
+                        "t": "Reading arxiv papers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-4-1",
+                        "t": "Reproducing results",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ai-a-4-2",
+                        "t": "Writing reports",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "AI / ML Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  4. DATA SCIENTIST
-# ─────────────────────────────────────────────
 DATA_SCIENTIST = {
     "beginner": {
-        "goal": "Data Scientist",
+        "career": "Data Scientist",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Python & Data Tools",
-                "duration": "2 weeks",
-                "topics": ["Python basics", "Pandas", "NumPy", "Jupyter"],
-                "tasks": ["Load and explore a real dataset", "Calculate summary statistics"],
-                "resources": [
-                    {"title": "Kaggle Python (free)", "url": "https://www.kaggle.com/learn/python"},
+                "id": "ds-b-0",
+                "t": "Python & Data Tools",
+                "time": "2 weeks",
+                "d": "Load and explore a real dataset \u00b7 Calculate summary statistics",
+                "res": [
+                    [
+                        "Kaggle Python (free)",
+                        "https://www.kaggle.com/learn/python"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-b-0-0",
+                        "t": "Python basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-0-1",
+                        "t": "Pandas",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-0-2",
+                        "t": "NumPy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-0-3",
+                        "t": "Jupyter",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Exploratory Data Analysis",
-                "duration": "2 weeks",
-                "topics": ["Distributions", "Correlation", "Seaborn / Matplotlib", "Outliers"],
-                "tasks": ["Perform full EDA on the Titanic dataset"],
-                "resources": [
-                    {"title": "Kaggle EDA Guide", "url": "https://www.kaggle.com/learn/data-visualization"},
+                "id": "ds-b-1",
+                "t": "Exploratory Data Analysis",
+                "time": "2 weeks",
+                "d": "Perform full EDA on the Titanic dataset",
+                "res": [
+                    [
+                        "Kaggle EDA Guide",
+                        "https://www.kaggle.com/learn/data-visualization"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-b-1-0",
+                        "t": "Distributions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-1-1",
+                        "t": "Correlation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-1-2",
+                        "t": "Seaborn / Matplotlib",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-1-3",
+                        "t": "Outliers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Statistics for Data Science",
-                "duration": "2 weeks",
-                "topics": ["Hypothesis testing", "p-values", "Confidence intervals", "Distributions"],
-                "tasks": ["Run an A/B test simulation", "Test a hypothesis on a dataset"],
-                "resources": [
-                    {"title": "StatQuest YouTube", "url": "https://www.youtube.com/c/joshstarmer"},
+                "id": "ds-b-2",
+                "t": "Statistics for Data Science",
+                "time": "2 weeks",
+                "d": "Run an A/B test simulation \u00b7 Test a hypothesis on a dataset",
+                "res": [
+                    [
+                        "StatQuest YouTube",
+                        "https://www.youtube.com/c/joshstarmer"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-b-2-0",
+                        "t": "Hypothesis testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-2-1",
+                        "t": "p-values",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-2-2",
+                        "t": "Confidence intervals",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-2-3",
+                        "t": "Distributions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Intro to Machine Learning",
-                "duration": "2 weeks",
-                "topics": ["Regression", "Classification", "Decision trees", "Model metrics"],
-                "tasks": ["Predict sales using linear regression"],
-                "resources": [
-                    {"title": "Kaggle Intro to ML (free)", "url": "https://www.kaggle.com/learn/intro-to-machine-learning"},
+                "id": "ds-b-3",
+                "t": "Intro to Machine Learning",
+                "time": "2 weeks",
+                "d": "Predict sales using linear regression",
+                "res": [
+                    [
+                        "Kaggle Intro to ML (free)",
+                        "https://www.kaggle.com/learn/intro-to-machine-learning"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ds-b-3-0",
+                        "t": "Regression",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-3-1",
+                        "t": "Classification",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-3-2",
+                        "t": "Decision trees",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-b-3-3",
+                        "t": "Model metrics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Data Scientist"
     },
     "intermediate": {
-        "goal": "Data Scientist",
+        "career": "Data Scientist",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Feature Engineering",
-                "duration": "2 weeks",
-                "topics": ["Encoding", "Scaling", "Interaction features", "Dimensionality reduction (PCA)"],
-                "tasks": ["Engineer features to improve model score by 5%"],
-                "resources": [
-                    {"title": "Kaggle Feature Engineering (free)", "url": "https://www.kaggle.com/learn/feature-engineering"},
+                "id": "ds-i-0",
+                "t": "Feature Engineering",
+                "time": "2 weeks",
+                "d": "Engineer features to improve model score by 5%",
+                "res": [
+                    [
+                        "Kaggle Feature Engineering (free)",
+                        "https://www.kaggle.com/learn/feature-engineering"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-i-0-0",
+                        "t": "Encoding",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-0-1",
+                        "t": "Scaling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-0-2",
+                        "t": "Interaction features",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-0-3",
+                        "t": "Dimensionality reduction (PCA)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Advanced ML Algorithms",
-                "duration": "3 weeks",
-                "topics": ["XGBoost", "LightGBM", "Random Forests", "Stacking & ensembles"],
-                "tasks": ["Win a Kaggle tabular competition using XGBoost"],
-                "resources": [
-                    {"title": "XGBoost Docs", "url": "https://xgboost.readthedocs.io/"},
+                "id": "ds-i-1",
+                "t": "Advanced ML Algorithms",
+                "time": "3 weeks",
+                "d": "Win a Kaggle tabular competition using XGBoost",
+                "res": [
+                    [
+                        "XGBoost Docs",
+                        "https://xgboost.readthedocs.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-i-1-0",
+                        "t": "XGBoost",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-1-1",
+                        "t": "LightGBM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-1-2",
+                        "t": "Random Forests",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-1-3",
+                        "t": "Stacking & ensembles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SQL for Data Science",
-                "duration": "2 weeks",
-                "topics": ["Window functions", "CTEs", "Aggregations", "BigQuery basics"],
-                "tasks": ["Answer 10 business questions using SQL alone"],
-                "resources": [
-                    {"title": "Mode SQL Tutorial", "url": "https://mode.com/sql-tutorial/"},
+                "id": "ds-i-2",
+                "t": "SQL for Data Science",
+                "time": "2 weeks",
+                "d": "Answer 10 business questions using SQL alone",
+                "res": [
+                    [
+                        "Mode SQL Tutorial",
+                        "https://mode.com/sql-tutorial/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-i-2-0",
+                        "t": "Window functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-2-1",
+                        "t": "CTEs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-2-2",
+                        "t": "Aggregations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-2-3",
+                        "t": "BigQuery basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Data Storytelling",
-                "duration": "2 weeks",
-                "topics": ["Tableau / Power BI", "Storytelling with charts", "Executive dashboards"],
-                "tasks": ["Build a 3-page dashboard in Tableau Public"],
-                "resources": [
-                    {"title": "Tableau Public", "url": "https://public.tableau.com/"},
+                "id": "ds-i-3",
+                "t": "Data Storytelling",
+                "time": "2 weeks",
+                "d": "Build a 3-page dashboard in Tableau Public",
+                "res": [
+                    [
+                        "Tableau Public",
+                        "https://public.tableau.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-i-3-0",
+                        "t": "Tableau / Power BI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-3-1",
+                        "t": "Storytelling with charts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-3-2",
+                        "t": "Executive dashboards",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "End-to-End Project",
-                "duration": "3 weeks",
-                "topics": ["Problem definition", "Data collection", "Modeling", "Presentation"],
-                "tasks": ["Deliver a full data science project with slides and code"],
-                "resources": [
-                    {"title": "Kaggle Datasets", "url": "https://www.kaggle.com/datasets"},
+                "id": "ds-i-4",
+                "t": "End-to-End Project",
+                "time": "3 weeks",
+                "d": "Deliver a full data science project with slides and code",
+                "res": [
+                    [
+                        "Kaggle Datasets",
+                        "https://www.kaggle.com/datasets"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ds-i-4-0",
+                        "t": "Problem definition",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-4-1",
+                        "t": "Data collection",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-4-2",
+                        "t": "Modeling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-i-4-3",
+                        "t": "Presentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Data Scientist"
     },
     "advanced": {
-        "goal": "Data Scientist",
+        "career": "Data Scientist",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Bayesian Statistics",
-                "duration": "3 weeks",
-                "topics": ["Bayes theorem", "MCMC", "PyMC", "Posterior distributions"],
-                "tasks": ["Build a Bayesian A/B test model"],
-                "resources": [
-                    {"title": "Probabilistic Programming & Bayesian Methods", "url": "https://github.com/CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers"},
+                "id": "ds-a-0",
+                "t": "Bayesian Statistics",
+                "time": "3 weeks",
+                "d": "Build a Bayesian A/B test model",
+                "res": [
+                    [
+                        "Probabilistic Programming & Bayesian Methods",
+                        "https://github.com/CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-a-0-0",
+                        "t": "Bayes theorem",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-0-1",
+                        "t": "MCMC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-0-2",
+                        "t": "PyMC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-0-3",
+                        "t": "Posterior distributions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Time Series Analysis",
-                "duration": "3 weeks",
-                "topics": ["ARIMA", "Prophet", "Seasonal decomposition", "Forecasting"],
-                "tasks": ["Forecast monthly sales for 12 months"],
-                "resources": [
-                    {"title": "Facebook Prophet Docs", "url": "https://facebook.github.io/prophet/"},
+                "id": "ds-a-1",
+                "t": "Time Series Analysis",
+                "time": "3 weeks",
+                "d": "Forecast monthly sales for 12 months",
+                "res": [
+                    [
+                        "Facebook Prophet Docs",
+                        "https://facebook.github.io/prophet/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-a-1-0",
+                        "t": "ARIMA",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-1-1",
+                        "t": "Prophet",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-1-2",
+                        "t": "Seasonal decomposition",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-1-3",
+                        "t": "Forecasting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Deep Learning for Tabular & NLP",
-                "duration": "3 weeks",
-                "topics": ["TabNet", "Text classification", "Embeddings for features"],
-                "tasks": ["Apply NLP features to a tabular classification problem"],
-                "resources": [
-                    {"title": "fast.ai Course", "url": "https://course.fast.ai/"},
+                "id": "ds-a-2",
+                "t": "Deep Learning for Tabular & NLP",
+                "time": "3 weeks",
+                "d": "Apply NLP features to a tabular classification problem",
+                "res": [
+                    [
+                        "fast.ai Course",
+                        "https://course.fast.ai/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-a-2-0",
+                        "t": "TabNet",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-2-1",
+                        "t": "Text classification",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-2-2",
+                        "t": "Embeddings for features",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Data Engineering Basics",
-                "duration": "2 weeks",
-                "topics": ["ETL pipelines", "Airflow", "Data lakes", "Spark intro"],
-                "tasks": ["Build a simple ETL pipeline with Airflow"],
-                "resources": [
-                    {"title": "Apache Airflow Docs", "url": "https://airflow.apache.org/docs/"},
+                "id": "ds-a-3",
+                "t": "Data Engineering Basics",
+                "time": "2 weeks",
+                "d": "Build a simple ETL pipeline with Airflow",
+                "res": [
+                    [
+                        "Apache Airflow Docs",
+                        "https://airflow.apache.org/docs/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ds-a-3-0",
+                        "t": "ETL pipelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-3-1",
+                        "t": "Airflow",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-3-2",
+                        "t": "Data lakes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-3-3",
+                        "t": "Spark intro",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Causal Inference",
-                "duration": "2 weeks",
-                "topics": ["RCTs", "Difference-in-differences", "DoWhy library", "CATE"],
-                "tasks": ["Estimate causal effect of a marketing campaign"],
-                "resources": [
-                    {"title": "DoWhy Docs", "url": "https://py-why.github.io/dowhy/"},
+                "id": "ds-a-4",
+                "t": "Causal Inference",
+                "time": "2 weeks",
+                "d": "Estimate causal effect of a marketing campaign",
+                "res": [
+                    [
+                        "DoWhy Docs",
+                        "https://py-why.github.io/dowhy/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ds-a-4-0",
+                        "t": "RCTs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-4-1",
+                        "t": "Difference-in-differences",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-4-2",
+                        "t": "DoWhy library",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ds-a-4-3",
+                        "t": "CATE",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Data Scientist"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  5. CYBER SECURITY ENGINEER
-# ─────────────────────────────────────────────
 CYBER_SECURITY = {
     "beginner": {
-        "goal": "Cyber Security Engineer",
+        "career": "Cyber Security Engineer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Networking Fundamentals",
-                "duration": "2 weeks",
-                "topics": ["OSI model", "TCP/IP", "DNS", "HTTP/HTTPS", "Firewalls"],
-                "tasks": ["Use Wireshark to capture & analyze packets"],
-                "resources": [
-                    {"title": "Professor Messer CompTIA Network+", "url": "https://www.professormesser.com/network-plus/n10-008/n10-008-video/n10-008-training-course/"},
+                "id": "cy-b-0",
+                "t": "Networking Fundamentals",
+                "time": "2 weeks",
+                "d": "Use Wireshark to capture & analyze packets",
+                "res": [
+                    [
+                        "Professor Messer CompTIA Network+",
+                        "https://www.professormesser.com/network-plus/n10-008/n10-008-video/n10-008-training-course/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-b-0-0",
+                        "t": "OSI model",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-0-1",
+                        "t": "TCP/IP",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-0-2",
+                        "t": "DNS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-0-3",
+                        "t": "HTTP/HTTPS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-0-4",
+                        "t": "Firewalls",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Linux Basics",
-                "duration": "2 weeks",
-                "topics": ["File system", "Permissions", "Bash scripting", "Process management"],
-                "tasks": ["Complete OverTheWire Bandit (levels 0-15)"],
-                "resources": [
-                    {"title": "OverTheWire Bandit", "url": "https://overthewire.org/wargames/bandit/"},
-                    {"title": "Linux Journey", "url": "https://linuxjourney.com/"},
+                "id": "cy-b-1",
+                "t": "Linux Basics",
+                "time": "2 weeks",
+                "d": "Complete OverTheWire Bandit (levels 0-15)",
+                "res": [
+                    [
+                        "OverTheWire Bandit",
+                        "https://overthewire.org/wargames/bandit/"
+                    ],
+                    [
+                        "Linux Journey",
+                        "https://linuxjourney.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-b-1-0",
+                        "t": "File system",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-1-1",
+                        "t": "Permissions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-1-2",
+                        "t": "Bash scripting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-1-3",
+                        "t": "Process management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Security Fundamentals",
-                "duration": "2 weeks",
-                "topics": ["CIA triad", "Cryptography basics", "Common vulnerabilities (OWASP Top 10)"],
-                "tasks": ["Study and summarize the OWASP Top 10"],
-                "resources": [
-                    {"title": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/"},
-                    {"title": "TryHackMe (free rooms)", "url": "https://tryhackme.com/"},
+                "id": "cy-b-2",
+                "t": "Security Fundamentals",
+                "time": "2 weeks",
+                "d": "Study and summarize the OWASP Top 10",
+                "res": [
+                    [
+                        "OWASP Top 10",
+                        "https://owasp.org/www-project-top-ten/"
+                    ],
+                    [
+                        "TryHackMe (free rooms)",
+                        "https://tryhackme.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-b-2-0",
+                        "t": "CIA triad",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-2-1",
+                        "t": "Cryptography basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-2-2",
+                        "t": "Common vulnerabilities (OWASP Top 10)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Intro to Ethical Hacking",
-                "duration": "2 weeks",
-                "topics": ["Kali Linux setup", "Nmap scanning", "Basic exploitation concepts"],
-                "tasks": ["Complete TryHackMe 'Pre-Security' learning path"],
-                "resources": [
-                    {"title": "TryHackMe Pre-Security", "url": "https://tryhackme.com/path/outline/presecurity"},
+                "id": "cy-b-3",
+                "t": "Intro to Ethical Hacking",
+                "time": "2 weeks",
+                "d": "Complete TryHackMe 'Pre-Security' learning path",
+                "res": [
+                    [
+                        "TryHackMe Pre-Security",
+                        "https://tryhackme.com/path/outline/presecurity"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "cy-b-3-0",
+                        "t": "Kali Linux setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-3-1",
+                        "t": "Nmap scanning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-b-3-2",
+                        "t": "Basic exploitation concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Cyber Security Engineer"
     },
     "intermediate": {
-        "goal": "Cyber Security Engineer",
+        "career": "Cyber Security Engineer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Web Application Security",
-                "duration": "3 weeks",
-                "topics": ["SQL injection", "XSS", "CSRF", "Burp Suite"],
-                "tasks": ["Complete DVWA (Damn Vulnerable Web App) all modules"],
-                "resources": [
-                    {"title": "PortSwigger Web Security Academy (free)", "url": "https://portswigger.net/web-security"},
+                "id": "cy-i-0",
+                "t": "Web Application Security",
+                "time": "3 weeks",
+                "d": "Complete DVWA (Damn Vulnerable Web App) all modules",
+                "res": [
+                    [
+                        "PortSwigger Web Security Academy (free)",
+                        "https://portswigger.net/web-security"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-i-0-0",
+                        "t": "SQL injection",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-0-1",
+                        "t": "XSS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-0-2",
+                        "t": "CSRF",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-0-3",
+                        "t": "Burp Suite",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Network Penetration Testing",
-                "duration": "3 weeks",
-                "topics": ["Metasploit", "Vulnerability scanning", "Exploitation", "Post-exploitation"],
-                "tasks": ["Hack a Hack The Box starter machine"],
-                "resources": [
-                    {"title": "Hack The Box", "url": "https://www.hackthebox.com/"},
-                    {"title": "TryHackMe Jr Penetration Tester", "url": "https://tryhackme.com/path/outline/jrpenetrationtester"},
+                "id": "cy-i-1",
+                "t": "Network Penetration Testing",
+                "time": "3 weeks",
+                "d": "Hack a Hack The Box starter machine",
+                "res": [
+                    [
+                        "Hack The Box",
+                        "https://www.hackthebox.com/"
+                    ],
+                    [
+                        "TryHackMe Jr Penetration Tester",
+                        "https://tryhackme.com/path/outline/jrpenetrationtester"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-i-1-0",
+                        "t": "Metasploit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-1-1",
+                        "t": "Vulnerability scanning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-1-2",
+                        "t": "Exploitation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-1-3",
+                        "t": "Post-exploitation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Cryptography & PKI",
-                "duration": "2 weeks",
-                "topics": ["Symmetric/asymmetric encryption", "TLS/SSL", "Certificates", "Hashing"],
-                "tasks": ["Implement AES encryption in Python"],
-                "resources": [
-                    {"title": "Cryptohack (free)", "url": "https://cryptohack.org/"},
+                "id": "cy-i-2",
+                "t": "Cryptography & PKI",
+                "time": "2 weeks",
+                "d": "Implement AES encryption in Python",
+                "res": [
+                    [
+                        "Cryptohack (free)",
+                        "https://cryptohack.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-i-2-0",
+                        "t": "Symmetric/asymmetric encryption",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-2-1",
+                        "t": "TLS/SSL",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-2-2",
+                        "t": "Certificates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-2-3",
+                        "t": "Hashing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SIEM & Log Analysis",
-                "duration": "2 weeks",
-                "topics": ["Splunk basics", "Log formats", "Threat detection rules", "Incident response"],
-                "tasks": ["Analyze a PCAP file for indicators of compromise"],
-                "resources": [
-                    {"title": "Splunk Free Training", "url": "https://www.splunk.com/en_us/training/free-courses/splunk-fundamentals-1.html"},
+                "id": "cy-i-3",
+                "t": "SIEM & Log Analysis",
+                "time": "2 weeks",
+                "d": "Analyze a PCAP file for indicators of compromise",
+                "res": [
+                    [
+                        "Splunk Free Training",
+                        "https://www.splunk.com/en_us/training/free-courses/splunk-fundamentals-1.html"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "cy-i-3-0",
+                        "t": "Splunk basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-3-1",
+                        "t": "Log formats",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-3-2",
+                        "t": "Threat detection rules",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-i-3-3",
+                        "t": "Incident response",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Cyber Security Engineer"
     },
     "advanced": {
-        "goal": "Cyber Security Engineer",
+        "career": "Cyber Security Engineer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Red Team Operations",
-                "duration": "4 weeks",
-                "topics": ["Advanced exploitation", "C2 frameworks (Cobalt Strike concepts)", "Pivoting", "Evasion"],
-                "tasks": ["Complete a full TryHackMe Red Team path"],
-                "resources": [
-                    {"title": "TryHackMe Red Teaming", "url": "https://tryhackme.com/path/outline/redteaming"},
+                "id": "cy-a-0",
+                "t": "Red Team Operations",
+                "time": "4 weeks",
+                "d": "Complete a full TryHackMe Red Team path",
+                "res": [
+                    [
+                        "TryHackMe Red Teaming",
+                        "https://tryhackme.com/path/outline/redteaming"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-a-0-0",
+                        "t": "Advanced exploitation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-0-1",
+                        "t": "C2 frameworks (Cobalt Strike concepts)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-0-2",
+                        "t": "Pivoting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-0-3",
+                        "t": "Evasion",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Malware Analysis",
-                "duration": "3 weeks",
-                "topics": ["Static analysis", "Dynamic analysis", "IDA Pro basics", "Sandboxing"],
-                "tasks": ["Analyze a real malware sample in a sandbox"],
-                "resources": [
-                    {"title": "ANY.RUN Sandbox", "url": "https://app.any.run/"},
-                    {"title": "Malware Unicorn Workshops", "url": "https://malwareunicorn.org/"},
+                "id": "cy-a-1",
+                "t": "Malware Analysis",
+                "time": "3 weeks",
+                "d": "Analyze a real malware sample in a sandbox",
+                "res": [
+                    [
+                        "ANY.RUN Sandbox",
+                        "https://app.any.run/"
+                    ],
+                    [
+                        "Malware Unicorn Workshops",
+                        "https://malwareunicorn.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-a-1-0",
+                        "t": "Static analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-1-1",
+                        "t": "Dynamic analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-1-2",
+                        "t": "IDA Pro basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-1-3",
+                        "t": "Sandboxing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Cloud Security",
-                "duration": "3 weeks",
-                "topics": ["AWS IAM", "S3 misconfigurations", "Cloud attack paths", "Prowler"],
-                "tasks": ["Find vulnerabilities in a CloudGoat environment"],
-                "resources": [
-                    {"title": "CloudGoat by Rhino Security", "url": "https://github.com/RhinoSecurityLabs/cloudgoat"},
+                "id": "cy-a-2",
+                "t": "Cloud Security",
+                "time": "3 weeks",
+                "d": "Find vulnerabilities in a CloudGoat environment",
+                "res": [
+                    [
+                        "CloudGoat by Rhino Security",
+                        "https://github.com/RhinoSecurityLabs/cloudgoat"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "cy-a-2-0",
+                        "t": "AWS IAM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-2-1",
+                        "t": "S3 misconfigurations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-2-2",
+                        "t": "Cloud attack paths",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-2-3",
+                        "t": "Prowler",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Security Research & CVEs",
-                "duration": "4 weeks",
-                "topics": ["Vulnerability research", "0-day disclosure", "Bug bounty programs"],
-                "tasks": ["Submit a valid bug bounty report on HackerOne"],
-                "resources": [
-                    {"title": "HackerOne", "url": "https://www.hackerone.com/"},
-                    {"title": "Bugcrowd", "url": "https://www.bugcrowd.com/"},
+                "id": "cy-a-3",
+                "t": "Security Research & CVEs",
+                "time": "4 weeks",
+                "d": "Submit a valid bug bounty report on HackerOne",
+                "res": [
+                    [
+                        "HackerOne",
+                        "https://www.hackerone.com/"
+                    ],
+                    [
+                        "Bugcrowd",
+                        "https://www.bugcrowd.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "cy-a-3-0",
+                        "t": "Vulnerability research",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-3-1",
+                        "t": "0-day disclosure",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "cy-a-3-2",
+                        "t": "Bug bounty programs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Cyber Security Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  6. DEVOPS ENGINEER
-# ─────────────────────────────────────────────
 DEVOPS = {
     "beginner": {
-        "goal": "DevOps Engineer",
+        "career": "DevOps Engineer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Linux & Bash",
-                "duration": "2 weeks",
-                "topics": ["Shell commands", "Bash scripting", "Cron jobs", "SSH"],
-                "tasks": ["Write a bash script to automate backups"],
-                "resources": [
-                    {"title": "Linux Command Line Book (free)", "url": "https://linuxcommand.org/tlcl.php"},
+                "id": "do-b-0",
+                "t": "Linux & Bash",
+                "time": "2 weeks",
+                "d": "Write a bash script to automate backups",
+                "res": [
+                    [
+                        "Linux Command Line Book (free)",
+                        "https://linuxcommand.org/tlcl.php"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-b-0-0",
+                        "t": "Shell commands",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-0-1",
+                        "t": "Bash scripting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-0-2",
+                        "t": "Cron jobs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-0-3",
+                        "t": "SSH",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Git & Version Control",
-                "duration": "1 week",
-                "topics": ["Branching strategies", "Pull requests", "Merge conflicts", "Git hooks"],
-                "tasks": ["Implement GitFlow on a sample project"],
-                "resources": [
-                    {"title": "Atlassian Git Tutorials", "url": "https://www.atlassian.com/git/tutorials"},
+                "id": "do-b-1",
+                "t": "Git & Version Control",
+                "time": "1 week",
+                "d": "Implement GitFlow on a sample project",
+                "res": [
+                    [
+                        "Atlassian Git Tutorials",
+                        "https://www.atlassian.com/git/tutorials"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-b-1-0",
+                        "t": "Branching strategies",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-1-1",
+                        "t": "Pull requests",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-1-2",
+                        "t": "Merge conflicts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-1-3",
+                        "t": "Git hooks",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Docker Basics",
-                "duration": "3 weeks",
-                "topics": ["Images & containers", "Dockerfile", "Docker Compose", "Volumes & networking"],
-                "tasks": ["Dockerize a Flask app with Compose (app + DB)"],
-                "resources": [
-                    {"title": "Play with Docker", "url": "https://labs.play-with-docker.com/"},
-                    {"title": "Docker Docs Get Started", "url": "https://docs.docker.com/get-started/"},
+                "id": "do-b-2",
+                "t": "Docker Basics",
+                "time": "3 weeks",
+                "d": "Dockerize a Flask app with Compose (app + DB)",
+                "res": [
+                    [
+                        "Play with Docker",
+                        "https://labs.play-with-docker.com/"
+                    ],
+                    [
+                        "Docker Docs Get Started",
+                        "https://docs.docker.com/get-started/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-b-2-0",
+                        "t": "Images & containers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-2-1",
+                        "t": "Dockerfile",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-2-2",
+                        "t": "Docker Compose",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-2-3",
+                        "t": "Volumes & networking",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "CI/CD Basics",
-                "duration": "2 weeks",
-                "topics": ["GitHub Actions", "Pipelines", "Build & test automation", "Artifacts"],
-                "tasks": ["Set up a CI pipeline that runs tests on every push"],
-                "resources": [
-                    {"title": "GitHub Actions Docs", "url": "https://docs.github.com/en/actions"},
+                "id": "do-b-3",
+                "t": "CI/CD Basics",
+                "time": "2 weeks",
+                "d": "Set up a CI pipeline that runs tests on every push",
+                "res": [
+                    [
+                        "GitHub Actions Docs",
+                        "https://docs.github.com/en/actions"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "do-b-3-0",
+                        "t": "GitHub Actions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-3-1",
+                        "t": "Pipelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-3-2",
+                        "t": "Build & test automation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-b-3-3",
+                        "t": "Artifacts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "DevOps Engineer"
     },
     "intermediate": {
-        "goal": "DevOps Engineer",
+        "career": "DevOps Engineer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Kubernetes",
-                "duration": "4 weeks",
-                "topics": ["Pods", "Deployments", "Services", "ConfigMaps", "Ingress"],
-                "tasks": ["Deploy a multi-container app on Minikube"],
-                "resources": [
-                    {"title": "Kubernetes.io Interactive Tutorial", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"},
-                    {"title": "KodeKloud (free tier)", "url": "https://kodekloud.com/"},
+                "id": "do-i-0",
+                "t": "Kubernetes",
+                "time": "4 weeks",
+                "d": "Deploy a multi-container app on Minikube",
+                "res": [
+                    [
+                        "Kubernetes.io Interactive Tutorial",
+                        "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+                    ],
+                    [
+                        "KodeKloud (free tier)",
+                        "https://kodekloud.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-i-0-0",
+                        "t": "Pods",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-0-1",
+                        "t": "Deployments",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-0-2",
+                        "t": "Services",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-0-3",
+                        "t": "ConfigMaps",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-0-4",
+                        "t": "Ingress",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Infrastructure as Code",
-                "duration": "3 weeks",
-                "topics": ["Terraform basics", "Ansible", "Modules", "State management"],
-                "tasks": ["Provision an EC2 instance with Terraform"],
-                "resources": [
-                    {"title": "Terraform Learn", "url": "https://developer.hashicorp.com/terraform/tutorials"},
+                "id": "do-i-1",
+                "t": "Infrastructure as Code",
+                "time": "3 weeks",
+                "d": "Provision an EC2 instance with Terraform",
+                "res": [
+                    [
+                        "Terraform Learn",
+                        "https://developer.hashicorp.com/terraform/tutorials"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-i-1-0",
+                        "t": "Terraform basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-1-1",
+                        "t": "Ansible",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-1-2",
+                        "t": "Modules",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-1-3",
+                        "t": "State management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Monitoring & Alerting",
-                "duration": "2 weeks",
-                "topics": ["Prometheus", "Grafana", "Alertmanager", "Dashboards"],
-                "tasks": ["Set up a Prometheus + Grafana stack for your app"],
-                "resources": [
-                    {"title": "Grafana Labs Tutorials", "url": "https://grafana.com/tutorials/"},
+                "id": "do-i-2",
+                "t": "Monitoring & Alerting",
+                "time": "2 weeks",
+                "d": "Set up a Prometheus + Grafana stack for your app",
+                "res": [
+                    [
+                        "Grafana Labs Tutorials",
+                        "https://grafana.com/tutorials/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-i-2-0",
+                        "t": "Prometheus",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-2-1",
+                        "t": "Grafana",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-2-2",
+                        "t": "Alertmanager",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-2-3",
+                        "t": "Dashboards",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Cloud Platforms (AWS/GCP)",
-                "duration": "3 weeks",
-                "topics": ["EC2", "S3", "VPC", "IAM", "Lambda basics"],
-                "tasks": ["Deploy a containerized app to AWS ECS"],
-                "resources": [
-                    {"title": "AWS Free Tier", "url": "https://aws.amazon.com/free/"},
-                    {"title": "AWS Skill Builder", "url": "https://skillbuilder.aws/"},
+                "id": "do-i-3",
+                "t": "Cloud Platforms (AWS/GCP)",
+                "time": "3 weeks",
+                "d": "Deploy a containerized app to AWS ECS",
+                "res": [
+                    [
+                        "AWS Free Tier",
+                        "https://aws.amazon.com/free/"
+                    ],
+                    [
+                        "AWS Skill Builder",
+                        "https://skillbuilder.aws/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "do-i-3-0",
+                        "t": "EC2",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-3-1",
+                        "t": "S3",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-3-2",
+                        "t": "VPC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-3-3",
+                        "t": "IAM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-i-3-4",
+                        "t": "Lambda basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "DevOps Engineer"
     },
     "advanced": {
-        "goal": "DevOps Engineer",
+        "career": "DevOps Engineer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "GitOps & ArgoCD",
-                "duration": "2 weeks",
-                "topics": ["GitOps principles", "ArgoCD setup", "Flux", "Automated sync"],
-                "tasks": ["Implement full GitOps workflow with ArgoCD"],
-                "resources": [
-                    {"title": "ArgoCD Docs", "url": "https://argo-cd.readthedocs.io/"},
+                "id": "do-a-0",
+                "t": "GitOps & ArgoCD",
+                "time": "2 weeks",
+                "d": "Implement full GitOps workflow with ArgoCD",
+                "res": [
+                    [
+                        "ArgoCD Docs",
+                        "https://argo-cd.readthedocs.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-a-0-0",
+                        "t": "GitOps principles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-0-1",
+                        "t": "ArgoCD setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-0-2",
+                        "t": "Flux",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-0-3",
+                        "t": "Automated sync",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Service Mesh",
-                "duration": "2 weeks",
-                "topics": ["Istio / Linkerd", "mTLS", "Traffic management", "Observability"],
-                "tasks": ["Deploy Istio on a Kubernetes cluster"],
-                "resources": [
-                    {"title": "Istio Docs", "url": "https://istio.io/latest/docs/"},
+                "id": "do-a-1",
+                "t": "Service Mesh",
+                "time": "2 weeks",
+                "d": "Deploy Istio on a Kubernetes cluster",
+                "res": [
+                    [
+                        "Istio Docs",
+                        "https://istio.io/latest/docs/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-a-1-0",
+                        "t": "Istio / Linkerd",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-1-1",
+                        "t": "mTLS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-1-2",
+                        "t": "Traffic management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-1-3",
+                        "t": "Observability",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Security in DevOps (DevSecOps)",
-                "duration": "3 weeks",
-                "topics": ["SAST/DAST", "Container scanning", "Secrets management (Vault)", "SBOM"],
-                "tasks": ["Add Trivy scanning to your CI pipeline"],
-                "resources": [
-                    {"title": "HashiCorp Vault", "url": "https://developer.hashicorp.com/vault/tutorials"},
+                "id": "do-a-2",
+                "t": "Security in DevOps (DevSecOps)",
+                "time": "3 weeks",
+                "d": "Add Trivy scanning to your CI pipeline",
+                "res": [
+                    [
+                        "HashiCorp Vault",
+                        "https://developer.hashicorp.com/vault/tutorials"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "do-a-2-0",
+                        "t": "SAST/DAST",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-2-1",
+                        "t": "Container scanning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-2-2",
+                        "t": "Secrets management (Vault)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-2-3",
+                        "t": "SBOM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SRE Practices",
-                "duration": "3 weeks",
-                "topics": ["SLOs/SLAs/SLIs", "Error budgets", "Chaos engineering", "Incident management"],
-                "tasks": ["Run a chaos experiment with LitmusChaos"],
-                "resources": [
-                    {"title": "Google SRE Book (free)", "url": "https://sre.google/sre-book/table-of-contents/"},
+                "id": "do-a-3",
+                "t": "SRE Practices",
+                "time": "3 weeks",
+                "d": "Run a chaos experiment with LitmusChaos",
+                "res": [
+                    [
+                        "Google SRE Book (free)",
+                        "https://sre.google/sre-book/table-of-contents/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "do-a-3-0",
+                        "t": "SLOs/SLAs/SLIs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-3-1",
+                        "t": "Error budgets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-3-2",
+                        "t": "Chaos engineering",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "do-a-3-3",
+                        "t": "Incident management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "DevOps Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  7. FULL STACK DEVELOPER
-# ─────────────────────────────────────────────
-FULLSTACK = {
-    "beginner": {
-        "goal": "Full Stack Developer",
-        "level": "Beginner",
-        "duration": "4 months",
-        "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
-            {
-                "name": "HTML, CSS & JavaScript",
-                "duration": "3 weeks",
-                "topics": ["Semantic HTML", "Flexbox", "JS DOM", "ES6+"],
-                "tasks": ["Build a responsive landing page"],
-                "resources": [
-                    {"title": "The Odin Project (free)", "url": "https://www.theodinproject.com/"},
-                ],
-            },
-            {
-                "name": "Python & Flask",
-                "duration": "3 weeks",
-                "topics": ["Routes", "Templates", "Forms", "SQLite"],
-                "tasks": ["Build a simple blog with Flask"],
-                "resources": [
-                    {"title": "Flask Mega-Tutorial", "url": "https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world"},
-                ],
-            },
-            {
-                "name": "Databases",
-                "duration": "2 weeks",
-                "topics": ["SQL basics", "SQLite", "SQLAlchemy ORM", "CRUD operations"],
-                "tasks": ["Build a contact book with a database"],
-                "resources": [
-                    {"title": "SQLZoo", "url": "https://sqlzoo.net/"},
-                ],
-            },
-            {
-                "name": "First Full Stack Project",
-                "duration": "2 weeks",
-                "topics": ["Frontend + backend integration", "Forms to DB", "User sessions"],
-                "tasks": ["Build a task manager app with login, CRUD, and a styled UI"],
-                "resources": [
-                    {"title": "Full Stack Python", "url": "https://www.fullstackpython.com/"},
-                ],
-            },
-        ],
-    },
-    "intermediate": {
-        "goal": "Full Stack Developer",
-        "level": "Intermediate",
-        "duration": "5 months",
-        "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
-            {
-                "name": "React.js",
-                "duration": "4 weeks",
-                "topics": ["Components", "Hooks", "React Router", "Context API"],
-                "tasks": ["Build a React frontend that consumes your Flask API"],
-                "resources": [
-                    {"title": "React Official Docs", "url": "https://react.dev/"},
-                ],
-            },
-            {
-                "name": "REST API with Flask/Django",
-                "duration": "3 weeks",
-                "topics": ["Flask-RESTful", "Serialization", "JWT auth", "CORS"],
-                "tasks": ["Build a fully authenticated REST API"],
-                "resources": [
-                    {"title": "Flask-RESTful Docs", "url": "https://flask-restful.readthedocs.io/"},
-                ],
-            },
-            {
-                "name": "PostgreSQL",
-                "duration": "2 weeks",
-                "topics": ["Advanced queries", "Indexes", "Relationships", "Migrations"],
-                "tasks": ["Migrate your SQLite app to PostgreSQL"],
-                "resources": [
-                    {"title": "PostgreSQL Tutorial", "url": "https://www.postgresqltutorial.com/"},
-                ],
-            },
-            {
-                "name": "Deployment",
-                "duration": "2 weeks",
-                "topics": ["Heroku / Railway", "Render", "Environment variables", "Production config"],
-                "tasks": ["Deploy your full stack app publicly"],
-                "resources": [
-                    {"title": "Railway.app", "url": "https://railway.app/"},
-                    {"title": "Render Docs", "url": "https://render.com/docs"},
-                ],
-            },
-        ],
-    },
-    "advanced": {
-        "goal": "Full Stack Developer",
-        "level": "Advanced",
-        "duration": "5 months",
-        "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
-            {
-                "name": "Next.js + TypeScript",
-                "duration": "4 weeks",
-                "topics": ["App Router", "Server components", "TypeScript", "tRPC"],
-                "tasks": ["Build a SaaS app with Next.js App Router"],
-                "resources": [
-                    {"title": "Next.js Learn", "url": "https://nextjs.org/learn"},
-                ],
-            },
-            {
-                "name": "GraphQL",
-                "duration": "2 weeks",
-                "topics": ["Schema definition", "Resolvers", "Apollo Client", "Subscriptions"],
-                "tasks": ["Replace your REST API with GraphQL"],
-                "resources": [
-                    {"title": "Apollo GraphQL Tutorial", "url": "https://www.apollographql.com/tutorials/"},
-                ],
-            },
-            {
-                "name": "Real-time Features",
-                "duration": "2 weeks",
-                "topics": ["WebSockets", "Socket.io", "SSE", "Live collaboration"],
-                "tasks": ["Build a real-time chat feature"],
-                "resources": [
-                    {"title": "Socket.io Docs", "url": "https://socket.io/docs/v4/"},
-                ],
-            },
-            {
-                "name": "Full Stack Architecture",
-                "duration": "3 weeks",
-                "topics": ["Monorepo setup (Turborepo)", "Edge functions", "Caching layers", "Scalability"],
-                "tasks": ["Design and implement a scalable multi-tenant SaaS"],
-                "resources": [
-                    {"title": "Turborepo Docs", "url": "https://turbo.build/repo/docs"},
-                ],
-            },
-        ],
-    },
-}
-
-
-# ─────────────────────────────────────────────
-#  8. MOBILE DEVELOPER (Android / iOS)
-# ─────────────────────────────────────────────
 MOBILE = {
     "beginner": {
-        "goal": "Mobile Developer",
+        "career": "Mobile Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Flutter & Dart Basics",
-                "duration": "3 weeks",
-                "topics": ["Dart syntax", "Widgets", "Layouts", "Hot reload"],
-                "tasks": ["Build a counter app", "Build a BMI calculator"],
-                "resources": [
-                    {"title": "Flutter.dev Learn", "url": "https://flutter.dev/learn"},
-                    {"title": "Dart.dev Tour", "url": "https://dart.dev/language"},
+                "id": "mob-b-0",
+                "t": "Flutter & Dart Basics",
+                "time": "3 weeks",
+                "d": "Build a counter app \u00b7 Build a BMI calculator",
+                "res": [
+                    [
+                        "Flutter.dev Learn",
+                        "https://flutter.dev/learn"
+                    ],
+                    [
+                        "Dart.dev Tour",
+                        "https://dart.dev/language"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-b-0-0",
+                        "t": "Dart syntax",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-0-1",
+                        "t": "Widgets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-0-2",
+                        "t": "Layouts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-0-3",
+                        "t": "Hot reload",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Navigation & State",
-                "duration": "2 weeks",
-                "topics": ["Navigator 2.0", "Provider", "setState", "GetX basics"],
-                "tasks": ["Build a multi-screen quiz app"],
-                "resources": [
-                    {"title": "Flutter Navigation", "url": "https://docs.flutter.dev/development/ui/navigation"},
+                "id": "mob-b-1",
+                "t": "Navigation & State",
+                "time": "2 weeks",
+                "d": "Build a multi-screen quiz app",
+                "res": [
+                    [
+                        "Flutter Navigation",
+                        "https://docs.flutter.dev/development/ui/navigation"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-b-1-0",
+                        "t": "Navigator 2.0",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-1-1",
+                        "t": "Provider",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-1-2",
+                        "t": "setState",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-1-3",
+                        "t": "GetX basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "UI Components",
-                "duration": "2 weeks",
-                "topics": ["Material Design", "Custom widgets", "Animations", "Responsive layouts"],
-                "tasks": ["Clone a popular app's UI (Spotify / Airbnb)"],
-                "resources": [
-                    {"title": "Flutter Widget Catalog", "url": "https://docs.flutter.dev/development/ui/widgets"},
+                "id": "mob-b-2",
+                "t": "UI Components",
+                "time": "2 weeks",
+                "d": "Clone a popular app's UI (Spotify / Airbnb)",
+                "res": [
+                    [
+                        "Flutter Widget Catalog",
+                        "https://docs.flutter.dev/development/ui/widgets"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-b-2-0",
+                        "t": "Material Design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-2-1",
+                        "t": "Custom widgets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-2-2",
+                        "t": "Animations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-2-3",
+                        "t": "Responsive layouts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "First App on Device",
-                "duration": "1 week",
-                "topics": ["Android emulator", "iOS Simulator", "Build & run", "App icons & splash"],
-                "tasks": ["Run your quiz app on a real device or emulator"],
-                "resources": [
-                    {"title": "Flutter Install Guide", "url": "https://docs.flutter.dev/get-started/install"},
+                "id": "mob-b-3",
+                "t": "First App on Device",
+                "time": "1 week",
+                "d": "Run your quiz app on a real device or emulator",
+                "res": [
+                    [
+                        "Flutter Install Guide",
+                        "https://docs.flutter.dev/get-started/install"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "mob-b-3-0",
+                        "t": "Android emulator",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-3-1",
+                        "t": "iOS Simulator",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-3-2",
+                        "t": "Build & run",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-b-3-3",
+                        "t": "App icons & splash",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Mobile Developer"
     },
     "intermediate": {
-        "goal": "Mobile Developer",
+        "career": "Mobile Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Firebase Integration",
-                "duration": "3 weeks",
-                "topics": ["Authentication", "Firestore", "Storage", "Cloud Functions"],
-                "tasks": ["Build a real-time chat app with Firebase"],
-                "resources": [
-                    {"title": "FlutterFire Docs", "url": "https://firebase.flutter.dev/docs/overview/"},
+                "id": "mob-i-0",
+                "t": "Firebase Integration",
+                "time": "3 weeks",
+                "d": "Build a real-time chat app with Firebase",
+                "res": [
+                    [
+                        "FlutterFire Docs",
+                        "https://firebase.flutter.dev/docs/overview/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-i-0-0",
+                        "t": "Authentication",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-0-1",
+                        "t": "Firestore",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-0-2",
+                        "t": "Storage",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-0-3",
+                        "t": "Cloud Functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "REST API & Local Storage",
-                "duration": "2 weeks",
-                "topics": ["http package", "JSON parsing", "SharedPreferences", "SQLite (sqflite)"],
-                "tasks": ["Build a news app that caches articles offline"],
-                "resources": [
-                    {"title": "pub.dev packages", "url": "https://pub.dev/"},
+                "id": "mob-i-1",
+                "t": "REST API & Local Storage",
+                "time": "2 weeks",
+                "d": "Build a news app that caches articles offline",
+                "res": [
+                    [
+                        "pub.dev packages",
+                        "https://pub.dev/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-i-1-0",
+                        "t": "http package",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-1-1",
+                        "t": "JSON parsing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-1-2",
+                        "t": "SharedPreferences",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-1-3",
+                        "t": "SQLite (sqflite)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Riverpod / Bloc",
-                "duration": "3 weeks",
-                "topics": ["State management patterns", "Riverpod providers", "BLoC pattern"],
-                "tasks": ["Refactor your chat app to use Riverpod"],
-                "resources": [
-                    {"title": "Riverpod Docs", "url": "https://riverpod.dev/"},
+                "id": "mob-i-2",
+                "t": "Riverpod / Bloc",
+                "time": "3 weeks",
+                "d": "Refactor your chat app to use Riverpod",
+                "res": [
+                    [
+                        "Riverpod Docs",
+                        "https://riverpod.dev/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-i-2-0",
+                        "t": "State management patterns",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-2-1",
+                        "t": "Riverpod providers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-2-2",
+                        "t": "BLoC pattern",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Publish to Stores",
-                "duration": "1 week",
-                "topics": ["Google Play Console", "App Store Connect", "Signing & versioning"],
-                "tasks": ["Publish your app to Google Play (free)"],
-                "resources": [
-                    {"title": "Flutter Deployment Guide", "url": "https://docs.flutter.dev/deployment/android"},
+                "id": "mob-i-3",
+                "t": "Publish to Stores",
+                "time": "1 week",
+                "d": "Publish your app to Google Play (free)",
+                "res": [
+                    [
+                        "Flutter Deployment Guide",
+                        "https://docs.flutter.dev/deployment/android"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "mob-i-3-0",
+                        "t": "Google Play Console",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-3-1",
+                        "t": "App Store Connect",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-i-3-2",
+                        "t": "Signing & versioning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Mobile Developer"
     },
     "advanced": {
-        "goal": "Mobile Developer",
+        "career": "Mobile Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Native Integration",
-                "duration": "2 weeks",
-                "topics": ["Platform channels", "Method channels", "Native Kotlin/Swift modules"],
-                "tasks": ["Build a Flutter plugin that uses a native camera API"],
-                "resources": [
-                    {"title": "Flutter Platform Channels", "url": "https://docs.flutter.dev/development/platform-integration/platform-channels"},
+                "id": "mob-a-0",
+                "t": "Native Integration",
+                "time": "2 weeks",
+                "d": "Build a Flutter plugin that uses a native camera API",
+                "res": [
+                    [
+                        "Flutter Platform Channels",
+                        "https://docs.flutter.dev/development/platform-integration/platform-channels"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-a-0-0",
+                        "t": "Platform channels",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-0-1",
+                        "t": "Method channels",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-0-2",
+                        "t": "Native Kotlin/Swift modules",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Performance & Profiling",
-                "duration": "2 weeks",
-                "topics": ["Flutter DevTools", "Frame budget", "Jank reduction", "Image caching"],
-                "tasks": ["Profile your app and reduce frame drops to 0"],
-                "resources": [
-                    {"title": "Flutter Performance Docs", "url": "https://docs.flutter.dev/perf"},
+                "id": "mob-a-1",
+                "t": "Performance & Profiling",
+                "time": "2 weeks",
+                "d": "Profile your app and reduce frame drops to 0",
+                "res": [
+                    [
+                        "Flutter Performance Docs",
+                        "https://docs.flutter.dev/perf"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-a-1-0",
+                        "t": "Flutter DevTools",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-1-1",
+                        "t": "Frame budget",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-1-2",
+                        "t": "Jank reduction",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-1-3",
+                        "t": "Image caching",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "On-device ML",
-                "duration": "3 weeks",
-                "topics": ["TensorFlow Lite", "ML Kit", "On-device inference", "Model conversion"],
-                "tasks": ["Add real-time object detection to your app"],
-                "resources": [
-                    {"title": "TFLite Flutter", "url": "https://pub.dev/packages/tflite_flutter"},
+                "id": "mob-a-2",
+                "t": "On-device ML",
+                "time": "3 weeks",
+                "d": "Add real-time object detection to your app",
+                "res": [
+                    [
+                        "TFLite Flutter",
+                        "https://pub.dev/packages/tflite_flutter"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "mob-a-2-0",
+                        "t": "TensorFlow Lite",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-2-1",
+                        "t": "ML Kit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-2-2",
+                        "t": "On-device inference",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-2-3",
+                        "t": "Model conversion",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Monetization & Analytics",
-                "duration": "2 weeks",
-                "topics": ["In-app purchases", "AdMob", "Firebase Analytics", "A/B testing"],
-                "tasks": ["Implement in-app purchases in a test app"],
-                "resources": [
-                    {"title": "in_app_purchase package", "url": "https://pub.dev/packages/in_app_purchase"},
+                "id": "mob-a-3",
+                "t": "Monetization & Analytics",
+                "time": "2 weeks",
+                "d": "Implement in-app purchases in a test app",
+                "res": [
+                    [
+                        "in_app_purchase package",
+                        "https://pub.dev/packages/in_app_purchase"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "mob-a-3-0",
+                        "t": "In-app purchases",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-3-1",
+                        "t": "AdMob",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-3-2",
+                        "t": "Firebase Analytics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "mob-a-3-3",
+                        "t": "A/B testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Mobile Developer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  9. BLOCKCHAIN DEVELOPER
-# ─────────────────────────────────────────────
 BLOCKCHAIN = {
     "beginner": {
-        "goal": "Blockchain Developer",
+        "career": "Blockchain Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Blockchain Fundamentals",
-                "duration": "1 week",
-                "topics": ["What is blockchain", "Consensus mechanisms", "Wallets & keys", "Bitcoin vs Ethereum"],
-                "tasks": ["Create a MetaMask wallet", "Make a testnet transaction"],
-                "resources": [
-                    {"title": "Ethereum.org Learn", "url": "https://ethereum.org/en/learn/"},
-                    {"title": "CryptoZombies (free)", "url": "https://cryptozombies.io/"},
+                "id": "bc-b-0",
+                "t": "Blockchain Fundamentals",
+                "time": "1 week",
+                "d": "Create a MetaMask wallet \u00b7 Make a testnet transaction",
+                "res": [
+                    [
+                        "Ethereum.org Learn",
+                        "https://ethereum.org/en/learn/"
+                    ],
+                    [
+                        "CryptoZombies (free)",
+                        "https://cryptozombies.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-b-0-0",
+                        "t": "What is blockchain",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-0-1",
+                        "t": "Consensus mechanisms",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-0-2",
+                        "t": "Wallets & keys",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-0-3",
+                        "t": "Bitcoin vs Ethereum",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Solidity Basics",
-                "duration": "4 weeks",
-                "topics": ["Data types", "Functions", "Modifiers", "Events", "Mappings"],
-                "tasks": ["Write a simple storage contract", "Create an ERC-20 token"],
-                "resources": [
-                    {"title": "Solidity Docs", "url": "https://docs.soliditylang.org/"},
-                    {"title": "CryptoZombies", "url": "https://cryptozombies.io/"},
+                "id": "bc-b-1",
+                "t": "Solidity Basics",
+                "time": "4 weeks",
+                "d": "Write a simple storage contract \u00b7 Create an ERC-20 token",
+                "res": [
+                    [
+                        "Solidity Docs",
+                        "https://docs.soliditylang.org/"
+                    ],
+                    [
+                        "CryptoZombies",
+                        "https://cryptozombies.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-b-1-0",
+                        "t": "Data types",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-1-1",
+                        "t": "Functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-1-2",
+                        "t": "Modifiers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-1-3",
+                        "t": "Events",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-1-4",
+                        "t": "Mappings",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Hardhat Development",
-                "duration": "2 weeks",
-                "topics": ["Hardhat setup", "Compile & deploy", "Local blockchain", "Test scripts"],
-                "tasks": ["Deploy your ERC-20 token to Sepolia testnet"],
-                "resources": [
-                    {"title": "Hardhat Docs", "url": "https://hardhat.org/docs"},
+                "id": "bc-b-2",
+                "t": "Hardhat Development",
+                "time": "2 weeks",
+                "d": "Deploy your ERC-20 token to Sepolia testnet",
+                "res": [
+                    [
+                        "Hardhat Docs",
+                        "https://hardhat.org/docs"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-b-2-0",
+                        "t": "Hardhat setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-2-1",
+                        "t": "Compile & deploy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-2-2",
+                        "t": "Local blockchain",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-2-3",
+                        "t": "Test scripts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Web3.js / Ethers.js",
-                "duration": "1 week",
-                "topics": ["Connect wallet", "Read contract data", "Send transactions"],
-                "tasks": ["Build a simple dApp frontend that reads your contract"],
-                "resources": [
-                    {"title": "Ethers.js Docs", "url": "https://docs.ethers.org/"},
+                "id": "bc-b-3",
+                "t": "Web3.js / Ethers.js",
+                "time": "1 week",
+                "d": "Build a simple dApp frontend that reads your contract",
+                "res": [
+                    [
+                        "Ethers.js Docs",
+                        "https://docs.ethers.org/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "bc-b-3-0",
+                        "t": "Connect wallet",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-3-1",
+                        "t": "Read contract data",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-b-3-2",
+                        "t": "Send transactions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Blockchain Developer"
     },
     "intermediate": {
-        "goal": "Blockchain Developer",
+        "career": "Blockchain Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Smart Contract Patterns",
-                "duration": "3 weeks",
-                "topics": ["OpenZeppelin", "Proxy patterns", "Upgradeable contracts", "Access control"],
-                "tasks": ["Build an upgradeable ERC-721 NFT contract"],
-                "resources": [
-                    {"title": "OpenZeppelin Docs", "url": "https://docs.openzeppelin.com/"},
+                "id": "bc-i-0",
+                "t": "Smart Contract Patterns",
+                "time": "3 weeks",
+                "d": "Build an upgradeable ERC-721 NFT contract",
+                "res": [
+                    [
+                        "OpenZeppelin Docs",
+                        "https://docs.openzeppelin.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-i-0-0",
+                        "t": "OpenZeppelin",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-0-1",
+                        "t": "Proxy patterns",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-0-2",
+                        "t": "Upgradeable contracts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-0-3",
+                        "t": "Access control",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "DeFi Protocols",
-                "duration": "3 weeks",
-                "topics": ["AMMs", "Liquidity pools", "Lending protocols", "Flash loans"],
-                "tasks": ["Fork Uniswap V2 and deploy a local DEX"],
-                "resources": [
-                    {"title": "Uniswap V2 Docs", "url": "https://docs.uniswap.org/contracts/v2/overview"},
+                "id": "bc-i-1",
+                "t": "DeFi Protocols",
+                "time": "3 weeks",
+                "d": "Fork Uniswap V2 and deploy a local DEX",
+                "res": [
+                    [
+                        "Uniswap V2 Docs",
+                        "https://docs.uniswap.org/contracts/v2/overview"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-i-1-0",
+                        "t": "AMMs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-1-1",
+                        "t": "Liquidity pools",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-1-2",
+                        "t": "Lending protocols",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-1-3",
+                        "t": "Flash loans",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Smart Contract Security",
-                "duration": "2 weeks",
-                "topics": ["Reentrancy", "Integer overflow", "Access control bugs", "Slither / MythX"],
-                "tasks": ["Complete Ethernaut security challenges"],
-                "resources": [
-                    {"title": "Ethernaut", "url": "https://ethernaut.openzeppelin.com/"},
+                "id": "bc-i-2",
+                "t": "Smart Contract Security",
+                "time": "2 weeks",
+                "d": "Complete Ethernaut security challenges",
+                "res": [
+                    [
+                        "Ethernaut",
+                        "https://ethernaut.openzeppelin.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-i-2-0",
+                        "t": "Reentrancy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-2-1",
+                        "t": "Integer overflow",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-2-2",
+                        "t": "Access control bugs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-2-3",
+                        "t": "Slither / MythX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Full dApp",
-                "duration": "3 weeks",
-                "topics": ["React + Wagmi", "IPFS for storage", "The Graph (indexing)", "Deployment"],
-                "tasks": ["Build and deploy a full NFT marketplace dApp"],
-                "resources": [
-                    {"title": "Wagmi Docs", "url": "https://wagmi.sh/"},
-                    {"title": "The Graph Docs", "url": "https://thegraph.com/docs/"},
+                "id": "bc-i-3",
+                "t": "Full dApp",
+                "time": "3 weeks",
+                "d": "Build and deploy a full NFT marketplace dApp",
+                "res": [
+                    [
+                        "Wagmi Docs",
+                        "https://wagmi.sh/"
+                    ],
+                    [
+                        "The Graph Docs",
+                        "https://thegraph.com/docs/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "bc-i-3-0",
+                        "t": "React + Wagmi",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-3-1",
+                        "t": "IPFS for storage",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-3-2",
+                        "t": "The Graph (indexing)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-i-3-3",
+                        "t": "Deployment",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Blockchain Developer"
     },
     "advanced": {
-        "goal": "Blockchain Developer",
+        "career": "Blockchain Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Layer 2 & Scaling",
-                "duration": "3 weeks",
-                "topics": ["Optimistic rollups", "ZK-rollups", "Arbitrum", "Polygon zkEVM"],
-                "tasks": ["Deploy a contract on Arbitrum Sepolia"],
-                "resources": [
-                    {"title": "L2BEAT", "url": "https://l2beat.com/"},
-                    {"title": "Arbitrum Docs", "url": "https://docs.arbitrum.io/"},
+                "id": "bc-a-0",
+                "t": "Layer 2 & Scaling",
+                "time": "3 weeks",
+                "d": "Deploy a contract on Arbitrum Sepolia",
+                "res": [
+                    [
+                        "L2BEAT",
+                        "https://l2beat.com/"
+                    ],
+                    [
+                        "Arbitrum Docs",
+                        "https://docs.arbitrum.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-a-0-0",
+                        "t": "Optimistic rollups",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-0-1",
+                        "t": "ZK-rollups",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-0-2",
+                        "t": "Arbitrum",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-0-3",
+                        "t": "Polygon zkEVM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Zero-Knowledge Proofs",
-                "duration": "4 weeks",
-                "topics": ["ZK basics", "Circom / snarkjs", "Groth16", "ZK applications"],
-                "tasks": ["Build a ZK proof that verifies age without revealing it"],
-                "resources": [
-                    {"title": "ZKP Learning Resources", "url": "https://zkproof.org/"},
+                "id": "bc-a-1",
+                "t": "Zero-Knowledge Proofs",
+                "time": "4 weeks",
+                "d": "Build a ZK proof that verifies age without revealing it",
+                "res": [
+                    [
+                        "ZKP Learning Resources",
+                        "https://zkproof.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-a-1-0",
+                        "t": "ZK basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-1-1",
+                        "t": "Circom / snarkjs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-1-2",
+                        "t": "Groth16",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-1-3",
+                        "t": "ZK applications",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Protocol Design",
-                "duration": "4 weeks",
-                "topics": ["Tokenomics", "Governance", "DAO structures", "Incentive design"],
-                "tasks": ["Design a governance DAO with voting and treasury"],
-                "resources": [
-                    {"title": "Compound Governance Docs", "url": "https://compound.finance/governance"},
+                "id": "bc-a-2",
+                "t": "Protocol Design",
+                "time": "4 weeks",
+                "d": "Design a governance DAO with voting and treasury",
+                "res": [
+                    [
+                        "Compound Governance Docs",
+                        "https://compound.finance/governance"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "bc-a-2-0",
+                        "t": "Tokenomics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-2-1",
+                        "t": "Governance",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-2-2",
+                        "t": "DAO structures",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-2-3",
+                        "t": "Incentive design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Audit & Bug Bounty",
-                "duration": "3 weeks",
-                "topics": ["Manual audit methodology", "Foundry fuzzing", "Code4rena contests"],
-                "tasks": ["Participate in a Code4rena or Sherlock audit"],
-                "resources": [
-                    {"title": "Code4rena", "url": "https://code4rena.com/"},
-                    {"title": "Foundry Docs", "url": "https://book.getfoundry.sh/"},
+                "id": "bc-a-3",
+                "t": "Audit & Bug Bounty",
+                "time": "3 weeks",
+                "d": "Participate in a Code4rena or Sherlock audit",
+                "res": [
+                    [
+                        "Code4rena",
+                        "https://code4rena.com/"
+                    ],
+                    [
+                        "Foundry Docs",
+                        "https://book.getfoundry.sh/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "bc-a-3-0",
+                        "t": "Manual audit methodology",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-3-1",
+                        "t": "Foundry fuzzing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "bc-a-3-2",
+                        "t": "Code4rena contests",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Blockchain Developer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  10. GAME DEVELOPER
-# ─────────────────────────────────────────────
 GAME_DEV = {
     "beginner": {
-        "goal": "Game Developer",
+        "career": "Game Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Godot Engine Basics",
-                "duration": "2 weeks",
-                "topics": ["Scenes & nodes", "GDScript", "2D sprites", "Input handling"],
-                "tasks": ["Build Pong", "Build a simple platformer"],
-                "resources": [
-                    {"title": "Godot Docs", "url": "https://docs.godotengine.org/"},
-                    {"title": "GDQuest Godot Tutorials", "url": "https://www.gdquest.com/tutorial/godot/"},
+                "id": "ga-b-0",
+                "t": "Godot Engine Basics",
+                "time": "2 weeks",
+                "d": "Build Pong \u00b7 Build a simple platformer",
+                "res": [
+                    [
+                        "Godot Docs",
+                        "https://docs.godotengine.org/"
+                    ],
+                    [
+                        "GDQuest Godot Tutorials",
+                        "https://www.gdquest.com/tutorial/godot/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-b-0-0",
+                        "t": "Scenes & nodes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-0-1",
+                        "t": "GDScript",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-0-2",
+                        "t": "2D sprites",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-0-3",
+                        "t": "Input handling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Game Physics & Collision",
-                "duration": "2 weeks",
-                "topics": ["RigidBody2D", "KinematicBody", "CollisionShape", "Areas"],
-                "tasks": ["Add gravity and collision to your platformer"],
-                "resources": [
-                    {"title": "Godot Physics Tutorial", "url": "https://docs.godotengine.org/en/stable/tutorials/physics/"},
+                "id": "ga-b-1",
+                "t": "Game Physics & Collision",
+                "time": "2 weeks",
+                "d": "Add gravity and collision to your platformer",
+                "res": [
+                    [
+                        "Godot Physics Tutorial",
+                        "https://docs.godotengine.org/en/stable/tutorials/physics/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-b-1-0",
+                        "t": "RigidBody2D",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-1-1",
+                        "t": "KinematicBody",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-1-2",
+                        "t": "CollisionShape",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-1-3",
+                        "t": "Areas",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Tilemaps & Level Design",
-                "duration": "2 weeks",
-                "topics": ["TileMap node", "Autotile", "Level scenes", "Camera2D"],
-                "tasks": ["Design 3 levels for your platformer"],
-                "resources": [
-                    {"title": "Godot TileMap Docs", "url": "https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html"},
+                "id": "ga-b-2",
+                "t": "Tilemaps & Level Design",
+                "time": "2 weeks",
+                "d": "Design 3 levels for your platformer",
+                "res": [
+                    [
+                        "Godot TileMap Docs",
+                        "https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-b-2-0",
+                        "t": "TileMap node",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-2-1",
+                        "t": "Autotile",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-2-2",
+                        "t": "Level scenes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-2-3",
+                        "t": "Camera2D",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Audio & Polish",
-                "duration": "1 week",
-                "topics": ["AudioStreamPlayer", "SFX", "Music loops", "Particles"],
-                "tasks": ["Add sound effects, music, and particle effects"],
-                "resources": [
-                    {"title": "Freesound.org (free audio)", "url": "https://freesound.org/"},
+                "id": "ga-b-3",
+                "t": "Audio & Polish",
+                "time": "1 week",
+                "d": "Add sound effects, music, and particle effects",
+                "res": [
+                    [
+                        "Freesound.org (free audio)",
+                        "https://freesound.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-b-3-0",
+                        "t": "AudioStreamPlayer",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-3-1",
+                        "t": "SFX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-3-2",
+                        "t": "Music loops",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-3-3",
+                        "t": "Particles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Export & Publish",
-                "duration": "1 week",
-                "topics": ["Export templates", "Web export (HTML5)", "itch.io publishing"],
-                "tasks": ["Publish your game to itch.io"],
-                "resources": [
-                    {"title": "itch.io", "url": "https://itch.io/"},
-                    {"title": "Godot Export Docs", "url": "https://docs.godotengine.org/en/stable/tutorials/export/"},
+                "id": "ga-b-4",
+                "t": "Export & Publish",
+                "time": "1 week",
+                "d": "Publish your game to itch.io",
+                "res": [
+                    [
+                        "itch.io",
+                        "https://itch.io/"
+                    ],
+                    [
+                        "Godot Export Docs",
+                        "https://docs.godotengine.org/en/stable/tutorials/export/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ga-b-4-0",
+                        "t": "Export templates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-4-1",
+                        "t": "Web export (HTML5)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-b-4-2",
+                        "t": "itch.io publishing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Game Developer"
     },
     "intermediate": {
-        "goal": "Game Developer",
+        "career": "Game Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "3D Game Development",
-                "duration": "4 weeks",
-                "topics": ["3D scenes", "MeshInstance3D", "CharacterBody3D", "3D camera", "Lighting"],
-                "tasks": ["Build a basic 3D FPS prototype"],
-                "resources": [
-                    {"title": "Godot 3D Tutorial", "url": "https://docs.godotengine.org/en/stable/tutorials/3d/"},
+                "id": "ga-i-0",
+                "t": "3D Game Development",
+                "time": "4 weeks",
+                "d": "Build a basic 3D FPS prototype",
+                "res": [
+                    [
+                        "Godot 3D Tutorial",
+                        "https://docs.godotengine.org/en/stable/tutorials/3d/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-i-0-0",
+                        "t": "3D scenes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-0-1",
+                        "t": "MeshInstance3D",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-0-2",
+                        "t": "CharacterBody3D",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-0-3",
+                        "t": "3D camera",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-0-4",
+                        "t": "Lighting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Game AI",
-                "duration": "2 weeks",
-                "topics": ["State machines", "Pathfinding (NavigationAgent)", "Enemy behaviour"],
-                "tasks": ["Add a patrolling enemy that chases the player"],
-                "resources": [
-                    {"title": "Godot NavigationServer", "url": "https://docs.godotengine.org/en/stable/tutorials/navigation/"},
+                "id": "ga-i-1",
+                "t": "Game AI",
+                "time": "2 weeks",
+                "d": "Add a patrolling enemy that chases the player",
+                "res": [
+                    [
+                        "Godot NavigationServer",
+                        "https://docs.godotengine.org/en/stable/tutorials/navigation/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-i-1-0",
+                        "t": "State machines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-1-1",
+                        "t": "Pathfinding (NavigationAgent)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-1-2",
+                        "t": "Enemy behaviour",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Save & Load System",
-                "duration": "1 week",
-                "topics": ["JSON save files", "ConfigFile", "Encryption basics"],
-                "tasks": ["Implement a full save/load system with multiple slots"],
-                "resources": [
-                    {"title": "Godot Save Games", "url": "https://docs.godotengine.org/en/stable/tutorials/io/saving_games.html"},
+                "id": "ga-i-2",
+                "t": "Save & Load System",
+                "time": "1 week",
+                "d": "Implement a full save/load system with multiple slots",
+                "res": [
+                    [
+                        "Godot Save Games",
+                        "https://docs.godotengine.org/en/stable/tutorials/io/saving_games.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-i-2-0",
+                        "t": "JSON save files",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-2-1",
+                        "t": "ConfigFile",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-2-2",
+                        "t": "Encryption basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Shader Basics",
-                "duration": "2 weeks",
-                "topics": ["CanvasItem shaders", "GLSL basics", "Colour effects", "Outlines"],
-                "tasks": ["Write a custom outline shader for your player character"],
-                "resources": [
-                    {"title": "Godot Shaders", "url": "https://docs.godotengine.org/en/stable/tutorials/shaders/"},
-                    {"title": "The Book of Shaders", "url": "https://thebookofshaders.com/"},
+                "id": "ga-i-3",
+                "t": "Shader Basics",
+                "time": "2 weeks",
+                "d": "Write a custom outline shader for your player character",
+                "res": [
+                    [
+                        "Godot Shaders",
+                        "https://docs.godotengine.org/en/stable/tutorials/shaders/"
+                    ],
+                    [
+                        "The Book of Shaders",
+                        "https://thebookofshaders.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-i-3-0",
+                        "t": "CanvasItem shaders",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-3-1",
+                        "t": "GLSL basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-3-2",
+                        "t": "Colour effects",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-3-3",
+                        "t": "Outlines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Game Jam Project",
-                "duration": "3 weeks",
-                "topics": ["Rapid prototyping", "Scope management", "Polish vs features"],
-                "tasks": ["Enter a Ludum Dare or Global Game Jam and finish a game"],
-                "resources": [
-                    {"title": "Ludum Dare", "url": "https://ldjam.com/"},
-                    {"title": "itch.io Game Jams", "url": "https://itch.io/jams"},
+                "id": "ga-i-4",
+                "t": "Game Jam Project",
+                "time": "3 weeks",
+                "d": "Enter a Ludum Dare or Global Game Jam and finish a game",
+                "res": [
+                    [
+                        "Ludum Dare",
+                        "https://ldjam.com/"
+                    ],
+                    [
+                        "itch.io Game Jams",
+                        "https://itch.io/jams"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ga-i-4-0",
+                        "t": "Rapid prototyping",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-4-1",
+                        "t": "Scope management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-i-4-2",
+                        "t": "Polish vs features",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Game Developer"
     },
     "advanced": {
-        "goal": "Game Developer",
+        "career": "Game Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Multiplayer Networking",
-                "duration": "4 weeks",
-                "topics": ["ENet / WebSocket", "RPC", "Client-side prediction", "Lag compensation"],
-                "tasks": ["Build a 2-player online game with Godot Multiplayer API"],
-                "resources": [
-                    {"title": "Godot Multiplayer Docs", "url": "https://docs.godotengine.org/en/stable/tutorials/networking/"},
+                "id": "ga-a-0",
+                "t": "Multiplayer Networking",
+                "time": "4 weeks",
+                "d": "Build a 2-player online game with Godot Multiplayer API",
+                "res": [
+                    [
+                        "Godot Multiplayer Docs",
+                        "https://docs.godotengine.org/en/stable/tutorials/networking/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-a-0-0",
+                        "t": "ENet / WebSocket",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-0-1",
+                        "t": "RPC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-0-2",
+                        "t": "Client-side prediction",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-0-3",
+                        "t": "Lag compensation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Procedural Generation",
-                "duration": "3 weeks",
-                "topics": ["Noise functions", "Wave Function Collapse", "Dungeon generation"],
-                "tasks": ["Generate an infinite procedural dungeon"],
-                "resources": [
-                    {"title": "Procedural Content Generation Book (free)", "url": "http://pcgbook.com/"},
-                ],
+                "id": "ga-a-1",
+                "t": "Procedural Generation",
+                "time": "3 weeks",
+                "d": "Generate an infinite procedural dungeon",
+                "res": [],
+                "subs": [
+                    {
+                        "id": "ga-a-1-0",
+                        "t": "Noise functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-1-1",
+                        "t": "Wave Function Collapse",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-1-2",
+                        "t": "Dungeon generation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Advanced Rendering",
-                "duration": "3 weeks",
-                "topics": ["Custom post-processing", "PBR materials", "LOD systems", "GPU particles"],
-                "tasks": ["Implement a full-screen post-process bloom + chromatic aberration"],
-                "resources": [
-                    {"title": "Godot Advanced Shaders", "url": "https://docs.godotengine.org/en/stable/tutorials/shaders/advanced_postprocessing.html"},
+                "id": "ga-a-2",
+                "t": "Advanced Rendering",
+                "time": "3 weeks",
+                "d": "Implement a full-screen post-process bloom + chromatic aberration",
+                "res": [
+                    [
+                        "Godot Advanced Shaders",
+                        "https://docs.godotengine.org/en/stable/tutorials/shaders/advanced_postprocessing.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ga-a-2-0",
+                        "t": "Custom post-processing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-2-1",
+                        "t": "PBR materials",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-2-2",
+                        "t": "LOD systems",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-2-3",
+                        "t": "GPU particles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Steam / Console Publishing",
-                "duration": "3 weeks",
-                "topics": ["Steam Greenlight replaced by Direct", "Achievements API", "GodotSteam plugin"],
-                "tasks": ["Integrate Steamworks achievements into your game"],
-                "resources": [
-                    {"title": "GodotSteam", "url": "https://godotsteam.com/"},
-                    {"title": "Steam Direct", "url": "https://partner.steamgames.com/"},
+                "id": "ga-a-3",
+                "t": "Steam / Console Publishing",
+                "time": "3 weeks",
+                "d": "Integrate Steamworks achievements into your game",
+                "res": [
+                    [
+                        "GodotSteam",
+                        "https://godotsteam.com/"
+                    ],
+                    [
+                        "Steam Direct",
+                        "https://partner.steamgames.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ga-a-3-0",
+                        "t": "Steam Greenlight replaced by Direct",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-3-1",
+                        "t": "Achievements API",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ga-a-3-2",
+                        "t": "GodotSteam plugin",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Game Developer"
+    }
 }
 
-# ─────────────────────────────────────────────
-#  11. DATA ANALYST
-# ─────────────────────────────────────────────
 DATA_ANALYST = {
     "beginner": {
-        "goal": "Data Analyst",
+        "career": "Data Analyst",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Excel for Data Analysis",
-                "duration": "2 weeks",
-                "topics": ["Formulas & functions", "Pivot tables", "VLOOKUP", "Charts & graphs", "Conditional formatting"],
-                "tasks": ["Analyze a sales dataset using pivot tables", "Create a monthly revenue dashboard in Excel"],
-                "resources": [
-                    {"title": "Excel for Beginners — freeCodeCamp YouTube", "url": "https://www.youtube.com/watch?v=Vl0H-qTclOg"},
-                    {"title": "Excel Easy Tutorial", "url": "https://www.excel-easy.com/"},
+                "id": "da-b-0",
+                "t": "Excel for Data Analysis",
+                "time": "2 weeks",
+                "d": "Analyze a sales dataset using pivot tables \u00b7 Create a monthly revenue dashboard in Excel",
+                "res": [
+                    [
+                        "Excel for Beginners \u2014 freeCodeCamp YouTube",
+                        "https://www.youtube.com/watch?v=Vl0H-qTclOg"
+                    ],
+                    [
+                        "Excel Easy Tutorial",
+                        "https://www.excel-easy.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-b-0-0",
+                        "t": "Formulas & functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-0-1",
+                        "t": "Pivot tables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-0-2",
+                        "t": "VLOOKUP",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-0-3",
+                        "t": "Charts & graphs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-0-4",
+                        "t": "Conditional formatting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SQL Basics",
-                "duration": "2 weeks",
-                "topics": ["SELECT, WHERE, ORDER BY", "GROUP BY & aggregations", "JOINs", "Subqueries", "HAVING clause"],
-                "tasks": ["Answer 10 business questions using SQL", "Analyze a retail database with JOINs"],
-                "resources": [
-                    {"title": "SQLZoo", "url": "https://sqlzoo.net/"},
-                    {"title": "Mode SQL Tutorial", "url": "https://mode.com/sql-tutorial/"},
+                "id": "da-b-1",
+                "t": "SQL Basics",
+                "time": "2 weeks",
+                "d": "Answer 10 business questions using SQL \u00b7 Analyze a retail database with JOINs",
+                "res": [
+                    [
+                        "SQLZoo",
+                        "https://sqlzoo.net/"
+                    ],
+                    [
+                        "Mode SQL Tutorial",
+                        "https://mode.com/sql-tutorial/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-b-1-0",
+                        "t": "SELECT, WHERE, ORDER BY",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-1-1",
+                        "t": "GROUP BY & aggregations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-1-2",
+                        "t": "JOINs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-1-3",
+                        "t": "Subqueries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-1-4",
+                        "t": "HAVING clause",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Python for Data Analysis",
-                "duration": "3 weeks",
-                "topics": ["Pandas basics", "NumPy", "Data cleaning", "Merging datasets", "GroupBy operations"],
-                "tasks": ["Load and clean a Kaggle CSV dataset", "Calculate summary statistics with Pandas"],
-                "resources": [
-                    {"title": "Kaggle Pandas Course (free)", "url": "https://www.kaggle.com/learn/pandas"},
-                    {"title": "Kaggle Python Course (free)", "url": "https://www.kaggle.com/learn/python"},
+                "id": "da-b-2",
+                "t": "Python for Data Analysis",
+                "time": "3 weeks",
+                "d": "Load and clean a Kaggle CSV dataset \u00b7 Calculate summary statistics with Pandas",
+                "res": [
+                    [
+                        "Kaggle Pandas Course (free)",
+                        "https://www.kaggle.com/learn/pandas"
+                    ],
+                    [
+                        "Kaggle Python Course (free)",
+                        "https://www.kaggle.com/learn/python"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-b-2-0",
+                        "t": "Pandas basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-2-1",
+                        "t": "NumPy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-2-2",
+                        "t": "Data cleaning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-2-3",
+                        "t": "Merging datasets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-2-4",
+                        "t": "GroupBy operations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Data Visualization",
-                "duration": "2 weeks",
-                "topics": ["Matplotlib", "Seaborn", "Chart types", "Storytelling with data", "Color and design basics"],
-                "tasks": ["Create 5 different chart types for one dataset", "Build a visual EDA report"],
-                "resources": [
-                    {"title": "Kaggle Data Visualization (free)", "url": "https://www.kaggle.com/learn/data-visualization"},
-                    {"title": "Seaborn Tutorial", "url": "https://seaborn.pydata.org/tutorial.html"},
+                "id": "da-b-3",
+                "t": "Data Visualization",
+                "time": "2 weeks",
+                "d": "Create 5 different chart types for one dataset \u00b7 Build a visual EDA report",
+                "res": [
+                    [
+                        "Kaggle Data Visualization (free)",
+                        "https://www.kaggle.com/learn/data-visualization"
+                    ],
+                    [
+                        "Seaborn Tutorial",
+                        "https://seaborn.pydata.org/tutorial.html"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "da-b-3-0",
+                        "t": "Matplotlib",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-3-1",
+                        "t": "Seaborn",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-3-2",
+                        "t": "Chart types",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-3-3",
+                        "t": "Storytelling with data",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-b-3-4",
+                        "t": "Color and design basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Data Analyst"
     },
     "intermediate": {
-        "goal": "Data Analyst",
+        "career": "Data Analyst",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Advanced SQL",
-                "duration": "2 weeks",
-                "topics": ["Window functions", "CTEs", "Stored procedures", "Query optimization", "BigQuery basics"],
-                "tasks": ["Write window function queries for running totals", "Optimize a slow-running query"],
-                "resources": [
-                    {"title": "Advanced SQL for Data Scientists", "url": "https://mode.com/sql-tutorial/sql-window-functions/"},
-                    {"title": "BigQuery Free Tier", "url": "https://cloud.google.com/bigquery/docs/sandbox"},
+                "id": "da-i-0",
+                "t": "Advanced SQL",
+                "time": "2 weeks",
+                "d": "Write window function queries for running totals \u00b7 Optimize a slow-running query",
+                "res": [
+                    [
+                        "Advanced SQL for Data Scientists",
+                        "https://mode.com/sql-tutorial/sql-window-functions/"
+                    ],
+                    [
+                        "BigQuery Free Tier",
+                        "https://cloud.google.com/bigquery/docs/sandbox"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-i-0-0",
+                        "t": "Window functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-0-1",
+                        "t": "CTEs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-0-2",
+                        "t": "Stored procedures",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-0-3",
+                        "t": "Query optimization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-0-4",
+                        "t": "BigQuery basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Statistics for Analysis",
-                "duration": "2 weeks",
-                "topics": ["Descriptive statistics", "Hypothesis testing", "A/B testing", "Correlation vs causation", "Regression basics"],
-                "tasks": ["Run an A/B test simulation in Python", "Test hypothesis on a real dataset"],
-                "resources": [
-                    {"title": "StatQuest with Josh Starmer", "url": "https://www.youtube.com/c/joshstarmer"},
-                    {"title": "Khan Academy Statistics", "url": "https://www.khanacademy.org/math/statistics-probability"},
+                "id": "da-i-1",
+                "t": "Statistics for Analysis",
+                "time": "2 weeks",
+                "d": "Run an A/B test simulation in Python \u00b7 Test hypothesis on a real dataset",
+                "res": [
+                    [
+                        "StatQuest with Josh Starmer",
+                        "https://www.youtube.com/c/joshstarmer"
+                    ],
+                    [
+                        "Khan Academy Statistics",
+                        "https://www.khanacademy.org/math/statistics-probability"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-i-1-0",
+                        "t": "Descriptive statistics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-1-1",
+                        "t": "Hypothesis testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-1-2",
+                        "t": "A/B testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-1-3",
+                        "t": "Correlation vs causation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-1-4",
+                        "t": "Regression basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Tableau / Power BI",
-                "duration": "3 weeks",
-                "topics": ["Connecting data sources", "Building dashboards", "Calculated fields", "Filters & parameters", "Publishing reports"],
-                "tasks": ["Build a 3-page executive dashboard in Tableau Public", "Create an interactive sales report"],
-                "resources": [
-                    {"title": "Tableau Public (free)", "url": "https://public.tableau.com/"},
-                    {"title": "Tableau Training Videos", "url": "https://www.tableau.com/learn/training"},
+                "id": "da-i-2",
+                "t": "Tableau / Power BI",
+                "time": "3 weeks",
+                "d": "Build a 3-page executive dashboard in Tableau Public \u00b7 Create an interactive sales report",
+                "res": [
+                    [
+                        "Tableau Public (free)",
+                        "https://public.tableau.com/"
+                    ],
+                    [
+                        "Tableau Training Videos",
+                        "https://www.tableau.com/learn/training"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-i-2-0",
+                        "t": "Connecting data sources",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-2-1",
+                        "t": "Building dashboards",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-2-2",
+                        "t": "Calculated fields",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-2-3",
+                        "t": "Filters & parameters",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-2-4",
+                        "t": "Publishing reports",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Business Analytics",
-                "duration": "2 weeks",
-                "topics": ["KPIs and metrics", "Funnel analysis", "Cohort analysis", "Customer segmentation", "Presenting insights"],
-                "tasks": ["Perform cohort analysis on an e-commerce dataset", "Present findings in a 5-slide deck"],
-                "resources": [
-                    {"title": "Google Analytics Academy (free)", "url": "https://analytics.google.com/analytics/academy/"},
+                "id": "da-i-3",
+                "t": "Business Analytics",
+                "time": "2 weeks",
+                "d": "Perform cohort analysis on an e-commerce dataset \u00b7 Present findings in a 5-slide deck",
+                "res": [
+                    [
+                        "Google Analytics Academy (free)",
+                        "https://analytics.google.com/analytics/academy/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-i-3-0",
+                        "t": "KPIs and metrics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-3-1",
+                        "t": "Funnel analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-3-2",
+                        "t": "Cohort analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-3-3",
+                        "t": "Customer segmentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-3-4",
+                        "t": "Presenting insights",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "End-to-End Analysis Project",
-                "duration": "3 weeks",
-                "topics": ["Problem framing", "Data collection", "Cleaning & EDA", "Insights & recommendations", "Presentation"],
-                "tasks": ["Complete a full business analytics case study", "Present findings to a mock stakeholder"],
-                "resources": [
-                    {"title": "Kaggle Datasets", "url": "https://www.kaggle.com/datasets"},
+                "id": "da-i-4",
+                "t": "End-to-End Analysis Project",
+                "time": "3 weeks",
+                "d": "Complete a full business analytics case study \u00b7 Present findings to a mock stakeholder",
+                "res": [
+                    [
+                        "Kaggle Datasets",
+                        "https://www.kaggle.com/datasets"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "da-i-4-0",
+                        "t": "Problem framing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-4-1",
+                        "t": "Data collection",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-4-2",
+                        "t": "Cleaning & EDA",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-4-3",
+                        "t": "Insights & recommendations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-i-4-4",
+                        "t": "Presentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Data Analyst"
     },
     "advanced": {
-        "goal": "Data Analyst",
+        "career": "Data Analyst",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Advanced Analytics with Python",
-                "duration": "3 weeks",
-                "topics": ["Pandas advanced (multi-index, reshape)", "Scipy for statistics", "Statsmodels", "Time series analysis", "Forecasting with Prophet"],
-                "tasks": ["Build a sales forecasting model", "Perform time series decomposition"],
-                "resources": [
-                    {"title": "Facebook Prophet Docs", "url": "https://facebook.github.io/prophet/"},
-                    {"title": "Statsmodels Tutorial", "url": "https://www.statsmodels.org/stable/gettingstarted.html"},
+                "id": "da-a-0",
+                "t": "Advanced Analytics with Python",
+                "time": "3 weeks",
+                "d": "Build a sales forecasting model \u00b7 Perform time series decomposition",
+                "res": [
+                    [
+                        "Facebook Prophet Docs",
+                        "https://facebook.github.io/prophet/"
+                    ],
+                    [
+                        "Statsmodels Tutorial",
+                        "https://www.statsmodels.org/stable/gettingstarted.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-a-0-0",
+                        "t": "Pandas advanced (multi-index, reshape)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-0-1",
+                        "t": "Scipy for statistics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-0-2",
+                        "t": "Statsmodels",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-0-3",
+                        "t": "Time series analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-0-4",
+                        "t": "Forecasting with Prophet",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Data Engineering for Analysts",
-                "duration": "3 weeks",
-                "topics": ["ETL pipelines", "Data warehousing concepts", "dbt (data build tool)", "Airflow basics", "Data modeling"],
-                "tasks": ["Build a simple ETL pipeline", "Create a dbt model for a dataset"],
-                "resources": [
-                    {"title": "dbt Learn (free)", "url": "https://courses.getdbt.com/"},
-                    {"title": "Modern Data Stack Guide", "url": "https://www.moderndatastack.xyz/"},
+                "id": "da-a-1",
+                "t": "Data Engineering for Analysts",
+                "time": "3 weeks",
+                "d": "Build a simple ETL pipeline \u00b7 Create a dbt model for a dataset",
+                "res": [
+                    [
+                        "dbt Learn (free)",
+                        "https://courses.getdbt.com/"
+                    ],
+                    [
+                        "Modern Data Stack Guide",
+                        "https://www.moderndatastack.xyz/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-a-1-0",
+                        "t": "ETL pipelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-1-1",
+                        "t": "Data warehousing concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-1-2",
+                        "t": "dbt (data build tool)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-1-3",
+                        "t": "Airflow basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-1-4",
+                        "t": "Data modeling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Machine Learning for Analysts",
-                "duration": "3 weeks",
-                "topics": ["Regression models", "Classification", "Clustering for segmentation", "Feature importance", "Model interpretation"],
-                "tasks": ["Build a customer churn prediction model", "Segment customers with K-Means clustering"],
-                "resources": [
-                    {"title": "Kaggle ML Course (free)", "url": "https://www.kaggle.com/learn/intro-to-machine-learning"},
+                "id": "da-a-2",
+                "t": "Machine Learning for Analysts",
+                "time": "3 weeks",
+                "d": "Build a customer churn prediction model \u00b7 Segment customers with K-Means clustering",
+                "res": [
+                    [
+                        "Kaggle ML Course (free)",
+                        "https://www.kaggle.com/learn/intro-to-machine-learning"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-a-2-0",
+                        "t": "Regression models",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-2-1",
+                        "t": "Classification",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-2-2",
+                        "t": "Clustering for segmentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-2-3",
+                        "t": "Feature importance",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-2-4",
+                        "t": "Model interpretation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Advanced Visualization & Storytelling",
-                "duration": "2 weeks",
-                "topics": ["Plotly & Dash", "D3.js basics", "Executive storytelling", "Data journalism techniques"],
-                "tasks": ["Build an interactive web dashboard with Plotly Dash", "Tell a data story in 3 charts"],
-                "resources": [
-                    {"title": "Plotly Dash Tutorial", "url": "https://dash.plotly.com/tutorial"},
-                    {"title": "Storytelling with Data book summary", "url": "https://www.storytellingwithdata.com/"},
+                "id": "da-a-3",
+                "t": "Advanced Visualization & Storytelling",
+                "time": "2 weeks",
+                "d": "Build an interactive web dashboard with Plotly Dash \u00b7 Tell a data story in 3 charts",
+                "res": [
+                    [
+                        "Plotly Dash Tutorial",
+                        "https://dash.plotly.com/tutorial"
+                    ],
+                    [
+                        "Storytelling with Data book summary",
+                        "https://www.storytellingwithdata.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "da-a-3-0",
+                        "t": "Plotly & Dash",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-3-1",
+                        "t": "D3.js basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-3-2",
+                        "t": "Executive storytelling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-3-3",
+                        "t": "Data journalism techniques",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Portfolio & Interview Prep",
-                "duration": "2 weeks",
-                "topics": ["Case study interviews", "SQL interview questions", "Portfolio presentation", "Business case walkthroughs"],
-                "tasks": ["Solve 20 SQL interview questions", "Publish 2 analysis projects on GitHub/Kaggle"],
-                "resources": [
-                    {"title": "LeetCode SQL", "url": "https://leetcode.com/problemset/database/"},
-                    {"title": "DataLemur SQL Interview Questions", "url": "https://datalemur.com/"},
+                "id": "da-a-4",
+                "t": "Portfolio & Interview Prep",
+                "time": "2 weeks",
+                "d": "Solve 20 SQL interview questions \u00b7 Publish 2 analysis projects on GitHub/Kaggle",
+                "res": [
+                    [
+                        "LeetCode SQL",
+                        "https://leetcode.com/problemset/database/"
+                    ],
+                    [
+                        "DataLemur SQL Interview Questions",
+                        "https://datalemur.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "da-a-4-0",
+                        "t": "Case study interviews",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-4-1",
+                        "t": "SQL interview questions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-4-2",
+                        "t": "Portfolio presentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "da-a-4-3",
+                        "t": "Business case walkthroughs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Data Analyst"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  12. CLOUD ENGINEER
-# ─────────────────────────────────────────────
 CLOUD_ENGINEER = {
     "beginner": {
-        "goal": "Cloud Engineer",
+        "career": "Cloud Engineer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Cloud Fundamentals",
-                "duration": "1 week",
-                "topics": ["What is cloud computing", "IaaS vs PaaS vs SaaS", "Public vs private vs hybrid", "Major providers (AWS, GCP, Azure)", "Cloud pricing models"],
-                "tasks": ["Create a free AWS account", "Explore the AWS console and identify 10 services"],
-                "resources": [
-                    {"title": "AWS Cloud Practitioner Essentials (free)", "url": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/"},
-                    {"title": "Google Cloud Skills Boost (free tier)", "url": "https://cloudskillsboost.google/"},
+                "id": "ce-b-0",
+                "t": "Cloud Fundamentals",
+                "time": "1 week",
+                "d": "Create a free AWS account \u00b7 Explore the AWS console and identify 10 services",
+                "res": [
+                    [
+                        "AWS Cloud Practitioner Essentials (free)",
+                        "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/"
+                    ],
+                    [
+                        "Google Cloud Skills Boost (free tier)",
+                        "https://cloudskillsboost.google/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-b-0-0",
+                        "t": "What is cloud computing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-0-1",
+                        "t": "IaaS vs PaaS vs SaaS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-0-2",
+                        "t": "Public vs private vs hybrid",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-0-3",
+                        "t": "Major providers (AWS, GCP, Azure)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-0-4",
+                        "t": "Cloud pricing models",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Linux & Bash for Cloud",
-                "duration": "2 weeks",
-                "topics": ["Shell commands", "File permissions", "Bash scripting", "SSH", "Process management"],
-                "tasks": ["Write a bash script to automate file backups", "Connect to an EC2 instance via SSH"],
-                "resources": [
-                    {"title": "Linux Command Line Book (free)", "url": "https://linuxcommand.org/tlcl.php"},
-                    {"title": "OverTheWire Bandit (Linux practice)", "url": "https://overthewire.org/wargames/bandit/"},
+                "id": "ce-b-1",
+                "t": "Linux & Bash for Cloud",
+                "time": "2 weeks",
+                "d": "Write a bash script to automate file backups \u00b7 Connect to an EC2 instance via SSH",
+                "res": [
+                    [
+                        "Linux Command Line Book (free)",
+                        "https://linuxcommand.org/tlcl.php"
+                    ],
+                    [
+                        "OverTheWire Bandit (Linux practice)",
+                        "https://overthewire.org/wargames/bandit/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-b-1-0",
+                        "t": "Shell commands",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-1-1",
+                        "t": "File permissions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-1-2",
+                        "t": "Bash scripting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-1-3",
+                        "t": "SSH",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-1-4",
+                        "t": "Process management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "AWS Core Services",
-                "duration": "3 weeks",
-                "topics": ["EC2 (virtual machines)", "S3 (object storage)", "VPC (networking)", "IAM (identity & access)", "RDS (databases)"],
-                "tasks": ["Launch an EC2 instance and host a webpage", "Upload files to S3 and set permissions"],
-                "resources": [
-                    {"title": "AWS Free Tier", "url": "https://aws.amazon.com/free/"},
-                    {"title": "AWS Skill Builder (free courses)", "url": "https://skillbuilder.aws/"},
+                "id": "ce-b-2",
+                "t": "AWS Core Services",
+                "time": "3 weeks",
+                "d": "Launch an EC2 instance and host a webpage \u00b7 Upload files to S3 and set permissions",
+                "res": [
+                    [
+                        "AWS Free Tier",
+                        "https://aws.amazon.com/free/"
+                    ],
+                    [
+                        "AWS Skill Builder (free courses)",
+                        "https://skillbuilder.aws/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-b-2-0",
+                        "t": "EC2 (virtual machines)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-2-1",
+                        "t": "S3 (object storage)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-2-2",
+                        "t": "VPC (networking)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-2-3",
+                        "t": "IAM (identity & access)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-2-4",
+                        "t": "RDS (databases)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Networking Basics",
-                "duration": "2 weeks",
-                "topics": ["TCP/IP", "DNS", "HTTP/HTTPS", "Load balancers", "CDN concepts"],
-                "tasks": ["Set up a custom VPC with public and private subnets", "Configure a security group"],
-                "resources": [
-                    {"title": "AWS Networking Fundamentals", "url": "https://aws.amazon.com/getting-started/projects/build-wordpress-website/"},
+                "id": "ce-b-3",
+                "t": "Networking Basics",
+                "time": "2 weeks",
+                "d": "Set up a custom VPC with public and private subnets \u00b7 Configure a security group",
+                "res": [
+                    [
+                        "AWS Networking Fundamentals",
+                        "https://aws.amazon.com/getting-started/projects/build-wordpress-website/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ce-b-3-0",
+                        "t": "TCP/IP",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-3-1",
+                        "t": "DNS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-3-2",
+                        "t": "HTTP/HTTPS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-3-3",
+                        "t": "Load balancers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-b-3-4",
+                        "t": "CDN concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Cloud Engineer"
     },
     "intermediate": {
-        "goal": "Cloud Engineer",
+        "career": "Cloud Engineer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Infrastructure as Code (Terraform)",
-                "duration": "3 weeks",
-                "topics": ["Terraform basics", "Providers & resources", "State management", "Modules", "Workspaces"],
-                "tasks": ["Provision an EC2 + RDS setup with Terraform", "Use Terraform modules for reusability"],
-                "resources": [
-                    {"title": "Terraform Learn", "url": "https://developer.hashicorp.com/terraform/tutorials"},
+                "id": "ce-i-0",
+                "t": "Infrastructure as Code (Terraform)",
+                "time": "3 weeks",
+                "d": "Provision an EC2 + RDS setup with Terraform \u00b7 Use Terraform modules for reusability",
+                "res": [
+                    [
+                        "Terraform Learn",
+                        "https://developer.hashicorp.com/terraform/tutorials"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-i-0-0",
+                        "t": "Terraform basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-0-1",
+                        "t": "Providers & resources",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-0-2",
+                        "t": "State management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-0-3",
+                        "t": "Modules",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-0-4",
+                        "t": "Workspaces",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Containers & Docker",
-                "duration": "2 weeks",
-                "topics": ["Docker images & containers", "Dockerfile", "Docker Compose", "Amazon ECR", "ECS basics"],
-                "tasks": ["Containerize a Flask app", "Push image to ECR and run on ECS"],
-                "resources": [
-                    {"title": "Docker Get Started", "url": "https://docs.docker.com/get-started/"},
-                    {"title": "Play with Docker (free)", "url": "https://labs.play-with-docker.com/"},
+                "id": "ce-i-1",
+                "t": "Containers & Docker",
+                "time": "2 weeks",
+                "d": "Containerize a Flask app \u00b7 Push image to ECR and run on ECS",
+                "res": [
+                    [
+                        "Docker Get Started",
+                        "https://docs.docker.com/get-started/"
+                    ],
+                    [
+                        "Play with Docker (free)",
+                        "https://labs.play-with-docker.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-i-1-0",
+                        "t": "Docker images & containers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-1-1",
+                        "t": "Dockerfile",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-1-2",
+                        "t": "Docker Compose",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-1-3",
+                        "t": "Amazon ECR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-1-4",
+                        "t": "ECS basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Kubernetes on Cloud",
-                "duration": "3 weeks",
-                "topics": ["Pods, Deployments, Services", "Amazon EKS / Google GKE", "Helm charts", "ConfigMaps & Secrets", "Auto-scaling"],
-                "tasks": ["Deploy a multi-container app on EKS", "Set up horizontal pod autoscaling"],
-                "resources": [
-                    {"title": "Kubernetes.io Tutorials", "url": "https://kubernetes.io/docs/tutorials/"},
-                    {"title": "KodeKloud (free tier)", "url": "https://kodekloud.com/"},
+                "id": "ce-i-2",
+                "t": "Kubernetes on Cloud",
+                "time": "3 weeks",
+                "d": "Deploy a multi-container app on EKS \u00b7 Set up horizontal pod autoscaling",
+                "res": [
+                    [
+                        "Kubernetes.io Tutorials",
+                        "https://kubernetes.io/docs/tutorials/"
+                    ],
+                    [
+                        "KodeKloud (free tier)",
+                        "https://kodekloud.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-i-2-0",
+                        "t": "Pods, Deployments, Services",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-2-1",
+                        "t": "Amazon EKS / Google GKE",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-2-2",
+                        "t": "Helm charts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-2-3",
+                        "t": "ConfigMaps & Secrets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-2-4",
+                        "t": "Auto-scaling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "CI/CD in the Cloud",
-                "duration": "2 weeks",
-                "topics": ["AWS CodePipeline", "GitHub Actions with AWS", "Blue/green deployments", "Infrastructure pipelines"],
-                "tasks": ["Build a full CI/CD pipeline from GitHub to AWS ECS"],
-                "resources": [
-                    {"title": "GitHub Actions Docs", "url": "https://docs.github.com/en/actions"},
-                    {"title": "AWS CodePipeline Tutorial", "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials.html"},
+                "id": "ce-i-3",
+                "t": "CI/CD in the Cloud",
+                "time": "2 weeks",
+                "d": "Build a full CI/CD pipeline from GitHub to AWS ECS",
+                "res": [
+                    [
+                        "GitHub Actions Docs",
+                        "https://docs.github.com/en/actions"
+                    ],
+                    [
+                        "AWS CodePipeline Tutorial",
+                        "https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-i-3-0",
+                        "t": "AWS CodePipeline",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-3-1",
+                        "t": "GitHub Actions with AWS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-3-2",
+                        "t": "Blue/green deployments",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-3-3",
+                        "t": "Infrastructure pipelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Cloud Security",
-                "duration": "2 weeks",
-                "topics": ["IAM best practices", "Security groups & NACLs", "AWS WAF", "Secrets Manager", "Compliance basics"],
-                "tasks": ["Audit an AWS account for security issues using Prowler"],
-                "resources": [
-                    {"title": "AWS Security Best Practices", "url": "https://docs.aws.amazon.com/security/"},
-                    {"title": "Prowler (free AWS security tool)", "url": "https://github.com/prowler-cloud/prowler"},
+                "id": "ce-i-4",
+                "t": "Cloud Security",
+                "time": "2 weeks",
+                "d": "Audit an AWS account for security issues using Prowler",
+                "res": [
+                    [
+                        "AWS Security Best Practices",
+                        "https://docs.aws.amazon.com/security/"
+                    ],
+                    [
+                        "Prowler (free AWS security tool)",
+                        "https://github.com/prowler-cloud/prowler"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ce-i-4-0",
+                        "t": "IAM best practices",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-4-1",
+                        "t": "Security groups & NACLs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-4-2",
+                        "t": "AWS WAF",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-4-3",
+                        "t": "Secrets Manager",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-i-4-4",
+                        "t": "Compliance basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Cloud Engineer"
     },
     "advanced": {
-        "goal": "Cloud Engineer",
+        "career": "Cloud Engineer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Multi-Cloud Architecture",
-                "duration": "3 weeks",
-                "topics": ["AWS vs GCP vs Azure comparison", "Multi-cloud strategy", "Cloud-agnostic tools", "Disaster recovery", "Cost optimization"],
-                "tasks": ["Design a multi-cloud architecture for high availability"],
-                "resources": [
-                    {"title": "Cloud Architecture Center (Google)", "url": "https://cloud.google.com/architecture"},
-                    {"title": "AWS Well-Architected Framework", "url": "https://aws.amazon.com/architecture/well-architected/"},
+                "id": "ce-a-0",
+                "t": "Multi-Cloud Architecture",
+                "time": "3 weeks",
+                "d": "Design a multi-cloud architecture for high availability",
+                "res": [
+                    [
+                        "Cloud Architecture Center (Google)",
+                        "https://cloud.google.com/architecture"
+                    ],
+                    [
+                        "AWS Well-Architected Framework",
+                        "https://aws.amazon.com/architecture/well-architected/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-a-0-0",
+                        "t": "AWS vs GCP vs Azure comparison",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-0-1",
+                        "t": "Multi-cloud strategy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-0-2",
+                        "t": "Cloud-agnostic tools",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-0-3",
+                        "t": "Disaster recovery",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-0-4",
+                        "t": "Cost optimization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Serverless Architecture",
-                "duration": "2 weeks",
-                "topics": ["AWS Lambda", "API Gateway", "Event-driven architecture", "Step Functions", "Serverless Framework"],
-                "tasks": ["Build a serverless API with Lambda + API Gateway + DynamoDB"],
-                "resources": [
-                    {"title": "Serverless Framework Docs", "url": "https://www.serverless.com/framework/docs"},
-                    {"title": "AWS Lambda Docs", "url": "https://docs.aws.amazon.com/lambda/"},
+                "id": "ce-a-1",
+                "t": "Serverless Architecture",
+                "time": "2 weeks",
+                "d": "Build a serverless API with Lambda + API Gateway + DynamoDB",
+                "res": [
+                    [
+                        "Serverless Framework Docs",
+                        "https://www.serverless.com/framework/docs"
+                    ],
+                    [
+                        "AWS Lambda Docs",
+                        "https://docs.aws.amazon.com/lambda/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-a-1-0",
+                        "t": "AWS Lambda",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-1-1",
+                        "t": "API Gateway",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-1-2",
+                        "t": "Event-driven architecture",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-1-3",
+                        "t": "Step Functions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-1-4",
+                        "t": "Serverless Framework",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Site Reliability Engineering (SRE)",
-                "duration": "3 weeks",
-                "topics": ["SLOs, SLAs, SLIs", "Error budgets", "Observability (Prometheus, Grafana)", "Chaos engineering", "On-call practices"],
-                "tasks": ["Set up Prometheus + Grafana monitoring stack", "Run a chaos experiment with LitmusChaos"],
-                "resources": [
-                    {"title": "Google SRE Book (free)", "url": "https://sre.google/sre-book/table-of-contents/"},
-                    {"title": "Grafana Labs Tutorials", "url": "https://grafana.com/tutorials/"},
+                "id": "ce-a-2",
+                "t": "Site Reliability Engineering (SRE)",
+                "time": "3 weeks",
+                "d": "Set up Prometheus + Grafana monitoring stack \u00b7 Run a chaos experiment with LitmusChaos",
+                "res": [
+                    [
+                        "Google SRE Book (free)",
+                        "https://sre.google/sre-book/table-of-contents/"
+                    ],
+                    [
+                        "Grafana Labs Tutorials",
+                        "https://grafana.com/tutorials/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ce-a-2-0",
+                        "t": "SLOs, SLAs, SLIs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-2-1",
+                        "t": "Error budgets",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-2-2",
+                        "t": "Observability (Prometheus, Grafana)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-2-3",
+                        "t": "Chaos engineering",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-2-4",
+                        "t": "On-call practices",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Cloud Certifications Prep",
-                "duration": "4 weeks",
-                "topics": ["AWS Solutions Architect Associate", "Practice exams", "Architecture scenarios", "Cost estimation"],
-                "tasks": ["Score 80%+ on 3 AWS SAA practice exams", "Design a full architecture for an e-commerce platform"],
-                "resources": [
-                    {"title": "AWS Exam Readiness (free)", "url": "https://aws.amazon.com/training/digital/aws-exam-readiness/"},
-                    {"title": "ExamTopics AWS Practice Questions", "url": "https://www.examtopics.com/exams/amazon/aws-certified-solutions-architect-associate/"},
+                "id": "ce-a-3",
+                "t": "Cloud Certifications Prep",
+                "time": "4 weeks",
+                "d": "Score 80%+ on 3 AWS SAA practice exams \u00b7 Design a full architecture for an e-commerce platform",
+                "res": [
+                    [
+                        "AWS Exam Readiness (free)",
+                        "https://aws.amazon.com/training/digital/aws-exam-readiness/"
+                    ],
+                    [
+                        "ExamTopics AWS Practice Questions",
+                        "https://www.examtopics.com/exams/amazon/aws-certified-solutions-architect-associate/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ce-a-3-0",
+                        "t": "AWS Solutions Architect Associate",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-3-1",
+                        "t": "Practice exams",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-3-2",
+                        "t": "Architecture scenarios",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ce-a-3-3",
+                        "t": "Cost estimation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Cloud Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  13. AR/VR DEVELOPER
-# ─────────────────────────────────────────────
 AR_VR = {
     "beginner": {
-        "goal": "AR/VR Developer",
+        "career": "AR/VR Developer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "3D Fundamentals",
-                "duration": "1 week",
-                "topics": ["3D coordinate systems", "Meshes & polygons", "Textures & materials", "Lighting basics", "Camera concepts"],
-                "tasks": ["Explore a 3D scene in Blender", "Create a simple 3D object with textures"],
-                "resources": [
-                    {"title": "Blender Beginner Tutorial (free)", "url": "https://www.youtube.com/watch?v=nIoXOplUvAw"},
-                    {"title": "Blender.org (free software)", "url": "https://www.blender.org/"},
+                "id": "ar-b-0",
+                "t": "3D Fundamentals",
+                "time": "1 week",
+                "d": "Explore a 3D scene in Blender \u00b7 Create a simple 3D object with textures",
+                "res": [
+                    [
+                        "Blender Beginner Tutorial (free)",
+                        "https://www.youtube.com/watch?v=nIoXOplUvAw"
+                    ],
+                    [
+                        "Blender.org (free software)",
+                        "https://www.blender.org/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-b-0-0",
+                        "t": "3D coordinate systems",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-0-1",
+                        "t": "Meshes & polygons",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-0-2",
+                        "t": "Textures & materials",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-0-3",
+                        "t": "Lighting basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-0-4",
+                        "t": "Camera concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Unity Basics",
-                "duration": "3 weeks",
-                "topics": ["Unity Editor overview", "GameObjects & components", "C# scripting basics", "Physics & colliders", "Scenes & prefabs"],
-                "tasks": ["Build a simple 3D game (collect coins)", "Create a basic VR scene in Unity"],
-                "resources": [
-                    {"title": "Unity Learn (free)", "url": "https://learn.unity.com/"},
-                    {"title": "Unity Essentials Pathway", "url": "https://learn.unity.com/pathway/unity-essentials"},
+                "id": "ar-b-1",
+                "t": "Unity Basics",
+                "time": "3 weeks",
+                "d": "Build a simple 3D game (collect coins) \u00b7 Create a basic VR scene in Unity",
+                "res": [
+                    [
+                        "Unity Learn (free)",
+                        "https://learn.unity.com/"
+                    ],
+                    [
+                        "Unity Essentials Pathway",
+                        "https://learn.unity.com/pathway/unity-essentials"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-b-1-0",
+                        "t": "Unity Editor overview",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-1-1",
+                        "t": "GameObjects & components",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-1-2",
+                        "t": "C# scripting basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-1-3",
+                        "t": "Physics & colliders",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-1-4",
+                        "t": "Scenes & prefabs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "AR Basics with AR Foundation",
-                "duration": "2 weeks",
-                "topics": ["AR concepts", "Plane detection", "Image tracking", "AR Foundation setup", "ARCore / ARKit"],
-                "tasks": ["Build an AR app that places a 3D object on a flat surface", "Create a simple AR business card"],
-                "resources": [
-                    {"title": "Unity AR Foundation Docs", "url": "https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@latest"},
-                    {"title": "Google ARCore Intro", "url": "https://developers.google.com/ar/develop"},
+                "id": "ar-b-2",
+                "t": "AR Basics with AR Foundation",
+                "time": "2 weeks",
+                "d": "Build an AR app that places a 3D object on a flat surface \u00b7 Create a simple AR business card",
+                "res": [
+                    [
+                        "Unity AR Foundation Docs",
+                        "https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@latest"
+                    ],
+                    [
+                        "Google ARCore Intro",
+                        "https://developers.google.com/ar/develop"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-b-2-0",
+                        "t": "AR concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-2-1",
+                        "t": "Plane detection",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-2-2",
+                        "t": "Image tracking",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-2-3",
+                        "t": "AR Foundation setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-2-4",
+                        "t": "ARCore / ARKit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "VR Basics with XR Toolkit",
-                "duration": "2 weeks",
-                "topics": ["VR interaction design", "XR Interaction Toolkit", "Controllers & raycasting", "Teleportation", "VR comfort guidelines"],
-                "tasks": ["Build a basic VR environment with interactable objects", "Implement VR locomotion"],
-                "resources": [
-                    {"title": "Unity XR Toolkit Docs", "url": "https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@latest"},
-                    {"title": "Meta Quest Developer Hub", "url": "https://developer.oculus.com/"},
+                "id": "ar-b-3",
+                "t": "VR Basics with XR Toolkit",
+                "time": "2 weeks",
+                "d": "Build a basic VR environment with interactable objects \u00b7 Implement VR locomotion",
+                "res": [
+                    [
+                        "Unity XR Toolkit Docs",
+                        "https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@latest"
+                    ],
+                    [
+                        "Meta Quest Developer Hub",
+                        "https://developer.oculus.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ar-b-3-0",
+                        "t": "VR interaction design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-3-1",
+                        "t": "XR Interaction Toolkit",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-3-2",
+                        "t": "Controllers & raycasting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-3-3",
+                        "t": "Teleportation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-b-3-4",
+                        "t": "VR comfort guidelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "AR/VR Developer"
     },
     "intermediate": {
-        "goal": "AR/VR Developer",
+        "career": "AR/VR Developer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Advanced Unity & C#",
-                "duration": "3 weeks",
-                "topics": ["Object-oriented design in Unity", "Scriptable Objects", "Unity Events", "Coroutines", "Optimization techniques"],
-                "tasks": ["Build a complete VR game with a score system", "Implement an inventory system"],
-                "resources": [
-                    {"title": "Unity Advanced Programming", "url": "https://learn.unity.com/pathway/junior-programmer"},
+                "id": "ar-i-0",
+                "t": "Advanced Unity & C#",
+                "time": "3 weeks",
+                "d": "Build a complete VR game with a score system \u00b7 Implement an inventory system",
+                "res": [
+                    [
+                        "Unity Advanced Programming",
+                        "https://learn.unity.com/pathway/junior-programmer"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-i-0-0",
+                        "t": "Object-oriented design in Unity",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-0-1",
+                        "t": "Scriptable Objects",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-0-2",
+                        "t": "Unity Events",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-0-3",
+                        "t": "Coroutines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-0-4",
+                        "t": "Optimization techniques",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "3D Modeling for XR",
-                "duration": "2 weeks",
-                "topics": ["Low-poly modeling", "UV unwrapping", "PBR materials", "GLTF/GLB format", "Polygon budgets for VR"],
-                "tasks": ["Create a low-poly environment optimized for VR", "Export and import model into Unity"],
-                "resources": [
-                    {"title": "Blender Guru Donut Tutorial", "url": "https://www.youtube.com/watch?v=nIoXOplUvAw"},
-                    {"title": "Sketchfab (3D model library)", "url": "https://sketchfab.com/"},
+                "id": "ar-i-1",
+                "t": "3D Modeling for XR",
+                "time": "2 weeks",
+                "d": "Create a low-poly environment optimized for VR \u00b7 Export and import model into Unity",
+                "res": [
+                    [
+                        "Blender Guru Donut Tutorial",
+                        "https://www.youtube.com/watch?v=nIoXOplUvAw"
+                    ],
+                    [
+                        "Sketchfab (3D model library)",
+                        "https://sketchfab.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-i-1-0",
+                        "t": "Low-poly modeling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-1-1",
+                        "t": "UV unwrapping",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-1-2",
+                        "t": "PBR materials",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-1-3",
+                        "t": "GLTF/GLB format",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-1-4",
+                        "t": "Polygon budgets for VR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Spatial Audio & Haptics",
-                "duration": "1 week",
-                "topics": ["3D spatial audio", "Oculus Audio SDK", "Haptic feedback basics", "Audio design for immersion"],
-                "tasks": ["Implement 3D spatial audio in a VR scene"],
-                "resources": [
-                    {"title": "Meta Spatial Audio SDK", "url": "https://developer.oculus.com/documentation/unity/audio-ovrsource/"},
+                "id": "ar-i-2",
+                "t": "Spatial Audio & Haptics",
+                "time": "1 week",
+                "d": "Implement 3D spatial audio in a VR scene",
+                "res": [
+                    [
+                        "Meta Spatial Audio SDK",
+                        "https://developer.oculus.com/documentation/unity/audio-ovrsource/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-i-2-0",
+                        "t": "3D spatial audio",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-2-1",
+                        "t": "Oculus Audio SDK",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-2-2",
+                        "t": "Haptic feedback basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-2-3",
+                        "t": "Audio design for immersion",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "WebXR Development",
-                "duration": "2 weeks",
-                "topics": ["WebXR API", "Three.js for 3D", "A-Frame framework", "Browser-based AR/VR", "Progressive Web XR"],
-                "tasks": ["Build a WebXR experience accessible from any browser", "Create an A-Frame VR scene"],
-                "resources": [
-                    {"title": "A-Frame (free framework)", "url": "https://aframe.io/"},
-                    {"title": "WebXR Device API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"},
+                "id": "ar-i-3",
+                "t": "WebXR Development",
+                "time": "2 weeks",
+                "d": "Build a WebXR experience accessible from any browser \u00b7 Create an A-Frame VR scene",
+                "res": [
+                    [
+                        "A-Frame (free framework)",
+                        "https://aframe.io/"
+                    ],
+                    [
+                        "WebXR Device API",
+                        "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-i-3-0",
+                        "t": "WebXR API",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-3-1",
+                        "t": "Three.js for 3D",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-3-2",
+                        "t": "A-Frame framework",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-3-3",
+                        "t": "Browser-based AR/VR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-3-4",
+                        "t": "Progressive Web XR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "XR Portfolio Project",
-                "duration": "4 weeks",
-                "topics": ["Full XR application design", "User testing", "Performance profiling", "App Store submission"],
-                "tasks": ["Build and publish a complete AR or VR app", "Get feedback from 5 real users"],
-                "resources": [
-                    {"title": "Meta Quest App Lab", "url": "https://developer.oculus.com/blog/introducing-app-lab-a-new-way-to-distribute-oculus-quest-apps/"},
+                "id": "ar-i-4",
+                "t": "XR Portfolio Project",
+                "time": "4 weeks",
+                "d": "Build and publish a complete AR or VR app \u00b7 Get feedback from 5 real users",
+                "res": [
+                    [
+                        "Meta Quest App Lab",
+                        "https://developer.oculus.com/blog/introducing-app-lab-a-new-way-to-distribute-oculus-quest-apps/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ar-i-4-0",
+                        "t": "Full XR application design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-4-1",
+                        "t": "User testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-4-2",
+                        "t": "Performance profiling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-i-4-3",
+                        "t": "App Store submission",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "AR/VR Developer"
     },
     "advanced": {
-        "goal": "AR/VR Developer",
+        "career": "AR/VR Developer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Hand Tracking & Body Tracking",
-                "duration": "2 weeks",
-                "topics": ["Meta Hand Tracking SDK", "Gesture recognition", "Full body avatars", "Face tracking", "Eye tracking"],
-                "tasks": ["Build a hand-tracking VR interface without controllers"],
-                "resources": [
-                    {"title": "Meta Hand Tracking Docs", "url": "https://developer.oculus.com/documentation/unity/unity-handtracking/"},
+                "id": "ar-a-0",
+                "t": "Hand Tracking & Body Tracking",
+                "time": "2 weeks",
+                "d": "Build a hand-tracking VR interface without controllers",
+                "res": [
+                    [
+                        "Meta Hand Tracking Docs",
+                        "https://developer.oculus.com/documentation/unity/unity-handtracking/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-a-0-0",
+                        "t": "Meta Hand Tracking SDK",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-0-1",
+                        "t": "Gesture recognition",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-0-2",
+                        "t": "Full body avatars",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-0-3",
+                        "t": "Face tracking",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-0-4",
+                        "t": "Eye tracking",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "AI in XR",
-                "duration": "3 weeks",
-                "topics": ["AI NPCs in VR", "Computer vision for AR", "Object detection (YOLO) in AR", "Generative AI for XR content"],
-                "tasks": ["Build an AR app that detects real-world objects using ML Kit"],
-                "resources": [
-                    {"title": "Google ML Kit (free)", "url": "https://developers.google.com/ml-kit"},
-                    {"title": "Unity Sentis (AI in Unity)", "url": "https://docs.unity3d.com/Packages/com.unity.sentis@latest"},
+                "id": "ar-a-1",
+                "t": "AI in XR",
+                "time": "3 weeks",
+                "d": "Build an AR app that detects real-world objects using ML Kit",
+                "res": [
+                    [
+                        "Google ML Kit (free)",
+                        "https://developers.google.com/ml-kit"
+                    ],
+                    [
+                        "Unity Sentis (AI in Unity)",
+                        "https://docs.unity3d.com/Packages/com.unity.sentis@latest"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-a-1-0",
+                        "t": "AI NPCs in VR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-1-1",
+                        "t": "Computer vision for AR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-1-2",
+                        "t": "Object detection (YOLO) in AR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-1-3",
+                        "t": "Generative AI for XR content",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Multiplayer XR",
-                "duration": "3 weeks",
-                "topics": ["Photon PUN2", "Shared AR spaces", "Avatar synchronization", "Latency management", "Voice chat in VR"],
-                "tasks": ["Build a multiplayer VR meeting room"],
-                "resources": [
-                    {"title": "Photon PUN2 Docs", "url": "https://doc.photonengine.com/pun/current/getting-started/pun-intro"},
+                "id": "ar-a-2",
+                "t": "Multiplayer XR",
+                "time": "3 weeks",
+                "d": "Build a multiplayer VR meeting room",
+                "res": [
+                    [
+                        "Photon PUN2 Docs",
+                        "https://doc.photonengine.com/pun/current/getting-started/pun-intro"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ar-a-2-0",
+                        "t": "Photon PUN2",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-2-1",
+                        "t": "Shared AR spaces",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-2-2",
+                        "t": "Avatar synchronization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-2-3",
+                        "t": "Latency management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-2-4",
+                        "t": "Voice chat in VR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Unreal Engine for XR",
-                "duration": "4 weeks",
-                "topics": ["Unreal Engine basics", "Blueprints", "VR template", "Nanite & Lumen for XR", "Pixel streaming"],
-                "tasks": ["Port a Unity VR project concept to Unreal Engine"],
-                "resources": [
-                    {"title": "Unreal Engine Online Learning (free)", "url": "https://www.unrealengine.com/en-US/onlinelearning-courses"},
+                "id": "ar-a-3",
+                "t": "Unreal Engine for XR",
+                "time": "4 weeks",
+                "d": "Port a Unity VR project concept to Unreal Engine",
+                "res": [
+                    [
+                        "Unreal Engine Online Learning (free)",
+                        "https://www.unrealengine.com/en-US/onlinelearning-courses"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ar-a-3-0",
+                        "t": "Unreal Engine basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-3-1",
+                        "t": "Blueprints",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-3-2",
+                        "t": "VR template",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-3-3",
+                        "t": "Nanite & Lumen for XR",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ar-a-3-4",
+                        "t": "Pixel streaming",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "AR/VR Developer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  14. UI/UX DESIGNER
-# ─────────────────────────────────────────────
 UI_UX = {
     "beginner": {
-        "goal": "UI/UX Designer",
+        "career": "UI/UX Designer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Design Fundamentals",
-                "duration": "1 week",
-                "topics": ["Color theory", "Typography basics", "Visual hierarchy", "Grid systems", "White space"],
-                "tasks": ["Analyze the design of 5 popular apps", "Create a mood board for a mobile app"],
-                "resources": [
-                    {"title": "Google UX Design Certificate (audit free)", "url": "https://www.coursera.org/professional-certificates/google-ux-design"},
-                    {"title": "Laws of UX", "url": "https://lawsofux.com/"},
+                "id": "ux-b-0",
+                "t": "Design Fundamentals",
+                "time": "1 week",
+                "d": "Analyze the design of 5 popular apps \u00b7 Create a mood board for a mobile app",
+                "res": [
+                    [
+                        "Google UX Design Certificate (audit free)",
+                        "https://www.coursera.org/professional-certificates/google-ux-design"
+                    ],
+                    [
+                        "Laws of UX",
+                        "https://lawsofux.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-b-0-0",
+                        "t": "Color theory",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-0-1",
+                        "t": "Typography basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-0-2",
+                        "t": "Visual hierarchy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-0-3",
+                        "t": "Grid systems",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-0-4",
+                        "t": "White space",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Figma Basics",
-                "duration": "2 weeks",
-                "topics": ["Figma interface", "Frames & layers", "Components & variants", "Auto layout", "Prototyping basics"],
-                "tasks": ["Design a mobile login screen in Figma", "Create a simple clickable prototype"],
-                "resources": [
-                    {"title": "Figma Learn (free)", "url": "https://help.figma.com/hc/en-us/categories/360002051613"},
-                    {"title": "Figma Tutorials YouTube", "url": "https://www.youtube.com/@Figma"},
+                "id": "ux-b-1",
+                "t": "Figma Basics",
+                "time": "2 weeks",
+                "d": "Design a mobile login screen in Figma \u00b7 Create a simple clickable prototype",
+                "res": [
+                    [
+                        "Figma Learn (free)",
+                        "https://help.figma.com/hc/en-us/categories/360002051613"
+                    ],
+                    [
+                        "Figma Tutorials YouTube",
+                        "https://www.youtube.com/@Figma"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-b-1-0",
+                        "t": "Figma interface",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-1-1",
+                        "t": "Frames & layers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-1-2",
+                        "t": "Components & variants",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-1-3",
+                        "t": "Auto layout",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-1-4",
+                        "t": "Prototyping basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "UX Research Basics",
-                "duration": "2 weeks",
-                "topics": ["User interviews", "Surveys", "Personas", "User journey mapping", "Empathy maps"],
-                "tasks": ["Create a user persona for a food delivery app", "Map the user journey for online shopping"],
-                "resources": [
-                    {"title": "Nielsen Norman Group Articles (free)", "url": "https://www.nngroup.com/articles/"},
-                    {"title": "UX Collective (free articles)", "url": "https://uxdesign.cc/"},
+                "id": "ux-b-2",
+                "t": "UX Research Basics",
+                "time": "2 weeks",
+                "d": "Create a user persona for a food delivery app \u00b7 Map the user journey for online shopping",
+                "res": [
+                    [
+                        "Nielsen Norman Group Articles (free)",
+                        "https://www.nngroup.com/articles/"
+                    ],
+                    [
+                        "UX Collective (free articles)",
+                        "https://uxdesign.cc/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-b-2-0",
+                        "t": "User interviews",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-2-1",
+                        "t": "Surveys",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-2-2",
+                        "t": "Personas",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-2-3",
+                        "t": "User journey mapping",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-2-4",
+                        "t": "Empathy maps",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Wireframing & Prototyping",
-                "duration": "2 weeks",
-                "topics": ["Low-fidelity wireframes", "High-fidelity mockups", "Interactive prototypes", "Usability testing", "Design handoff"],
-                "tasks": ["Wireframe a complete e-commerce app (5 screens)", "Test prototype with 3 real users"],
-                "resources": [
-                    {"title": "Figma Prototyping Guide", "url": "https://help.figma.com/hc/en-us/articles/360040314193"},
+                "id": "ux-b-3",
+                "t": "Wireframing & Prototyping",
+                "time": "2 weeks",
+                "d": "Wireframe a complete e-commerce app (5 screens) \u00b7 Test prototype with 3 real users",
+                "res": [
+                    [
+                        "Figma Prototyping Guide",
+                        "https://help.figma.com/hc/en-us/articles/360040314193"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ux-b-3-0",
+                        "t": "Low-fidelity wireframes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-3-1",
+                        "t": "High-fidelity mockups",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-3-2",
+                        "t": "Interactive prototypes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-3-3",
+                        "t": "Usability testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-b-3-4",
+                        "t": "Design handoff",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "UI/UX Designer"
     },
     "intermediate": {
-        "goal": "UI/UX Designer",
+        "career": "UI/UX Designer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Design Systems",
-                "duration": "2 weeks",
-                "topics": ["Component libraries", "Design tokens", "Style guides", "Atomic design", "Figma variables"],
-                "tasks": ["Build a complete design system for a SaaS product", "Document all components with usage guidelines"],
-                "resources": [
-                    {"title": "Material Design 3 (Google)", "url": "https://m3.material.io/"},
-                    {"title": "Apple Human Interface Guidelines", "url": "https://developer.apple.com/design/human-interface-guidelines/"},
+                "id": "ux-i-0",
+                "t": "Design Systems",
+                "time": "2 weeks",
+                "d": "Build a complete design system for a SaaS product \u00b7 Document all components with usage guidelines",
+                "res": [
+                    [
+                        "Material Design 3 (Google)",
+                        "https://m3.material.io/"
+                    ],
+                    [
+                        "Apple Human Interface Guidelines",
+                        "https://developer.apple.com/design/human-interface-guidelines/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-i-0-0",
+                        "t": "Component libraries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-0-1",
+                        "t": "Design tokens",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-0-2",
+                        "t": "Style guides",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-0-3",
+                        "t": "Atomic design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-0-4",
+                        "t": "Figma variables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Advanced UX Research",
-                "duration": "2 weeks",
-                "topics": ["A/B testing", "Card sorting", "Tree testing", "Eye tracking concepts", "Quantitative UX metrics"],
-                "tasks": ["Conduct a usability test and write a report", "Run an A/B test on two button designs"],
-                "resources": [
-                    {"title": "Maze (free usability testing)", "url": "https://maze.co/"},
-                    {"title": "UXtweak (free research tool)", "url": "https://www.uxtweak.com/"},
+                "id": "ux-i-1",
+                "t": "Advanced UX Research",
+                "time": "2 weeks",
+                "d": "Conduct a usability test and write a report \u00b7 Run an A/B test on two button designs",
+                "res": [
+                    [
+                        "Maze (free usability testing)",
+                        "https://maze.co/"
+                    ],
+                    [
+                        "UXtweak (free research tool)",
+                        "https://www.uxtweak.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-i-1-0",
+                        "t": "A/B testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-1-1",
+                        "t": "Card sorting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-1-2",
+                        "t": "Tree testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-1-3",
+                        "t": "Eye tracking concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-1-4",
+                        "t": "Quantitative UX metrics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Interaction Design",
-                "duration": "2 weeks",
-                "topics": ["Micro-interactions", "Motion design", "Figma animations", "Principle of least surprise", "Feedback & affordance"],
-                "tasks": ["Design 5 micro-interactions for a mobile app", "Create an animated onboarding flow"],
-                "resources": [
-                    {"title": "Figma Smart Animate Tutorial", "url": "https://help.figma.com/hc/en-us/articles/360039818874"},
-                    {"title": "UI Movement (inspiration)", "url": "https://uimovement.com/"},
+                "id": "ux-i-2",
+                "t": "Interaction Design",
+                "time": "2 weeks",
+                "d": "Design 5 micro-interactions for a mobile app \u00b7 Create an animated onboarding flow",
+                "res": [
+                    [
+                        "Figma Smart Animate Tutorial",
+                        "https://help.figma.com/hc/en-us/articles/360039818874"
+                    ],
+                    [
+                        "UI Movement (inspiration)",
+                        "https://uimovement.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-i-2-0",
+                        "t": "Micro-interactions",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-2-1",
+                        "t": "Motion design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-2-2",
+                        "t": "Figma animations",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-2-3",
+                        "t": "Principle of least surprise",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-2-4",
+                        "t": "Feedback & affordance",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "UX Writing",
-                "duration": "1 week",
-                "topics": ["Microcopy", "Error messages", "CTA writing", "Onboarding copy", "Tone & voice"],
-                "tasks": ["Rewrite 10 confusing error messages", "Write onboarding copy for a productivity app"],
-                "resources": [
-                    {"title": "UX Writing Hub (free)", "url": "https://uxwritinghub.com/"},
+                "id": "ux-i-3",
+                "t": "UX Writing",
+                "time": "1 week",
+                "d": "Rewrite 10 confusing error messages \u00b7 Write onboarding copy for a productivity app",
+                "res": [
+                    [
+                        "UX Writing Hub (free)",
+                        "https://uxwritinghub.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-i-3-0",
+                        "t": "Microcopy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-3-1",
+                        "t": "Error messages",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-3-2",
+                        "t": "CTA writing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-3-3",
+                        "t": "Onboarding copy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-3-4",
+                        "t": "Tone & voice",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Portfolio & Case Studies",
-                "duration": "3 weeks",
-                "topics": ["UX case study structure", "Problem → Process → Solution", "Behance / Dribbble portfolio", "Portfolio website"],
-                "tasks": ["Write a complete case study for your best project", "Publish portfolio on Behance or personal site"],
-                "resources": [
-                    {"title": "Behance (free portfolio)", "url": "https://www.behance.net/"},
-                    {"title": "Dribbble", "url": "https://dribbble.com/"},
+                "id": "ux-i-4",
+                "t": "Portfolio & Case Studies",
+                "time": "3 weeks",
+                "d": "Write a complete case study for your best project \u00b7 Publish portfolio on Behance or personal site",
+                "res": [
+                    [
+                        "Behance (free portfolio)",
+                        "https://www.behance.net/"
+                    ],
+                    [
+                        "Dribbble",
+                        "https://dribbble.com/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ux-i-4-0",
+                        "t": "UX case study structure",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-4-1",
+                        "t": "Problem \u2192 Process \u2192 Solution",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-4-2",
+                        "t": "Behance / Dribbble portfolio",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-i-4-3",
+                        "t": "Portfolio website",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "UI/UX Designer"
     },
     "advanced": {
-        "goal": "UI/UX Designer",
+        "career": "UI/UX Designer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Strategic UX & Product Thinking",
-                "duration": "3 weeks",
-                "topics": ["Jobs-to-be-done framework", "OKRs for UX", "Design strategy", "Business impact of UX", "Stakeholder management"],
-                "tasks": ["Define OKRs for a UX project", "Present a design strategy to a mock executive team"],
-                "resources": [
-                    {"title": "Lean UX (book summary)", "url": "https://www.nngroup.com/articles/lean-ux/"},
+                "id": "ux-a-0",
+                "t": "Strategic UX & Product Thinking",
+                "time": "3 weeks",
+                "d": "Define OKRs for a UX project \u00b7 Present a design strategy to a mock executive team",
+                "res": [
+                    [
+                        "Lean UX (book summary)",
+                        "https://www.nngroup.com/articles/lean-ux/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-a-0-0",
+                        "t": "Jobs-to-be-done framework",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-0-1",
+                        "t": "OKRs for UX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-0-2",
+                        "t": "Design strategy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-0-3",
+                        "t": "Business impact of UX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-0-4",
+                        "t": "Stakeholder management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Accessibility & Inclusive Design",
-                "duration": "2 weeks",
-                "topics": ["WCAG 2.1 guidelines", "Screen reader design", "Color contrast", "Motor accessibility", "Cognitive accessibility"],
-                "tasks": ["Audit an existing app for accessibility issues", "Redesign 3 screens to meet WCAG AA standard"],
-                "resources": [
-                    {"title": "WebAIM (free accessibility tool)", "url": "https://webaim.org/"},
-                    {"title": "WCAG 2.1 Guidelines", "url": "https://www.w3.org/WAI/WCAG21/quickref/"},
+                "id": "ux-a-1",
+                "t": "Accessibility & Inclusive Design",
+                "time": "2 weeks",
+                "d": "Audit an existing app for accessibility issues \u00b7 Redesign 3 screens to meet WCAG AA standard",
+                "res": [
+                    [
+                        "WebAIM (free accessibility tool)",
+                        "https://webaim.org/"
+                    ],
+                    [
+                        "WCAG 2.1 Guidelines",
+                        "https://www.w3.org/WAI/WCAG21/quickref/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-a-1-0",
+                        "t": "WCAG 2.1 guidelines",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-1-1",
+                        "t": "Screen reader design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-1-2",
+                        "t": "Color contrast",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-1-3",
+                        "t": "Motor accessibility",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-1-4",
+                        "t": "Cognitive accessibility",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Design Leadership",
-                "duration": "2 weeks",
-                "topics": ["Design critique facilitation", "Mentoring junior designers", "Design sprints", "Cross-functional collaboration", "Design documentation"],
-                "tasks": ["Facilitate a design sprint for a real problem", "Write a design brief and share with a team"],
-                "resources": [
-                    {"title": "Design Sprint Kit (Google)", "url": "https://designsprintkit.withgoogle.com/"},
+                "id": "ux-a-2",
+                "t": "Design Leadership",
+                "time": "2 weeks",
+                "d": "Facilitate a design sprint for a real problem \u00b7 Write a design brief and share with a team",
+                "res": [
+                    [
+                        "Design Sprint Kit (Google)",
+                        "https://designsprintkit.withgoogle.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "ux-a-2-0",
+                        "t": "Design critique facilitation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-2-1",
+                        "t": "Mentoring junior designers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-2-2",
+                        "t": "Design sprints",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-2-3",
+                        "t": "Cross-functional collaboration",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-2-4",
+                        "t": "Design documentation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Emerging UX (AI, Voice, XR)",
-                "duration": "3 weeks",
-                "topics": ["AI-powered design tools", "Voice UI design", "Conversational UX", "AR/VR UX principles", "Zero UI"],
-                "tasks": ["Design a voice interface for a smart home app", "Prototype an AR shopping experience"],
-                "resources": [
-                    {"title": "Designing Voice Interfaces (Nielsen Norman)", "url": "https://www.nngroup.com/articles/voice-interfaces/"},
+                "id": "ux-a-3",
+                "t": "Emerging UX (AI, Voice, XR)",
+                "time": "3 weeks",
+                "d": "Design a voice interface for a smart home app \u00b7 Prototype an AR shopping experience",
+                "res": [
+                    [
+                        "Designing Voice Interfaces (Nielsen Norman)",
+                        "https://www.nngroup.com/articles/voice-interfaces/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "ux-a-3-0",
+                        "t": "AI-powered design tools",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-3-1",
+                        "t": "Voice UI design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-3-2",
+                        "t": "Conversational UX",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-3-3",
+                        "t": "AR/VR UX principles",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "ux-a-3-4",
+                        "t": "Zero UI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "UI/UX Designer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  15. EMBEDDED SYSTEMS ENGINEER
-# ─────────────────────────────────────────────
 EMBEDDED = {
     "beginner": {
-        "goal": "Embedded Systems Engineer",
+        "career": "Embedded Systems Engineer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Electronics Fundamentals",
-                "duration": "1 week",
-                "topics": ["Voltage, current, resistance", "Ohm's law", "Basic circuits", "Breadboarding", "Common components (resistors, capacitors, LEDs)"],
-                "tasks": ["Build a simple LED blinking circuit on a breadboard", "Calculate resistor values for an LED circuit"],
-                "resources": [
-                    {"title": "All About Circuits (free)", "url": "https://www.allaboutcircuits.com/"},
-                    {"title": "Electronics Tutorials", "url": "https://www.electronics-tutorials.ws/"},
+                "id": "em-b-0",
+                "t": "Electronics Fundamentals",
+                "time": "1 week",
+                "d": "Build a simple LED blinking circuit on a breadboard \u00b7 Calculate resistor values for an LED circuit",
+                "res": [
+                    [
+                        "All About Circuits (free)",
+                        "https://www.allaboutcircuits.com/"
+                    ],
+                    [
+                        "Electronics Tutorials",
+                        "https://www.electronics-tutorials.ws/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-b-0-0",
+                        "t": "Voltage, current, resistance",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-0-1",
+                        "t": "Ohm's law",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-0-2",
+                        "t": "Basic circuits",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-0-3",
+                        "t": "Breadboarding",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-0-4",
+                        "t": "Common components (resistors, capacitors, LEDs)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Arduino Programming",
-                "duration": "3 weeks",
-                "topics": ["Arduino IDE setup", "Digital I/O", "Analog I/O", "PWM", "Serial communication", "Sensors & actuators"],
-                "tasks": ["Build a temperature monitor with DHT11 sensor", "Control an LED brightness with a potentiometer"],
-                "resources": [
-                    {"title": "Arduino Official Tutorials", "url": "https://docs.arduino.cc/built-in-examples/"},
-                    {"title": "Arduino Project Hub", "url": "https://create.arduino.cc/projecthub"},
+                "id": "em-b-1",
+                "t": "Arduino Programming",
+                "time": "3 weeks",
+                "d": "Build a temperature monitor with DHT11 sensor \u00b7 Control an LED brightness with a potentiometer",
+                "res": [
+                    [
+                        "Arduino Official Tutorials",
+                        "https://docs.arduino.cc/built-in-examples/"
+                    ],
+                    [
+                        "Arduino Project Hub",
+                        "https://create.arduino.cc/projecthub"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-b-1-0",
+                        "t": "Arduino IDE setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-1-1",
+                        "t": "Digital I/O",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-1-2",
+                        "t": "Analog I/O",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-1-3",
+                        "t": "PWM",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-1-4",
+                        "t": "Serial communication",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-1-5",
+                        "t": "Sensors & actuators",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "C Programming for Embedded",
-                "duration": "3 weeks",
-                "topics": ["Pointers", "Bit manipulation", "Structs", "Memory management", "Volatile keyword", "Interrupt basics"],
-                "tasks": ["Write a C program to toggle GPIO using bit manipulation", "Implement a simple state machine in C"],
-                "resources": [
-                    {"title": "Embedded C Programming (free)", "url": "https://www.learn-c.org/"},
-                    {"title": "Barr Group Embedded C Coding Standard", "url": "https://barrgroup.com/embedded-systems/books/embedded-c-coding-standard"},
+                "id": "em-b-2",
+                "t": "C Programming for Embedded",
+                "time": "3 weeks",
+                "d": "Write a C program to toggle GPIO using bit manipulation \u00b7 Implement a simple state machine in C",
+                "res": [
+                    [
+                        "Embedded C Programming (free)",
+                        "https://www.learn-c.org/"
+                    ],
+                    [
+                        "Barr Group Embedded C Coding Standard",
+                        "https://barrgroup.com/embedded-systems/books/embedded-c-coding-standard"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-b-2-0",
+                        "t": "Pointers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-2-1",
+                        "t": "Bit manipulation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-2-2",
+                        "t": "Structs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-2-3",
+                        "t": "Memory management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-2-4",
+                        "t": "Volatile keyword",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-2-5",
+                        "t": "Interrupt basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Microcontroller Basics",
-                "duration": "1 week",
-                "topics": ["MCU architecture", "GPIO", "Timers", "UART/I2C/SPI", "STM32 vs ESP32 vs Arduino"],
-                "tasks": ["Set up ESP32 development environment", "Blink an LED on ESP32 using ESP-IDF"],
-                "resources": [
-                    {"title": "ESP32 Getting Started", "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/"},
-                    {"title": "Random Nerd Tutorials (ESP32)", "url": "https://randomnerdtutorials.com/esp32/"},
+                "id": "em-b-3",
+                "t": "Microcontroller Basics",
+                "time": "1 week",
+                "d": "Set up ESP32 development environment \u00b7 Blink an LED on ESP32 using ESP-IDF",
+                "res": [
+                    [
+                        "ESP32 Getting Started",
+                        "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/"
+                    ],
+                    [
+                        "Random Nerd Tutorials (ESP32)",
+                        "https://randomnerdtutorials.com/esp32/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "em-b-3-0",
+                        "t": "MCU architecture",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-3-1",
+                        "t": "GPIO",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-3-2",
+                        "t": "Timers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-3-3",
+                        "t": "UART/I2C/SPI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-b-3-4",
+                        "t": "STM32 vs ESP32 vs Arduino",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Embedded Systems Engineer"
     },
     "intermediate": {
-        "goal": "Embedded Systems Engineer",
+        "career": "Embedded Systems Engineer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "RTOS (Real-Time Operating Systems)",
-                "duration": "3 weeks",
-                "topics": ["FreeRTOS basics", "Tasks & scheduling", "Queues & semaphores", "Mutexes", "Interrupt handling in RTOS"],
-                "tasks": ["Implement a producer-consumer system with FreeRTOS queues", "Create a multi-task LED control system"],
-                "resources": [
-                    {"title": "FreeRTOS Official Docs", "url": "https://www.freertos.org/Documentation/RTOS_book.html"},
-                    {"title": "Mastering FreeRTOS (free PDF)", "url": "https://www.freertos.org/Documentation/Mastering-the-FreeRTOS-Real-Time-Kernel.v1.1.0.pdf"},
+                "id": "em-i-0",
+                "t": "RTOS (Real-Time Operating Systems)",
+                "time": "3 weeks",
+                "d": "Implement a producer-consumer system with FreeRTOS queues \u00b7 Create a multi-task LED control system",
+                "res": [
+                    [
+                        "FreeRTOS Official Docs",
+                        "https://www.freertos.org/Documentation/RTOS_book.html"
+                    ],
+                    [
+                        "Mastering FreeRTOS (free PDF)",
+                        "https://www.freertos.org/Documentation/Mastering-the-FreeRTOS-Real-Time-Kernel.v1.1.0.pdf"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-i-0-0",
+                        "t": "FreeRTOS basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-0-1",
+                        "t": "Tasks & scheduling",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-0-2",
+                        "t": "Queues & semaphores",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-0-3",
+                        "t": "Mutexes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-0-4",
+                        "t": "Interrupt handling in RTOS",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Communication Protocols",
-                "duration": "2 weeks",
-                "topics": ["UART deep dive", "SPI master/slave", "I2C addressing", "CAN bus basics", "Modbus"],
-                "tasks": ["Communicate between two STM32 boards via SPI", "Read sensor data over I2C"],
-                "resources": [
-                    {"title": "Serial Protocols Explained (DigiKey)", "url": "https://www.digikey.com/en/blog/uart-i2c-spi-serial-peripheral-interfaces"},
+                "id": "em-i-1",
+                "t": "Communication Protocols",
+                "time": "2 weeks",
+                "d": "Communicate between two STM32 boards via SPI \u00b7 Read sensor data over I2C",
+                "res": [
+                    [
+                        "Serial Protocols Explained (DigiKey)",
+                        "https://www.digikey.com/en/blog/uart-i2c-spi-serial-peripheral-interfaces"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-i-1-0",
+                        "t": "UART deep dive",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-1-1",
+                        "t": "SPI master/slave",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-1-2",
+                        "t": "I2C addressing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-1-3",
+                        "t": "CAN bus basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-1-4",
+                        "t": "Modbus",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "STM32 Development",
-                "duration": "3 weeks",
-                "topics": ["STM32CubeIDE", "HAL library", "GPIO, Timer, ADC", "DMA", "Bootloader basics"],
-                "tasks": ["Build a data logger with STM32 that saves to SD card", "Implement DMA-based ADC sampling"],
-                "resources": [
-                    {"title": "STM32 Getting Started (ST Micro)", "url": "https://www.st.com/en/development-tools/stm32cubeide.html"},
-                    {"title": "ControllersTech STM32 Tutorials", "url": "https://controllerstech.com/stm32-tutorials/"},
+                "id": "em-i-2",
+                "t": "STM32 Development",
+                "time": "3 weeks",
+                "d": "Build a data logger with STM32 that saves to SD card \u00b7 Implement DMA-based ADC sampling",
+                "res": [
+                    [
+                        "STM32 Getting Started (ST Micro)",
+                        "https://www.st.com/en/development-tools/stm32cubeide.html"
+                    ],
+                    [
+                        "ControllersTech STM32 Tutorials",
+                        "https://controllerstech.com/stm32-tutorials/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-i-2-0",
+                        "t": "STM32CubeIDE",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-2-1",
+                        "t": "HAL library",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-2-2",
+                        "t": "GPIO, Timer, ADC",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-2-3",
+                        "t": "DMA",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-2-4",
+                        "t": "Bootloader basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "IoT Connectivity",
-                "duration": "2 weeks",
-                "topics": ["WiFi with ESP32", "MQTT protocol", "AWS IoT Core", "HTTP REST from MCU", "OTA updates"],
-                "tasks": ["Send sensor data to AWS IoT Core via MQTT", "Implement OTA firmware update on ESP32"],
-                "resources": [
-                    {"title": "AWS IoT Core Docs", "url": "https://docs.aws.amazon.com/iot/"},
-                    {"title": "MQTT Essentials (HiveMQ)", "url": "https://www.hivemq.com/mqtt-essentials/"},
+                "id": "em-i-3",
+                "t": "IoT Connectivity",
+                "time": "2 weeks",
+                "d": "Send sensor data to AWS IoT Core via MQTT \u00b7 Implement OTA firmware update on ESP32",
+                "res": [
+                    [
+                        "AWS IoT Core Docs",
+                        "https://docs.aws.amazon.com/iot/"
+                    ],
+                    [
+                        "MQTT Essentials (HiveMQ)",
+                        "https://www.hivemq.com/mqtt-essentials/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "em-i-3-0",
+                        "t": "WiFi with ESP32",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-3-1",
+                        "t": "MQTT protocol",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-3-2",
+                        "t": "AWS IoT Core",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-3-3",
+                        "t": "HTTP REST from MCU",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-i-3-4",
+                        "t": "OTA updates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "Embedded Systems Engineer"
     },
     "advanced": {
-        "goal": "Embedded Systems Engineer",
+        "career": "Embedded Systems Engineer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Linux Embedded Systems",
-                "duration": "4 weeks",
-                "topics": ["Yocto Project", "Buildroot", "Device tree", "Kernel modules", "Linux drivers"],
-                "tasks": ["Build a custom Linux image with Buildroot for Raspberry Pi", "Write a simple Linux kernel module"],
-                "resources": [
-                    {"title": "Buildroot Docs", "url": "https://buildroot.org/docs.html"},
-                    {"title": "Linux Device Drivers (free book)", "url": "https://lwn.net/Kernel/LDD3/"},
+                "id": "em-a-0",
+                "t": "Linux Embedded Systems",
+                "time": "4 weeks",
+                "d": "Build a custom Linux image with Buildroot for Raspberry Pi \u00b7 Write a simple Linux kernel module",
+                "res": [
+                    [
+                        "Buildroot Docs",
+                        "https://buildroot.org/docs.html"
+                    ],
+                    [
+                        "Linux Device Drivers (free book)",
+                        "https://lwn.net/Kernel/LDD3/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-a-0-0",
+                        "t": "Yocto Project",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-0-1",
+                        "t": "Buildroot",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-0-2",
+                        "t": "Device tree",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-0-3",
+                        "t": "Kernel modules",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-0-4",
+                        "t": "Linux drivers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "DSP & Signal Processing",
-                "duration": "3 weeks",
-                "topics": ["FFT basics", "Digital filters (FIR/IIR)", "ADC/DAC theory", "CMSIS-DSP library", "Audio processing"],
-                "tasks": ["Implement a low-pass FIR filter on STM32", "Perform FFT on ADC samples"],
-                "resources": [
-                    {"title": "CMSIS-DSP Library Docs", "url": "https://arm-software.github.io/CMSIS_6/latest/DSP/index.html"},
-                    {"title": "DSP Guide (free book)", "url": "https://www.dspguide.com/"},
+                "id": "em-a-1",
+                "t": "DSP & Signal Processing",
+                "time": "3 weeks",
+                "d": "Implement a low-pass FIR filter on STM32 \u00b7 Perform FFT on ADC samples",
+                "res": [
+                    [
+                        "CMSIS-DSP Library Docs",
+                        "https://arm-software.github.io/CMSIS_6/latest/DSP/index.html"
+                    ],
+                    [
+                        "DSP Guide (free book)",
+                        "https://www.dspguide.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-a-1-0",
+                        "t": "FFT basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-1-1",
+                        "t": "Digital filters (FIR/IIR)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-1-2",
+                        "t": "ADC/DAC theory",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-1-3",
+                        "t": "CMSIS-DSP library",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-1-4",
+                        "t": "Audio processing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Functional Safety",
-                "duration": "2 weeks",
-                "topics": ["IEC 61508 / ISO 26262 basics", "MISRA C coding standard", "Safety integrity levels", "Fault tolerance", "Hardware watchdogs"],
-                "tasks": ["Apply MISRA C rules to existing code using a linter", "Design a watchdog timer system"],
-                "resources": [
-                    {"title": "MISRA C Guidelines", "url": "https://www.misra.org.uk/"},
-                    {"title": "Automotive Functional Safety Intro", "url": "https://www.renesas.com/us/en/document/whp/introduction-automotive-functional-safety"},
+                "id": "em-a-2",
+                "t": "Functional Safety",
+                "time": "2 weeks",
+                "d": "Apply MISRA C rules to existing code using a linter \u00b7 Design a watchdog timer system",
+                "res": [
+                    [
+                        "MISRA C Guidelines",
+                        "https://www.misra.org.uk/"
+                    ],
+                    [
+                        "Automotive Functional Safety Intro",
+                        "https://www.renesas.com/us/en/document/whp/introduction-automotive-functional-safety"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "em-a-2-0",
+                        "t": "IEC 61508 / ISO 26262 basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-2-1",
+                        "t": "MISRA C coding standard",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-2-2",
+                        "t": "Safety integrity levels",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-2-3",
+                        "t": "Fault tolerance",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-2-4",
+                        "t": "Hardware watchdogs",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Edge AI on Microcontrollers",
-                "duration": "3 weeks",
-                "topics": ["TensorFlow Lite for Microcontrollers", "Model quantization", "Edge Impulse", "Neural network on MCU", "Keyword spotting"],
-                "tasks": ["Deploy a keyword spotting model on Arduino Nano 33 BLE", "Train and deploy a gesture classifier"],
-                "resources": [
-                    {"title": "Edge Impulse (free)", "url": "https://www.edgeimpulse.com/"},
-                    {"title": "TensorFlow Lite Micro Docs", "url": "https://www.tensorflow.org/lite/microcontrollers"},
+                "id": "em-a-3",
+                "t": "Edge AI on Microcontrollers",
+                "time": "3 weeks",
+                "d": "Deploy a keyword spotting model on Arduino Nano 33 BLE \u00b7 Train and deploy a gesture classifier",
+                "res": [
+                    [
+                        "Edge Impulse (free)",
+                        "https://www.edgeimpulse.com/"
+                    ],
+                    [
+                        "TensorFlow Lite Micro Docs",
+                        "https://www.tensorflow.org/lite/microcontrollers"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "em-a-3-0",
+                        "t": "TensorFlow Lite for Microcontrollers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-3-1",
+                        "t": "Model quantization",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-3-2",
+                        "t": "Edge Impulse",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-3-3",
+                        "t": "Neural network on MCU",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "em-a-3-4",
+                        "t": "Keyword spotting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "Embedded Systems Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  16. QA/TESTING ENGINEER
-# ─────────────────────────────────────────────
 QA_ENGINEER = {
     "beginner": {
-        "goal": "QA/Testing Engineer",
+        "career": "QA/Testing Engineer",
         "level": "Beginner",
         "duration": "3 months",
         "hours_per_day": 2,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Software Testing Fundamentals",
-                "duration": "1 week",
-                "topics": ["Types of testing (unit, integration, system, acceptance)", "Black box vs white box", "Test case design", "Bug life cycle", "Test plan basics"],
-                "tasks": ["Write 20 test cases for a login page", "Document a bug report for a real app"],
-                "resources": [
-                    {"title": "ISTQB Foundation Level Syllabus (free)", "url": "https://www.istqb.org/certifications/certified-tester-foundation-level"},
-                    {"title": "Software Testing Help", "url": "https://www.softwaretestinghelp.com/"},
+                "id": "qa-b-0",
+                "t": "Software Testing Fundamentals",
+                "time": "1 week",
+                "d": "Write 20 test cases for a login page \u00b7 Document a bug report for a real app",
+                "res": [
+                    [
+                        "ISTQB Foundation Level Syllabus (free)",
+                        "https://www.istqb.org/certifications/certified-tester-foundation-level"
+                    ],
+                    [
+                        "Software Testing Help",
+                        "https://www.softwaretestinghelp.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-b-0-0",
+                        "t": "Types of testing (unit, integration, system, acceptance)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-0-1",
+                        "t": "Black box vs white box",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-0-2",
+                        "t": "Test case design",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-0-3",
+                        "t": "Bug life cycle",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-0-4",
+                        "t": "Test plan basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Manual Testing",
-                "duration": "2 weeks",
-                "topics": ["Functional testing", "Regression testing", "Exploratory testing", "Boundary value analysis", "Equivalence partitioning"],
-                "tasks": ["Manually test a real website and document 10 bugs", "Write a test plan for a mobile app"],
-                "resources": [
-                    {"title": "Guru99 Manual Testing Tutorial", "url": "https://www.guru99.com/manual-testing.html"},
+                "id": "qa-b-1",
+                "t": "Manual Testing",
+                "time": "2 weeks",
+                "d": "Manually test a real website and document 10 bugs \u00b7 Write a test plan for a mobile app",
+                "res": [
+                    [
+                        "Guru99 Manual Testing Tutorial",
+                        "https://www.guru99.com/manual-testing.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-b-1-0",
+                        "t": "Functional testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-1-1",
+                        "t": "Regression testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-1-2",
+                        "t": "Exploratory testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-1-3",
+                        "t": "Boundary value analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-1-4",
+                        "t": "Equivalence partitioning",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "API Testing with Postman",
-                "duration": "2 weeks",
-                "topics": ["HTTP methods (GET, POST, PUT, DELETE)", "Request/response structure", "Postman collections", "Assertions in Postman", "Environment variables"],
-                "tasks": ["Test a public REST API with 15 test cases", "Write automated assertions in Postman"],
-                "resources": [
-                    {"title": "Postman Learning Center (free)", "url": "https://learning.postman.com/"},
-                    {"title": "ReqRes API for practice", "url": "https://reqres.in/"},
+                "id": "qa-b-2",
+                "t": "API Testing with Postman",
+                "time": "2 weeks",
+                "d": "Test a public REST API with 15 test cases \u00b7 Write automated assertions in Postman",
+                "res": [
+                    [
+                        "Postman Learning Center (free)",
+                        "https://learning.postman.com/"
+                    ],
+                    [
+                        "ReqRes API for practice",
+                        "https://reqres.in/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-b-2-0",
+                        "t": "HTTP methods (GET, POST, PUT, DELETE)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-2-1",
+                        "t": "Request/response structure",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-2-2",
+                        "t": "Postman collections",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-2-3",
+                        "t": "Assertions in Postman",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-2-4",
+                        "t": "Environment variables",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "SQL for Testers",
-                "duration": "2 weeks",
-                "topics": ["SELECT queries", "WHERE clauses", "JOINs for validation", "Verifying database changes", "Data integrity testing"],
-                "tasks": ["Validate database state after 10 API calls", "Write SQL queries to verify test data"],
-                "resources": [
-                    {"title": "SQLZoo (free practice)", "url": "https://sqlzoo.net/"},
+                "id": "qa-b-3",
+                "t": "SQL for Testers",
+                "time": "2 weeks",
+                "d": "Validate database state after 10 API calls \u00b7 Write SQL queries to verify test data",
+                "res": [
+                    [
+                        "SQLZoo (free practice)",
+                        "https://sqlzoo.net/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "qa-b-3-0",
+                        "t": "SELECT queries",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-3-1",
+                        "t": "WHERE clauses",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-3-2",
+                        "t": "JOINs for validation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-3-3",
+                        "t": "Verifying database changes",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-b-3-4",
+                        "t": "Data integrity testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "QA/Testing Engineer"
     },
     "intermediate": {
-        "goal": "QA/Testing Engineer",
+        "career": "QA/Testing Engineer",
         "level": "Intermediate",
         "duration": "4 months",
         "hours_per_day": 3,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Selenium WebDriver",
-                "duration": "3 weeks",
-                "topics": ["Selenium setup with Python", "Locators (XPath, CSS)", "Page Object Model", "Waits (explicit/implicit)", "Cross-browser testing"],
-                "tasks": ["Automate login and search on a real website", "Implement Page Object Model for an e-commerce site"],
-                "resources": [
-                    {"title": "Selenium Python Docs", "url": "https://selenium-python.readthedocs.io/"},
-                    {"title": "Selenium Official Docs", "url": "https://www.selenium.dev/documentation/"},
+                "id": "qa-i-0",
+                "t": "Selenium WebDriver",
+                "time": "3 weeks",
+                "d": "Automate login and search on a real website \u00b7 Implement Page Object Model for an e-commerce site",
+                "res": [
+                    [
+                        "Selenium Python Docs",
+                        "https://selenium-python.readthedocs.io/"
+                    ],
+                    [
+                        "Selenium Official Docs",
+                        "https://www.selenium.dev/documentation/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-i-0-0",
+                        "t": "Selenium setup with Python",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-0-1",
+                        "t": "Locators (XPath, CSS)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-0-2",
+                        "t": "Page Object Model",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-0-3",
+                        "t": "Waits (explicit/implicit)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-0-4",
+                        "t": "Cross-browser testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Pytest Framework",
-                "duration": "2 weeks",
-                "topics": ["Pytest basics", "Fixtures", "Parametrize", "Markers", "Conftest.py", "HTML reports"],
-                "tasks": ["Write a full test suite for a Flask API using pytest", "Generate HTML test reports"],
-                "resources": [
-                    {"title": "Pytest Official Docs", "url": "https://docs.pytest.org/en/stable/"},
+                "id": "qa-i-1",
+                "t": "Pytest Framework",
+                "time": "2 weeks",
+                "d": "Write a full test suite for a Flask API using pytest \u00b7 Generate HTML test reports",
+                "res": [
+                    [
+                        "Pytest Official Docs",
+                        "https://docs.pytest.org/en/stable/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-i-1-0",
+                        "t": "Pytest basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-1-1",
+                        "t": "Fixtures",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-1-2",
+                        "t": "Parametrize",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-1-3",
+                        "t": "Markers",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-1-4",
+                        "t": "Conftest.py",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-1-5",
+                        "t": "HTML reports",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Performance Testing",
-                "duration": "2 weeks",
-                "topics": ["Load testing concepts", "JMeter basics", "Locust (Python)", "Response time analysis", "Bottleneck identification"],
-                "tasks": ["Load test a web app with 100 concurrent users using Locust", "Identify performance bottleneck"],
-                "resources": [
-                    {"title": "Locust.io (free, Python-based)", "url": "https://locust.io/"},
-                    {"title": "JMeter User Manual", "url": "https://jmeter.apache.org/usermanual/"},
+                "id": "qa-i-2",
+                "t": "Performance Testing",
+                "time": "2 weeks",
+                "d": "Load test a web app with 100 concurrent users using Locust \u00b7 Identify performance bottleneck",
+                "res": [
+                    [
+                        "Locust.io (free, Python-based)",
+                        "https://locust.io/"
+                    ],
+                    [
+                        "JMeter User Manual",
+                        "https://jmeter.apache.org/usermanual/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-i-2-0",
+                        "t": "Load testing concepts",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-2-1",
+                        "t": "JMeter basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-2-2",
+                        "t": "Locust (Python)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-2-3",
+                        "t": "Response time analysis",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-2-4",
+                        "t": "Bottleneck identification",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "CI/CD for QA",
-                "duration": "2 weeks",
-                "topics": ["GitHub Actions for test automation", "Jenkins basics", "Test reporting in CI", "Fail fast strategy", "Quality gates"],
-                "tasks": ["Set up GitHub Actions to run Selenium tests on every PR", "Configure quality gates"],
-                "resources": [
-                    {"title": "GitHub Actions Docs", "url": "https://docs.github.com/en/actions"},
+                "id": "qa-i-3",
+                "t": "CI/CD for QA",
+                "time": "2 weeks",
+                "d": "Set up GitHub Actions to run Selenium tests on every PR \u00b7 Configure quality gates",
+                "res": [
+                    [
+                        "GitHub Actions Docs",
+                        "https://docs.github.com/en/actions"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-i-3-0",
+                        "t": "GitHub Actions for test automation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-3-1",
+                        "t": "Jenkins basics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-3-2",
+                        "t": "Test reporting in CI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-3-3",
+                        "t": "Fail fast strategy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-3-4",
+                        "t": "Quality gates",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Mobile Testing",
-                "duration": "3 weeks",
-                "topics": ["Appium setup", "Mobile locators", "Android emulator", "iOS Simulator", "Mobile-specific testing (gestures, orientation)"],
-                "tasks": ["Automate login flow on an Android app with Appium", "Test for different screen sizes"],
-                "resources": [
-                    {"title": "Appium Docs", "url": "https://appium.io/docs/en/latest/"},
+                "id": "qa-i-4",
+                "t": "Mobile Testing",
+                "time": "3 weeks",
+                "d": "Automate login flow on an Android app with Appium \u00b7 Test for different screen sizes",
+                "res": [
+                    [
+                        "Appium Docs",
+                        "https://appium.io/docs/en/latest/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "qa-i-4-0",
+                        "t": "Appium setup",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-4-1",
+                        "t": "Mobile locators",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-4-2",
+                        "t": "Android emulator",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-4-3",
+                        "t": "iOS Simulator",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-i-4-4",
+                        "t": "Mobile-specific testing (gestures, orientation)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
+        "goal": "QA/Testing Engineer"
     },
     "advanced": {
-        "goal": "QA/Testing Engineer",
+        "career": "QA/Testing Engineer",
         "level": "Advanced",
         "duration": "5 months",
         "hours_per_day": 4,
-        "source": "manual",
-        "skills": [
+        "source": "curated",
+        "nodes": [
             {
-                "name": "Test Architecture & Strategy",
-                "duration": "2 weeks",
-                "topics": ["Test pyramid", "Testing microservices", "Contract testing (Pact)", "Shift-left testing", "Test coverage metrics"],
-                "tasks": ["Design a complete test strategy for a microservices application", "Implement contract testing"],
-                "resources": [
-                    {"title": "Pact Contract Testing (free)", "url": "https://docs.pact.io/"},
-                    {"title": "Test Pyramid by Martin Fowler", "url": "https://martinfowler.com/articles/practical-test-pyramid.html"},
+                "id": "qa-a-0",
+                "t": "Test Architecture & Strategy",
+                "time": "2 weeks",
+                "d": "Design a complete test strategy for a microservices application \u00b7 Implement contract testing",
+                "res": [
+                    [
+                        "Pact Contract Testing (free)",
+                        "https://docs.pact.io/"
+                    ],
+                    [
+                        "Test Pyramid by Martin Fowler",
+                        "https://martinfowler.com/articles/practical-test-pyramid.html"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-a-0-0",
+                        "t": "Test pyramid",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-0-1",
+                        "t": "Testing microservices",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-0-2",
+                        "t": "Contract testing (Pact)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-0-3",
+                        "t": "Shift-left testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-0-4",
+                        "t": "Test coverage metrics",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Security Testing",
-                "duration": "3 weeks",
-                "topics": ["OWASP Top 10 testing", "SQL injection testing", "XSS testing", "CSRF testing", "ZAP proxy"],
-                "tasks": ["Test a vulnerable web app (DVWA) for all OWASP Top 10", "Write a security test report"],
-                "resources": [
-                    {"title": "OWASP ZAP (free)", "url": "https://www.zaproxy.org/"},
-                    {"title": "DVWA (Damn Vulnerable Web App)", "url": "https://dvwa.co.uk/"},
+                "id": "qa-a-1",
+                "t": "Security Testing",
+                "time": "3 weeks",
+                "d": "Test a vulnerable web app (DVWA) for all OWASP Top 10 \u00b7 Write a security test report",
+                "res": [
+                    [
+                        "OWASP ZAP (free)",
+                        "https://www.zaproxy.org/"
+                    ],
+                    [
+                        "DVWA (Damn Vulnerable Web App)",
+                        "https://dvwa.co.uk/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-a-1-0",
+                        "t": "OWASP Top 10 testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-1-1",
+                        "t": "SQL injection testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-1-2",
+                        "t": "XSS testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-1-3",
+                        "t": "CSRF testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-1-4",
+                        "t": "ZAP proxy",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "AI in Testing",
-                "duration": "2 weeks",
-                "topics": ["AI-powered test generation", "Visual testing with AI", "Self-healing tests", "Test data generation with AI", "Testim / Mabl tools"],
-                "tasks": ["Use AI to generate test cases for an untested module", "Implement visual regression testing"],
-                "resources": [
-                    {"title": "Applitools Visual AI Testing (free tier)", "url": "https://applitools.com/"},
-                    {"title": "Testim (AI testing tool)", "url": "https://www.testim.io/"},
+                "id": "qa-a-2",
+                "t": "AI in Testing",
+                "time": "2 weeks",
+                "d": "Use AI to generate test cases for an untested module \u00b7 Implement visual regression testing",
+                "res": [
+                    [
+                        "Applitools Visual AI Testing (free tier)",
+                        "https://applitools.com/"
+                    ],
+                    [
+                        "Testim (AI testing tool)",
+                        "https://www.testim.io/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-a-2-0",
+                        "t": "AI-powered test generation",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-2-1",
+                        "t": "Visual testing with AI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-2-2",
+                        "t": "Self-healing tests",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-2-3",
+                        "t": "Test data generation with AI",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-2-4",
+                        "t": "Testim / Mabl tools",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "QA Leadership",
-                "duration": "2 weeks",
-                "topics": ["Building a QA team", "Metrics (defect density, test coverage)", "QA process improvement", "Risk-based testing", "Stakeholder reporting"],
-                "tasks": ["Create a QA metrics dashboard", "Write a quality improvement plan for a project"],
-                "resources": [
-                    {"title": "QA Lead Skills Guide", "url": "https://www.ministryoftesting.com/"},
+                "id": "qa-a-3",
+                "t": "QA Leadership",
+                "time": "2 weeks",
+                "d": "Create a QA metrics dashboard \u00b7 Write a quality improvement plan for a project",
+                "res": [
+                    [
+                        "QA Lead Skills Guide",
+                        "https://www.ministryoftesting.com/"
+                    ]
                 ],
+                "subs": [
+                    {
+                        "id": "qa-a-3-0",
+                        "t": "Building a QA team",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-3-1",
+                        "t": "Metrics (defect density, test coverage)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-3-2",
+                        "t": "QA process improvement",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-3-3",
+                        "t": "Risk-based testing",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-3-4",
+                        "t": "Stakeholder reporting",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
             },
             {
-                "name": "Advanced Automation Frameworks",
-                "duration": "3 weeks",
-                "topics": ["Playwright (modern web testing)", "Cypress advanced", "BDD with Behave/Cucumber", "Test data management", "Parallel execution"],
-                "tasks": ["Migrate a Selenium suite to Playwright", "Implement BDD test scenarios with Behave"],
-                "resources": [
-                    {"title": "Playwright Docs (free)", "url": "https://playwright.dev/python/docs/intro"},
-                    {"title": "Cypress Docs", "url": "https://docs.cypress.io/"},
+                "id": "qa-a-4",
+                "t": "Advanced Automation Frameworks",
+                "time": "3 weeks",
+                "d": "Migrate a Selenium suite to Playwright \u00b7 Implement BDD test scenarios with Behave",
+                "res": [
+                    [
+                        "Playwright Docs (free)",
+                        "https://playwright.dev/python/docs/intro"
+                    ],
+                    [
+                        "Cypress Docs",
+                        "https://docs.cypress.io/"
+                    ]
                 ],
-            },
+                "subs": [
+                    {
+                        "id": "qa-a-4-0",
+                        "t": "Playwright (modern web testing)",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-4-1",
+                        "t": "Cypress advanced",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-4-2",
+                        "t": "BDD with Behave/Cucumber",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-4-3",
+                        "t": "Test data management",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    },
+                    {
+                        "id": "qa-a-4-4",
+                        "t": "Parallel execution",
+                        "time": "",
+                        "d": "",
+                        "res": []
+                    }
+                ]
+            }
         ],
-    },
+        "goal": "QA/Testing Engineer"
+    }
 }
 
-
-# ─────────────────────────────────────────────
-#  MASTER REGISTRY — 16 careers total
-# ─────────────────────────────────────────────
 ROADMAP_REGISTRY = {
-    # ── Original 10 careers ──
+    # ── 16 curated tracks (and their aliases) ──
     "frontend":              FRONTEND,
     "backend":               BACKEND,
     "fullstack":             FULLSTACK,
