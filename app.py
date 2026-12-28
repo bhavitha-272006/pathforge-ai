@@ -9,6 +9,7 @@ from flask import (Flask, render_template, request, redirect,
                    url_for, session, flash, jsonify)
 from flask_login import (LoginManager, login_user, logout_user,
                          login_required, current_user)
+from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
@@ -37,6 +38,7 @@ if not _SECRET or _SECRET == "change-me-to-a-long-random-string":
     )
     _SECRET = "dev-secret-key-change-in-production"
 app.secret_key = _SECRET
+csrf = CSRFProtect(app)
 
 # ── Database ──────────────────────────────────────────────────────────────────
 def _database_url_from_env():
@@ -148,7 +150,7 @@ def login():
 
 
 # ── LOGOUT ────────────────────────────────────────────────────────────────────
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 @login_required
 def logout():
     logout_user()
@@ -984,7 +986,7 @@ def chat_roadmap():
 
 
 # ── RESEND EMAIL ──────────────────────────────────────────────────────────────
-@app.route("/send_email/<int:roadmap_id>")
+@app.route("/send_email/<int:roadmap_id>", methods=["POST"])
 @login_required
 def send_email(roadmap_id):
     entry = RoadmapHistory.query.filter_by(

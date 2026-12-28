@@ -291,6 +291,7 @@
 
   <div class="gen-card">
     <form action="/generate" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
       <!-- Career Goal -->
       <div class="form-group">
@@ -515,7 +516,7 @@
     try {
       const response = await fetch('/api/skill-quiz', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ goal })
       });
       const data = await response.json();
@@ -553,7 +554,7 @@
     try {
       const response = await fetch(`/api/skill-quiz/${quizState.attemptId}/submit`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ answers })
       });
       const data = await response.json();

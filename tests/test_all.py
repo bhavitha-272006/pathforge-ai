@@ -165,7 +165,7 @@ def test_auth_login_logout(client, users):
     assert b"Welcome back, alice!" in res.data or b"Dashboard" in res.data
 
     # Logout
-    res = client.get("/logout", follow_redirects=True)
+    res = client.post("/logout", follow_redirects=True)
     assert res.status_code == 200
     assert b"logged out" in res.data
 
@@ -175,6 +175,47 @@ def test_open_redirect_protection(client):
     # Attempt redirect to external site
     res = client.get("/login?next=https://malicious.com")
     assert "https://malicious.com" not in res.headers.get("Location", "")
+
+
+def test_csrf_rejects_missing_token_and_accepts_form_and_fetch_tokens(client, users, alice_roadmap, monkeypatch):
+    import re
+
+    monkeypatch.setitem(app.config, "WTF_CSRF_ENABLED", True)
+
+    login_page = client.get("/login")
+    token_match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', login_page.data)
+    assert token_match
+    form_token = token_match.group(1).decode()
+
+    credentials = {"email": "alice@test.com", "password": "Secret123!"}
+    rejected = client.post("/login", data=credentials)
+    assert rejected.status_code == 400
+
+    accepted = client.post("/login", data={**credentials, "csrf_token": form_token})
+    assert accepted.status_code == 302
+
+    roadmap_page = client.get(f"/roadmap/{alice_roadmap}")
+    api_token_match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', roadmap_page.data)
+    assert api_token_match
+    api_token = api_token_match.group(1).decode()
+
+    rejected_api = client.post("/save_progress", json={
+        "skill_name": "csrf-protected-skill",
+        "roadmap_id": alice_roadmap,
+        "completed": True,
+    })
+    assert rejected_api.status_code == 400
+
+    accepted_api = client.post(
+        "/save_progress",
+        json={
+            "skill_name": "csrf-protected-skill",
+            "roadmap_id": alice_roadmap,
+            "completed": True,
+        },
+        headers={"X-CSRFToken": api_token},
+    )
+    assert accepted_api.status_code == 200
 
 
 # ── 4. OWNERSHIP & IDOR TESTS ─────────────────────────────────────────────────
@@ -192,7 +233,7 @@ def test_idor_protection_view_roadmap(client, alice_roadmap):
     assert res.status_code == 404
 
     # Bob tries to send Alice's email
-    res = client.get(f"/send_email/{alice_roadmap}")
+    res = client.post(f"/send_email/{alice_roadmap}")
     assert res.status_code == 404
 
     # Bob tries to access Alice's API roadmap

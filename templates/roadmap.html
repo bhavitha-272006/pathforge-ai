@@ -1529,9 +1529,12 @@
       <button type="button" class="btn-ghost-sm" onclick="openPortfolioModal()">
         <i class="ti ti-briefcase"></i> My Projects
       </button>
-      <a href="{{ url_for('send_email', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
-        <i class="ti ti-mail"></i> Email PDF
-      </a>
+      <form action="{{ url_for('send_email', roadmap_id=roadmap_id) }}" method="POST" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn-ghost-sm">
+          <i class="ti ti-mail"></i> Email PDF
+        </button>
+      </form>
       <a href="{{ url_for('download_pdf', roadmap_id=roadmap_id) }}" class="btn-ghost-sm">
         <i class="ti ti-file-download"></i> Export PDF
       </a>
@@ -1963,7 +1966,7 @@
     try {
       const res = await fetch(`/api/roadmap/${ROADMAP_ID}/progress`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           node_id: activeNodeId,
           status: newStatus
@@ -2180,7 +2183,7 @@
         if (newGithubUrl !== undefined) payload.github_url = newGithubUrl;
         try {
           const r = await fetch('/api/roadmap/' + ROADMAP_ID + '/projects/' + encodeURIComponent(nodeId), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            method: 'POST', headers: csrfHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload)
           });
           const d = await r.json();
           if (!d.success) { alert(d.error || 'Failed to save project.'); return null; }
@@ -2970,7 +2973,7 @@
     try {
       const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({})
       });
       const data = await response.json();
@@ -2992,7 +2995,7 @@
     try {
       const response = await fetch(`/api/roadmap/${ROADMAP_ID}/coach/weekly-plan/approve`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ schedule: pendingStudySchedule })
       });
       const data = await response.json();
